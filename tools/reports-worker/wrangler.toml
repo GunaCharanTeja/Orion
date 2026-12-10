@@ -1,0 +1,18 @@
+# Deploy with: npx wrangler deploy   (see README.md)
+name = "orion-reports"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+# no request logs: the Worker keeps nothing about who sent a report, and Cloudflare is asked not to either
+[observability]
+enabled = false
+
+[[r2_buckets]]
+binding = "REPORTS"
+bucket_name = "orion-reports"
+
+# at most 10 reports a minute from one address (check the current syntax in Cloudflare's "Rate Limiting" binding docs)
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }

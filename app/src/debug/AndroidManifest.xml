@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <application android:networkSecurityConfig="@xml/orion_debug_network" tools:replace="android:networkSecurityConfig">
+        <!-- frame generation, phase 1: what an app may reach on this phone (debug builds only): adb shell am start -n com.orion.emu/.debug.AccelProbeActivity -->
+        <activity android:name=".debug.AccelProbeActivity" android:exported="true" android:theme="@android:style/Theme.DeviceDefault" />
+        <!-- so a game can be started from adb in a debug build (am start with the string extra orion_fg set to 1:0:4:60:0 turns frame generation on) -->
+        <activity android:name=".XServerDisplayActivity" android:exported="true" tools:replace="android:exported" />
+    </application>
+</manifest>

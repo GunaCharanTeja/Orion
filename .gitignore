@@ -1,0 +1,27 @@
+*.iml
+.gradle
+local.properties
+/.idea/
+.DS_Store
+/build
+/build-inputs
+/captures
+.externalNativeBuild
+.cxx
+app/src/main/assets/imagefs.txz
+app/src/main/assets/proton-9.0-arm64ec.txz
+app/src/main/assets/proton-9.0-x86_64.txz
+app/src/main/assets/*.part
+app/src/main/assets/proton-10-arm64ec.txz
+app/src/main/assets/imagefs.tzst
+app/src/main/assets/proton-10-arm64ec.tzst
+app/src/main/assets/proton-11-arm64ec.tzst
+app/src/main/assets/proton-9.0-arm64ec.tzst
+app/src/main/assets/proton-9.0-x86_64.tzst
+keystore.properties
+*.jks
+/.kotlin/
+# packs are hosted in Orion-Packs releases (see tools/manifest)
+/packs/
+/build/
+.wrangler/

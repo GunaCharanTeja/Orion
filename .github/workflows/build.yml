@@ -1,0 +1,104 @@
+name: Build
+
+# Every push and pull request on the beta-1 branch builds a debug APK and runs the unit tests.
+# A tag v* (for example v1.0.1) also builds the release APK, signs it with the release key that
+# lives in the repository's secrets, and attaches it, with its sha256, to a GitHub release.
+# The signed manifest that tells phones about a release is NOT made here: its key stays offline
+# (see RELEASING.md).
+
+on:
+  push:
+    branches: [ "beta-1" ]
+    tags: [ "v*" ]
+  pull_request:
+    branches: [ "beta-1" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: gradle
+      - run: chmod +x gradlew
+      - name: Unit tests and debug build
+        run: ./gradlew testDebugUnitTest assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: gradle
+      - run: chmod +x gradlew
+      - name: The tag must match the app's version
+        run: |
+          name=$(grep -m1 'versionName' app/build.gradle | sed -E 's/.*"([^"]+)".*/\1/')
+          if [ "v$name" != "${GITHUB_REF_NAME}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match versionName $name in app/build.gradle" >&2
+            exit 1
+          fi
+      - name: Restore the release key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ORION_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ORION_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ORION_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ORION_KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_BASE64" || { echo "ORION_KEYSTORE_BASE64 is not set" >&2; exit 1; }
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/orion.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/orion.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > "$RUNNER_TEMP/keystore.properties"
+      - name: Build the release APK
+        env:
+          ORION_KEYSTORE_PROPS: ${{ runner.temp }}/keystore.properties
+          # where a phone looks for its downloads, the public keys that sign them, and where crash reports go. The first two
+          # are required: without them a release cannot fetch its system files on first start.
+          ORION_MANIFEST_URLS: ${{ secrets.ORION_MANIFEST_URLS }}
+          ORION_MANIFEST_KEYS: ${{ secrets.ORION_MANIFEST_KEYS }}
+          ORION_MANIFEST_CHANNEL: ${{ vars.ORION_MANIFEST_CHANNEL || 'stable' }}
+          ORION_REPORT_URL: ${{ vars.ORION_REPORT_URL }}
+        run: |
+          test -n "$ORION_MANIFEST_URLS" || { echo "ORION_MANIFEST_URLS is not set: this APK could not download its system files" >&2; exit 1; }
+          test -n "$ORION_MANIFEST_KEYS" || { echo "ORION_MANIFEST_KEYS is not set: this APK could not trust any download" >&2; exit 1; }
+          ./gradlew assembleRelease
+      - name: Name it and hash it
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/release/*.apk "dist/Orion-${GITHUB_REF_NAME}.apk"
+          (cd dist && sha256sum "Orion-${GITHUB_REF_NAME}.apk" > "Orion-${GITHUB_REF_NAME}.apk.sha256")
+      - name: Remove the key from the runner
+        if: always()
+        run: rm -f "$RUNNER_TEMP/orion.jks" "$RUNNER_TEMP/keystore.properties"
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/* --draft --title "Orion ${GITHUB_REF_NAME}" --generate-notes \
+            || gh release upload "${GITHUB_REF_NAME}" dist/* --clobber

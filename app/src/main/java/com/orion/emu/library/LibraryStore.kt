@@ -1,0 +1,115 @@
+package com.orion.emu.library
+
+import org.json.JSONObject
+import java.io.File
+
+/** What the library knows about a game beyond its shortcut: one folder per game with a JSON file and the pictures. */
+class LibraryStore(private val root: File) {
+
+    enum class Art { COVER, WIDE, HERO, LOGO }
+
+    /** NONE: nothing was looked up yet. FOUND: from a store. ICON: made from the program's icon. OWN: the user's choice. */
+    enum class ArtState { NONE, FOUND, ICON, OWN }
+
+    data class Info(
+        val program: String? = null,
+        val title: String? = null,
+        val source: String? = null,
+        val sourceId: String? = null,
+        val steamId: String? = null,
+        val year: Int? = null,
+        val details: String = "",
+        val trailer: String? = null,
+        val clip: String? = null,
+        val artState: ArtState = ArtState.NONE,
+        val added: Long = 0,
+        val lastPlayed: Long = 0,
+        val favourite: Boolean = false,
+        val trailerRule: Int = 0,
+        /** The user chose the trailer, or chose to have none: it is not replaced on its own. */
+        val trailerOwn: Boolean = false,
+        val heroRule: Int = 0,
+        /** The folder a game was in before Orion moved it to drive C. */
+        val cameFrom: String? = null,
+    )
+
+    private fun dir(id: String): File {
+        require(id.isNotEmpty() && id.all { it.isLetterOrDigit() || it == '-' }) { "bad game id" }
+        return File(root, id)
+    }
+
+    fun read(id: String): Info {
+        val file = File(dir(id), "info.json")
+        val j = runCatching { JSONObject(file.readText()) }.getOrNull() ?: return Info()
+        fun text(key: String) = j.optString(key).ifEmpty { null }
+        return Info(
+            program = text("program"), title = text("title"), source = text("source"), sourceId = text("sourceId"),
+            steamId = text("steamId"), year = j.optInt("year").takeIf { it > 0 }, details = j.optString("details"),
+            trailer = text("trailer"), clip = text("clip"),
+            artState = ArtState.entries.firstOrNull { it.name == j.optString("art") } ?: ArtState.NONE,
+            added = j.optLong("added"), lastPlayed = j.optLong("lastPlayed"), favourite = j.optBoolean("favourite"),
+            trailerRule = j.optInt("trailerRule"), trailerOwn = j.optBoolean("trailerOwn"), heroRule = j.optInt("heroRule"), cameFrom = text("cameFrom"),
+        )
+    }
+
+    @Synchronized
+    fun update(id: String, change: (Info) -> Info): Info {
+        val info = change(read(id))
+        val j = JSONObject()
+        mapOf(
+            "program" to info.program, "title" to info.title, "source" to info.source, "sourceId" to info.sourceId,
+            "steamId" to info.steamId, "year" to info.year, "details" to info.details, "trailer" to info.trailer,
+            "clip" to info.clip, "art" to info.artState.name, "added" to info.added, "lastPlayed" to info.lastPlayed,
+            "favourite" to info.favourite, "trailerRule" to info.trailerRule, "trailerOwn" to info.trailerOwn, "heroRule" to info.heroRule, "cameFrom" to info.cameFrom,
+        ).forEach { (key, value) -> if (value != null) j.put(key, value) }
+        val folder = dir(id).apply { mkdirs() }
+        val part = File(folder, "info.json.part")
+        part.writeText(j.toString())
+        val target = File(folder, "info.json")
+        if (!part.renameTo(target)) {
+            target.delete()
+            part.renameTo(target)
+        }
+        return info
+    }
+
+    fun artFile(id: String, kind: Art): File = File(dir(id), kind.name.lowercase())
+
+    fun art(id: String, kind: Art): File? = artFile(id, kind).takeIf { it.isFile && it.length() > 0 }
+
+    /**
+     * Replaces a game's pictures and store facts with a match's. Pictures the match cannot supply are removed, so that
+     * nothing of an earlier, wrong match stays behind. Returns false, changing nothing, when no cover can be had.
+     */
+    fun apply(id: String, match: ArtFinder.Match, download: (List<String>, File) -> Boolean = ArtFinder::download): Boolean {
+        val wanted = mapOf(Art.COVER to match.covers, Art.WIDE to match.wides, Art.HERO to match.heroes, Art.LOGO to match.logos)
+        val fresh = wanted.mapValues { (kind, urls) ->
+            val next = File(dir(id), kind.name.lowercase() + ".new")
+            next.delete()
+            next.takeIf { urls.isNotEmpty() && download(urls, next) }
+        }
+        if (fresh[Art.COVER] == null && fresh[Art.WIDE] == null) {
+            fresh.values.forEach { it?.delete() }
+            return false
+        }
+        for ((kind, next) in fresh) {
+            val target = artFile(id, kind)
+            target.delete()
+            next?.renameTo(target)
+        }
+        update(id) {
+            // the user's own trailer outlives new pictures of the same game, not a change to another game
+            val keep = it.trailerOwn && it.steamId == match.steamId
+            it.copy(
+                title = match.title, source = match.source.name, sourceId = match.id, steamId = match.steamId,
+                year = match.year, trailer = if (keep) it.trailer else match.trailer, clip = if (keep) it.clip else match.clip,
+                artState = ArtState.FOUND, trailerRule = ArtFinder.TRAILER_RULE, trailerOwn = keep, heroRule = 0,
+            )
+        }
+        return true
+    }
+
+    fun delete(id: String) {
+        dir(id).deleteRecursively()
+    }
+}

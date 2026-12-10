@@ -1,0 +1,23 @@
+[
+  {
+    "type": "Proton",
+    "verName": "proton-10-arm64ec",
+    "verCode": 0,
+    "remoteUrl": "https://github.com/GunaCharanTeja/Winlator-Extras/releases/download/Sd/proton-10-arm64ec.tzst",
+    "prefixUrl": "https://github.com/GunaCharanTeja/Winlator-Extras/releases/download/Sd/proton-10-arm64ec_container_pattern.tzst"
+  },
+  {
+    "type": "Proton",
+    "verName": "proton-9.0-arm64ec",
+    "verCode": 0,
+    "remoteUrl": "https://github.com/GunaCharanTeja/Winlator-Extras/releases/download/Sd/proton-9.0-arm64ec.tzst",
+    "prefixUrl": "https://github.com/GunaCharanTeja/Winlator-Extras/releases/download/Sd/proton-9.0-arm64ec_container_pattern.tzst"
+  },
+  {
+    "type": "Proton",
+    "verName": "proton-9.0-x86_64",
+    "verCode": 0,
+    "remoteUrl": "https://github.com/GunaCharanTeja/Winlator-Extras/releases/download/Sd/proton-9.0-x86_64.tzst",
+    "prefixUrl": "https://github.com/GunaCharanTeja/Winlator-Extras/releases/download/Sd/proton-9.0-x86_64_container_pattern.tzst"
+  }
+]

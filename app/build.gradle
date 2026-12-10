@@ -1,0 +1,223 @@
+import java.net.URL
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.security.MessageDigest
+
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+    dependencies {
+        // Adjust Gradle plugin versions if needed
+        classpath 'com.android.tools.build:gradle:8.8.0'
+        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.2.21'
+        classpath 'org.jetbrains.kotlin:compose-compiler-gradle-plugin:2.2.21'
+    }
+
+}
+
+plugins {
+    id 'com.android.application'
+}
+
+apply plugin: 'org.jetbrains.kotlin.android'
+apply plugin: 'org.jetbrains.kotlin.plugin.compose'
+
+kotlin {
+    compilerOptions { jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17 }
+}
+
+// The rootfs is published in the Orion-Extras releases (it carries the com.orion.emu data path; tools/repath_assets.py made
+// it) and is verified against a pinned SHA-256: a downloaded file that differs is rejected. Wine
+// (assets/proton-11-arm64ec.tzst) and FEX (assets/fexcore/) are our own builds and are NOT downloaded: the Wine archive is
+// kept out of git (.gitignore) and must be present in assets/.
+def imageUrl = "https://github.com/GunaCharanTeja/Orion-Extras/releases/download/rootfs-1/imagefs.tzst"
+def imageSha256 = "57e9d79a53edb0cb0eb711fe76bc2b7818632d4aa5328a07d53db085908bbe56"
+def image = new File(project.rootDir, "packs/imagefs.tzst")
+def sha256Of = { File file ->
+    MessageDigest digest = MessageDigest.getInstance("SHA-256")
+    file.withInputStream { stream ->
+        byte[] buffer = new byte[1 << 16]
+        int read
+        while ((read = stream.read(buffer)) > 0) digest.update(buffer, 0, read)
+    }
+    String.format("%064x", new BigInteger(1, digest.digest()))
+}
+
+tasks.register("downloadImageFS") {
+    doLast {
+        if (image.exists() && sha256Of(image) == imageSha256) return
+        println("Downloading imagefs.tzst...")
+        File part = new File(image.parentFile, image.name + ".part")
+        new URL(imageUrl).withInputStream { input -> part.withOutputStream { it << input } }
+        if (sha256Of(part) != imageSha256) {
+            part.delete()
+            throw new GradleException("Checksum mismatch for imagefs.tzst")
+        }
+        Files.move(part.toPath(), image.toPath(), StandardCopyOption.REPLACE_EXISTING)
+    }
+}
+tasks.register("prepareKotlinBuildScriptModel"){}
+// the rootfs is no longer bundled: run ./gradlew downloadImageFS only to publish it (tools/manifest)
+
+android {
+    namespace 'com.orion.emu'
+    // Keep compileSdk from your current config. If you want to match Termux-X11, you could set to 34.
+    compileSdk 34
+    buildToolsVersion "35.0.0"
+
+    defaultConfig {
+        applicationId "com.orion.emu"
+        minSdkVersion 28
+        // We’re preserving Winlator’s request to keep targetSdkVersion at 28
+        targetSdkVersion 28
+
+        versionCode 22
+        versionName "1.0.0-beta.1"
+
+        // External native build from Winlator
+        externalNativeBuild {
+            cmake {
+                cppFlags ''
+            }
+        }
+
+        // You originally only did arm64-v8a. If you want multi-ABI splits, see below.
+        ndk {
+            abiFilters 'arm64-v8a'
+        }
+    }
+
+
+    // Java versions: Winlator uses Java 17, Termux-X11 used 1.9
+    // Using 17 is typically fine (covers 1.9 features).
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        compose true
+        buildConfig true
+    }
+
+    // SteamGridDB needs a key: sgdbKey in local.properties or ORION_SGDB_KEY, never in the repository. Without one the
+    // library still finds covers through GOG and Steam.
+    def localProps = new Properties()
+    def localPropsFile = new File(project.rootDir, "local.properties")
+    if (localPropsFile.exists()) localPropsFile.withInputStream { localProps.load(it) }
+    defaultConfig {
+        buildConfigField "String", "SGDB_KEY", "\"${System.getenv("ORION_SGDB_KEY") ?: localProps.getProperty("sgdbKey", "")}\""
+        // Where the signed list of downloads is (addresses separated by commas, tried in turn), which public keys may sign
+        // it ("name=base64;name2=base64"), and which channel to follow. For testing they come from local.properties
+        // (orionManifestUrls, orionManifestKeys, orionManifestChannel) or the environment; a release has its own, built in.
+        buildConfigField "String", "MANIFEST_URLS", "\"${System.getenv("ORION_MANIFEST_URLS") ?: localProps.getProperty("orionManifestUrls", "")}\""
+        buildConfigField "String", "MANIFEST_KEYS", "\"${System.getenv("ORION_MANIFEST_KEYS") ?: localProps.getProperty("orionManifestKeys", "")}\""
+        // where crash reports go once the player has agreed; empty means this build has no such option
+        buildConfigField "String", "REPORT_URL", "\"${System.getenv("ORION_REPORT_URL") ?: localProps.getProperty("orionReportUrl", "")}\""
+        buildConfigField "String", "MANIFEST_CHANNEL", "\"${System.getenv("ORION_MANIFEST_CHANNEL") ?: localProps.getProperty("orionManifestChannel", "stable")}\""
+    }
+    testOptions { unitTests.returnDefaultValues = true }
+
+    // The system packs are not in the app: it downloads them. For a build that carries them anyway (to work offline while
+    // testing), add -PbundlePacks to the gradle command.
+    if (project.hasProperty("bundlePacks")) {
+        sourceSets.main.assets.srcDirs += "${project.rootDir}/packs"
+    }
+
+    // Release signing: the keystore and its passwords live outside the repository. The file named by the
+    // ORION_KEYSTORE_PROPS environment variable (default: keystore.properties in the project root) holds
+    // storeFile, storePassword, keyAlias and keyPassword.
+    def keystoreProps = new Properties()
+    def keystorePropsFile = new File(System.getenv("ORION_KEYSTORE_PROPS") ?: new File(project.rootDir, "keystore.properties").path)
+    if (keystorePropsFile.exists()) keystorePropsFile.withInputStream { keystoreProps.load(it) }
+    signingConfigs {
+        release {
+            if (keystoreProps.containsKey("storeFile")) {
+                storeFile file(keystoreProps["storeFile"])
+                storePassword keystoreProps["storePassword"]
+                keyAlias keystoreProps["keyAlias"]
+                keyPassword keystoreProps["keyPassword"]
+            }
+        }
+    }
+
+    // Keep Winlator’s buildTypes
+    buildTypes {
+        debug {
+            minifyEnabled false
+        }
+        // the debug app, not debuggable: Compose runs at its real speed, so animations are judged on this one
+        smooth {
+            initWith debug
+            debuggable false
+            signingConfig signingConfigs.debug
+            matchingFallbacks = ['release']
+        }
+        release {
+            minifyEnabled false
+            shrinkResources false
+            // some drawables (ab_*.png, ab_gear_*.png) are GIF files with a .png name; crunching would reject them
+            crunchPngs false
+            signingConfig keystoreProps.containsKey("storeFile") ? signingConfigs.release : null
+        }
+    }
+
+    ndkVersion '29.0.14206865'
+
+    externalNativeBuild {
+        cmake {
+            path 'src/main/cpp/CMakeLists.txt'
+        }
+    }
+
+    // If you want to be sure modern JNI packaging is used:
+    packagingOptions {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+        resources {
+            excludes += ['META-INF/versions/**', 'META-INF/INDEX.LIST', 'META-INF/DEPENDENCIES', 'META-INF/*.kotlin_module']
+        }
+    }
+}
+
+dependencies {
+    // the Compose front end
+    implementation platform('androidx.compose:compose-bom:2024.10.01')
+    implementation 'androidx.compose.ui:ui'
+    implementation 'androidx.compose.foundation:foundation'
+    implementation 'androidx.compose.animation:animation'
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.activity:activity-compose:1.9.3'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7'
+    implementation 'io.coil-kt:coil-compose:2.7.0'
+    implementation 'dev.chrisbanes.haze:haze:1.0.2'
+    implementation 'androidx.media3:media3-exoplayer:1.4.1'
+    implementation 'androidx.media3:media3-exoplayer-hls:1.4.1'
+    implementation 'androidx.media3:media3-ui:1.4.1'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+
+    // Winlator’s dependencies
+    implementation 'androidx.appcompat:appcompat:1.4.0'
+    implementation 'androidx.preference:preference:1.2.1'
+    implementation 'com.github.luben:zstd-jni:1.5.2-3@aar'
+    implementation 'org.tukaani:xz:1.7'
+    implementation 'org.apache.commons:commons-compress:1.20'
+    implementation files('libs/MidiSynth/MidiSynth.jar')
+
+    // Steam: sign-in, the owned library and downloads (JavaSteam, MIT; it needs SpongyCastle on Android), and the sign-in QR code
+    implementation 'in.dragonbra:javasteam:1.8.0'
+    // JavaSteam brings it at run time; Orion sets up its connections
+    compileOnly 'com.squareup.okhttp3:okhttp-jvm:5.3.2'
+    // JavaSteam's messages are protobuf ones; reading a field of one needs the library at compile time too
+    compileOnly 'com.google.protobuf:protobuf-java:4.31.1'
+    implementation 'com.madgag.spongycastle:prov:1.58.0.0'
+    implementation 'com.google.zxing:core:3.5.3'
+}
+
+
+

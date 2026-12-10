@@ -1,0 +1,31 @@
+#pragma once
+
+// How the compositor puts the windows on the screen, with nothing for the player to set: it follows from how large they are shown, and from nothing else. No Android or GL here, so
+// that the rule can be tested anywhere.
+//
+//   shown larger than it is (more than 1.05x)   Upscale: Snapdragon GSR 1, its edge sharpness growing smoothly with the scale
+//   shown about as large as it is (0.95..1.05)  Sharpen: a light FSR 1 RCAS
+//   shown smaller                               Linear: the plain filter
+
+#include <algorithm>
+
+namespace AutoFilter {
+    enum class Kind {
+        Linear = 0,
+        Upscale = 1,
+        Sharpen = 2
+    };
+
+    struct Choice {
+        Kind kind;
+        float edgeSharpness;            // Upscale only: 1.4 at 1.05x to 2.0 from 2x on
+    };
+
+    // scale: screen pixels per pixel of the X screen
+    inline Choice choose(float scale) {
+        Choice choice;
+        choice.kind = scale > 1.05f ? Kind::Upscale : scale >= 0.95f ? Kind::Sharpen : Kind::Linear;
+        choice.edgeSharpness = 1.4f + 0.6f * std::min(std::max((scale - 1.05f) / 0.95f, 0.0f), 1.0f);
+        return choice;
+    }
+}

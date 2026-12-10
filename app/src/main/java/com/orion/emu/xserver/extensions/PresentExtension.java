@@ -1,0 +1,282 @@
+package com.orion.emu.xserver.extensions;
+
+import android.util.Log;
+import static com.orion.emu.xserver.XClientRequestHandler.RESPONSE_CODE_SUCCESS;
+
+import android.util.SparseArray;
+
+import com.orion.emu.renderer.GPUImage;
+import com.orion.emu.xconnector.XInputStream;
+import com.orion.emu.xconnector.XOutputStream;
+import com.orion.emu.xconnector.XStreamLock;
+import com.orion.emu.xserver.Bitmask;
+import com.orion.emu.xserver.Drawable;
+import com.orion.emu.xserver.Pixmap;
+import com.orion.emu.xserver.Window;
+import com.orion.emu.xserver.XClient;
+import com.orion.emu.xserver.XLock;
+import com.orion.emu.xserver.XResource;
+import com.orion.emu.xserver.XResourceManager;
+import com.orion.emu.xserver.XServer;
+import com.orion.emu.xserver.errors.BadImplementation;
+import com.orion.emu.xserver.errors.BadMatch;
+import com.orion.emu.xserver.errors.BadPixmap;
+import com.orion.emu.xserver.errors.BadWindow;
+import com.orion.emu.xserver.errors.XRequestError;
+import com.orion.emu.xserver.events.PresentCompleteNotify;
+import com.orion.emu.xserver.events.PresentIdleNotify;
+
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.concurrent.ScheduledThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+public class PresentExtension implements Extension, XResourceManager.OnResourceLifecycleListener {
+    public static final byte MAJOR_OPCODE = -103;
+    private static final int FAKE_INTERVAL = 1000000 / 60;
+    public enum Kind {PIXMAP, MSC_NOTIFY}
+    public enum Mode {COPY, FLIP, SKIP}
+    private final SparseArray<Event> events = new SparseArray<>();
+    private SyncExtension syncExtension;
+    private XServer xServer;
+
+    private static abstract class ClientOpcodes {
+        private static final byte QUERY_VERSION = 0;
+        private static final byte PRESENT_PIXMAP = 1;
+        private static final byte SELECT_INPUT = 3;
+    }
+
+    private static class Event {
+        private Window window;
+        private XClient client;
+        private int id;
+        private Bitmask mask;
+    }
+    
+    public PresentExtension(XServer xserver) {
+        this.xServer = xserver;
+        this.xServer.windowManager.addOnResourceLifecycleListener(this);
+    }
+
+    @Override
+    public String getName() {
+        return "Present";
+    }
+
+    @Override
+    public byte getMajorOpcode() {
+        return MAJOR_OPCODE;
+    }
+
+    @Override
+    public byte getFirstErrorId() {
+        return 0;
+    }
+
+    @Override
+    public byte getFirstEventId() {
+        return 0;
+    }
+
+    private void sendIdleNotify(Window window, Pixmap pixmap, int serial, int idleFence) {
+        if (idleFence != 0) syncExtension.setTriggered(idleFence);
+
+        synchronized (events) {
+            for (int i = 0; i < events.size(); i++) {
+                Event event = events.valueAt(i);
+                if (event.window == window && event.mask.isSet(PresentIdleNotify.getEventMask())) {
+                    event.client.sendEvent(new PresentIdleNotify(event.id, window, pixmap, serial, idleFence));
+                }
+            }
+        }
+    }
+
+    private void sendCompleteNotify(Window window, int serial, Kind kind, Mode mode, long ust, long msc) {
+        synchronized (events) {
+            for (int i = 0; i < events.size(); i++) {
+                Event event = events.valueAt(i);
+                if (event.window == window && event.mask.isSet(PresentCompleteNotify.getEventMask())) {
+                    event.client.sendEvent(new PresentCompleteNotify(event.id, window, serial, kind, mode, ust, msc));
+                }
+            }
+        }
+    }
+
+    private static void queryVersion(XClient client, XInputStream inputStream, XOutputStream outputStream) throws IOException, XRequestError {
+        inputStream.skip(8);
+
+        try (XStreamLock lock = outputStream.lock()) {
+            outputStream.writeByte(RESPONSE_CODE_SUCCESS);
+            outputStream.writeByte((byte)0);
+            outputStream.writeShort(client.getSequenceNumber());
+            outputStream.writeInt(0);
+            outputStream.writeInt(1);
+            outputStream.writeInt(2);
+            outputStream.writePad(16);
+        }
+    }
+
+    /** How long a Present waits for the fence it was told to wait for, in case the program never triggers it. */
+    private static final long FENCE_PATIENCE_MS = 1000;
+    /** The most frame periods a picture is held before the program is told it may go on. */
+    private static final int MAX_HELD_FRAMES = 8;
+    /** One thread that lets the pictures go at the paced time and gives up on a fence nobody triggers. */
+    private ScheduledThreadPoolExecutor pacer;
+    /** When the last picture of each window was let go; see pace(). */
+    private final HashMap<Integer, Long> releases = new HashMap<>();
+
+    private synchronized ScheduledThreadPoolExecutor pacer() {
+        if (pacer == null) {
+            pacer = new ScheduledThreadPoolExecutor(1, runnable -> {
+                Thread thread = new Thread(runnable, "PresentPacer");
+                thread.setDaemon(true);
+                return thread;
+            });
+            pacer.setRemoveOnCancelPolicy(true);
+        }
+        return pacer;
+    }
+
+    private void presentPixmap(XClient client, XInputStream inputStream, XOutputStream outputStream) throws IOException, XRequestError {
+        int windowId = inputStream.readInt();
+        int pixmapId = inputStream.readInt();
+        int serial = inputStream.readInt();
+        inputStream.skip(8);
+        short xOff = inputStream.readShort();
+        short yOff = inputStream.readShort();
+        inputStream.skip(4);                    // the CRTC
+        int waitFence = inputStream.readInt();
+        int idleFence = inputStream.readInt();
+        inputStream.skip(client.getRemainingRequestLength());
+
+        final Window window = client.xServer.windowManager.getWindow(windowId);
+        if (window == null) throw new BadWindow(windowId);
+
+        final Pixmap pixmap = client.xServer.pixmapManager.getPixmap(pixmapId);
+        if (pixmap == null) throw new BadPixmap(pixmapId);
+
+        if (waitFence != 0 && !syncExtension.isTriggered(waitFence)) {
+            // the picture is not finished yet: it is shown when the program says so, or after a second so that a program that forgets does not freeze
+            AtomicBoolean done = new AtomicBoolean();
+            Runnable later = () -> {
+                if (!done.compareAndSet(false, true)) return;
+                try (XLock lock = client.xServer.lock(XServer.Lockable.WINDOW_MANAGER, XServer.Lockable.PIXMAP_MANAGER)) {
+                    if (client.xServer.windowManager.getWindow(windowId) == window) present(client.xServer, window, pixmap, serial, idleFence);
+                }
+            };
+            syncExtension.whenTriggered(waitFence, later);
+            pacer().schedule(later, FENCE_PATIENCE_MS, TimeUnit.MILLISECONDS);
+            return;
+        }
+        present(client.xServer, window, pixmap, serial, idleFence);
+    }
+
+    /**
+     * Shows the picture and tells the program it is free to make the next. With no limit that is at once. With one, the picture is still shown at once, but the program
+     * is told one frame period after it was last told, so that it cannot make pictures faster than the limit whatever it draws with: a swapchain of several images
+     * gets its images back one period apart, and so makes one picture per period. A picture that comes after a pause is let go at once. A program that never waits for
+     * the notice is not slowed by it, and the delay is bounded so that it cannot grow without end.
+     */
+    private void present(XServer server, Window window, Pixmap pixmap, int serial, int idleFence) {
+        int limit = server.getFpsLimit();
+        long ust = System.nanoTime() / 1000;
+        pixmap.drawable.updateDirect();
+
+        if (limit <= 0) {
+            sendIdleNotify(window, pixmap, serial, idleFence);
+            sendCompleteNotify(window, serial, Kind.PIXMAP, Mode.COPY, ust, ust / FAKE_INTERVAL);
+            return;
+        }
+
+        long period = 1_000_000_000L / limit;
+        long now = System.nanoTime();
+        long release;
+        synchronized (releases) {
+            Long previous = releases.get(window.id);
+            long earliest = previous == null ? now : previous + period;
+            release = Math.max(now, Math.min(earliest, now + MAX_HELD_FRAMES * period));
+            releases.put(window.id, release);
+        }
+        if (release <= now) {
+            sendIdleNotify(window, pixmap, serial, idleFence);
+            sendCompleteNotify(window, serial, Kind.PIXMAP, Mode.COPY, ust, ust / (1_000_000L / limit));
+            return;
+        }
+        pacer().schedule(() -> {
+            long at = System.nanoTime() / 1000;
+            sendIdleNotify(window, pixmap, serial, idleFence);
+            sendCompleteNotify(window, serial, Kind.PIXMAP, Mode.COPY, at, at / (1_000_000L / limit));
+        }, release - now, TimeUnit.NANOSECONDS);
+    }
+
+    private void selectInput(XClient client, XInputStream inputStream, XOutputStream outputStream) throws IOException, XRequestError {
+        int eventId = inputStream.readInt();
+        int windowId = inputStream.readInt();
+        Bitmask mask = new Bitmask(inputStream.readInt());
+
+        Window window = client.xServer.windowManager.getWindow(windowId);
+        if (window == null) throw new BadWindow(windowId);
+
+        synchronized (events) {
+            Event event = events.get(eventId);
+            if (event != null) {
+                if (event.window != window || event.client != client) throw new BadMatch();
+
+                if (!mask.isEmpty()) {
+                    event.mask = mask;
+                }
+                else events.remove(eventId);
+            }
+            else {
+                event = new Event();
+                event.id = eventId;
+                event.window = window;
+                event.client = client;
+                event.mask = mask;
+                events.put(eventId, event);
+            }
+        }
+    }
+    
+    
+    @Override
+    public void onFreeResource(XResource resource) {
+        if (resource instanceof Window) {
+            Window window = (Window) resource;
+            synchronized (releases) {
+                releases.remove(window.id);
+            }
+            for (int i = 0; i < events.size(); i++) {
+                int key = events.keyAt(i);
+                Event event = events.get(key);
+                if (event.window == window)
+                    events.remove(event.id);
+            }
+        }
+    }
+
+    @Override
+    public void handleRequest(XClient client, XInputStream inputStream, XOutputStream outputStream) throws IOException, XRequestError {
+        int opcode = client.getRequestData();
+        if (syncExtension == null) syncExtension = client.xServer.getExtension(SyncExtension.MAJOR_OPCODE);
+
+        switch (opcode) {
+            case ClientOpcodes.QUERY_VERSION :
+                queryVersion(client, inputStream, outputStream);
+                break;
+            case ClientOpcodes.PRESENT_PIXMAP:
+                try (XLock lock = client.xServer.lock(XServer.Lockable.WINDOW_MANAGER, XServer.Lockable.PIXMAP_MANAGER)) {
+                    presentPixmap(client, inputStream, outputStream);
+                }
+                break;
+            case ClientOpcodes.SELECT_INPUT:
+                try (XLock lock = client.xServer.lock(XServer.Lockable.WINDOW_MANAGER)) {
+                    selectInput(client, inputStream, outputStream);
+                }
+                break;
+            default:
+                throw new BadImplementation();
+        }
+    }
+}

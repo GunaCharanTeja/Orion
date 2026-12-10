@@ -1,0 +1,112 @@
+{
+  "level": 22,
+  "_level": "Must equal ImageFsInstaller.LATEST_VERSION in the app: the version of the system the packs make.",
+  "skip": [
+    "input_dlls.tzst"
+  ],
+  "_skip": "In packs/ but nothing in the app uses it: not published.",
+  "microsoft": [
+    "container_pattern_common.tzst",
+    "wincomponents/"
+  ],
+  "_microsoft": "Packs with files that come from Microsoft. They go in their own bucket and domain, so that a notice about them can never block updates of the app.",
+  "required": [
+    "imagefs.tzst",
+    "container_pattern_common.tzst",
+    "graphics_driver/wrapper.tzst",
+    "graphics_driver/extra_libs.tzst",
+    "graphics_driver/bcn_layer.tzst",
+    "layers.tzst",
+    "alsa.tzst",
+    "pulseaudio.tzst",
+    "fexcore/fexcore-2610.tzst",
+    "wowbox64/wowbox64-0.4.3.tzst",
+    "dxwrapper/dxvk-2.3.1.tzst",
+    "dxwrapper/dxvk-2.3.1-arm64ec-gplasync.tzst",
+    "dxwrapper/dxml-0.4.0.tzst",
+    "dxwrapper/dxml-0.4.0-arm64ec.tzst",
+    "dxwrapper/vkd3d-2.14.1.tzst",
+    "dxwrapper/vkd3d-2.8.tzst",
+    "dxwrapper/d8vk-1.0.tzst",
+    "ddrawrapper/nglide.tzst",
+    "wincomponents/direct3d.tzst",
+    "wincomponents/vcrun2010.tzst",
+    "wowbox64/wowbox64-0.3.7.tzst",
+    "box64/box64-0.3.7.tzst",
+    "box64/box64-0.4.3.tzst",
+    "box64/box64-0.4.5.tzst",
+    "dxwrapper/dxvk-1.10.3.tzst",
+    "dxwrapper/dxvk-1.10.3-arm64ec-async.tzst",
+    "dxwrapper/dxvk-1.11.1-sarek.tzst",
+    "ddrawrapper/cnc-ddraw.tzst",
+    "ddrawrapper/dd7to9.tzst",
+    "wincomponents/ddraw.tzst",
+    "wincomponents/directmusic.tzst",
+    "wincomponents/directplay.tzst",
+    "wincomponents/directshow.tzst",
+    "wincomponents/directsound.tzst",
+    "wincomponents/xaudio.tzst"
+  ],
+  "_required": "Everything downloaded at the first start: all the system packs, every DXVK, Box64, WoWBox64, DirectDraw wrapper and Windows component. Not here, so downloaded only when chosen: the Wines (see wines) and the Turnip drivers, which the app fetches by itself on a Snapdragon phone for its Adreno and never on another GPU.",
+  "versions": {
+    "default": 1
+  },
+  "_versions": "Raise a pack's version when its contents change, so that phones fetch it again.",
+  "wines": [
+    {
+      "type": "Proton",
+      "name": "proton-11-arm64ec",
+      "code": 1,
+      "file": "proton-11-arm64ec.tzst",
+      "prefix": "proton-11-arm64ec_container_pattern.tzst",
+      "standard": true,
+      "changes": "Orion's recommended Proton 11 for ARM64EC. Made for the DX layers Orion brings."
+    }
+  ],
+  "_wines": "Wine and Proton builds the player chooses to download. They are parts, not base packs: nothing here is downloaded until picked.",
+  "info": {
+    "graphics_driver/wrapper.tzst": {
+      "name": "Vulkan wrapper",
+      "changes": "Runs Windows graphics on the phone's Vulkan driver."
+    },
+    "graphics_driver/bcn_layer.tzst": {
+      "name": "BCn texture layer",
+      "changes": "Lets games that use BC1-BC7 textures run on phones without hardware support."
+    },
+    "graphics_driver/extra_libs.tzst": {
+      "name": "Graphics libraries",
+      "changes": "Mesa and Vulkan libraries for the graphics layers."
+    },
+    "layers.tzst": {
+      "name": "Vulkan layers",
+      "changes": "Support layers for the wrapper."
+    },
+    "imagefs.tzst": {
+      "name": "Linux system",
+      "changes": "The small Linux system games run in."
+    },
+    "alsa.tzst": {
+      "name": "Audio (ALSA)",
+      "changes": ""
+    },
+    "pulseaudio.tzst": {
+      "name": "Audio (PulseAudio)",
+      "changes": ""
+    },
+    "container_pattern_common.tzst": {
+      "name": "Windows base",
+      "changes": "The files every new container starts from."
+    },
+    "dxwrapper/dxml-0.4.0.tzst": {
+      "name": "DXML 0.4.0",
+      "changes": "Direct3D on Mali phones."
+    },
+    "dxwrapper/dxvk-2.3.1.tzst": {
+      "name": "DXVK 2.3.1",
+      "changes": "Direct3D 9, 10 and 11 on Vulkan."
+    }
+  },
+  "_info": "A name and a short note for a pack, shown where the player is told of an update. Put what is new in a version here when raising its version.",
+  "components": [],
+  "_components": "Packages the player may choose and that can be updated by themselves: {type: DXML|DXVK|VKD3D|D7VK|FEXCore|Box64|WOWBox64, name, code, file, changes}. They are parts of the list, like the Wines."
+}

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Debug builds only: the test server on the computer is reached over adb reverse, on this phone's own address, in
+  plain HTTP. Orion targets SDK 28, where plain HTTP is allowed by default and Steam's content servers need it; a
+  config file turns that default off unless it says otherwise, so it says so here.
+  There must be NO <domain-config> here: with one, Android's trust manager rejects the TLS checks that Steam's
+  connection library makes (CertificateException "Domain specific configurations require that hostname aware
+  checkServerTrusted is used") and no Steam connection can be made.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

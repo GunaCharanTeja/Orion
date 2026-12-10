@@ -1,0 +1,19 @@
+# Test hosting only: serves the R2 buckets to requests that carry a secret key in the path.
+# The key is a Worker secret (wrangler secret put KEY) and is never written in the repository.
+# The real release serves the buckets from a domain Orion owns instead.
+name = "orion-dev-dl"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[r2_buckets]]
+binding = "APP"
+bucket_name = "orion-app"
+
+[[r2_buckets]]
+binding = "BASE"
+bucket_name = "orion-base"
+
+[[r2_buckets]]
+binding = "MS"
+bucket_name = "orion-ms"

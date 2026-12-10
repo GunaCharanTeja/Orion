@@ -1,0 +1,326 @@
+{
+  "dir": "C:\\ProgramData\\Orion\\runtimes",
+  "runtimes": [
+    {
+      "id": "vcredist2005",
+      "group": "Visual C++",
+      "name": "Visual C++ 2005",
+      "vendor": "Microsoft",
+      "detail": "Games from 2005 to 2008",
+      "files": [
+        {
+          "name": "vc2005_x86.exe",
+          "url": "https://download.microsoft.com/download/8/b/4/8b42259f-5d70-43f4-ac2e-4b208fd8d66a/vcredist_x86.EXE",
+          "sha256": "8648c5fc29c44b9112fe52f9a33f80e7fc42d10f3b5b42b2121542a13e44adfd",
+          "size": 2710520
+        },
+        {
+          "name": "vc2005_x64.exe",
+          "url": "https://download.microsoft.com/download/8/b/4/8b42259f-5d70-43f4-ac2e-4b208fd8d66a/vcredist_x64.EXE",
+          "sha256": "4487570bd86e2e1aac29db2a1d0a91eb63361fcaac570808eb327cd4e0e2240d",
+          "size": 3179000,
+          "bits": 64
+        }
+      ],
+      "commands": [
+        "start /wait \"\" \"{dir}\\vc2005_x86.exe\" /q",
+        {
+          "run": "start /wait \"\" \"{dir}\\vc2005_x64.exe\" /q",
+          "bits": 64
+        }
+      ],
+      "checks": [
+        {
+          "path": "windows/winsxs/x86_microsoft.vc80.crt_*",
+          "native": false
+        },
+        {
+          "path": "windows/winsxs/amd64_microsoft.vc80.crt_*",
+          "native": false,
+          "bits": 64
+        }
+      ]
+    },
+    {
+      "id": "vcredist2008",
+      "group": "Visual C++",
+      "name": "Visual C++ 2008",
+      "vendor": "Microsoft",
+      "detail": "Games from 2008 to 2010",
+      "files": [
+        {
+          "name": "vc2008_x86.exe",
+          "url": "https://download.microsoft.com/download/5/D/8/5D8C65CB-C849-4025-8E95-C3966CAFD8AE/vcredist_x86.exe",
+          "sha256": "8742bcbf24ef328a72d2a27b693cc7071e38d3bb4b9b44dec42aa3d2c8d61d92",
+          "size": 4483040
+        },
+        {
+          "name": "vc2008_x64.exe",
+          "url": "https://download.microsoft.com/download/5/D/8/5D8C65CB-C849-4025-8E95-C3966CAFD8AE/vcredist_x64.exe",
+          "sha256": "c5e273a4a16ab4d5471e91c7477719a2f45ddadb76c7f98a38fa5074a6838654",
+          "size": 5211080,
+          "bits": 64
+        }
+      ],
+      "commands": [
+        "start /wait \"\" \"{dir}\\vc2008_x86.exe\" /q",
+        {
+          "run": "start /wait \"\" \"{dir}\\vc2008_x64.exe\" /q",
+          "bits": 64
+        }
+      ],
+      "checks": [
+        {
+          "path": "windows/winsxs/x86_microsoft.vc90.crt_*",
+          "native": false
+        },
+        {
+          "path": "windows/winsxs/amd64_microsoft.vc90.crt_*",
+          "native": false,
+          "bits": 64
+        }
+      ]
+    },
+    {
+      "id": "vcredist2010",
+      "group": "Visual C++",
+      "name": "Visual C++ 2010",
+      "vendor": "Microsoft",
+      "detail": "Service Pack 1. Games from 2010 to 2012",
+      "files": [
+        {
+          "name": "vc2010_x86.exe",
+          "url": "https://download.microsoft.com/download/1/6/5/165255E7-1014-4D0A-B094-B6A430A6BFFC/vcredist_x86.exe",
+          "sha256": "99dce3c841cc6028560830f7866c9ce2928c98cf3256892ef8e6cf755147b0d8",
+          "size": 8993744
+        },
+        {
+          "name": "vc2010_x64.exe",
+          "url": "https://download.microsoft.com/download/1/6/5/165255E7-1014-4D0A-B094-B6A430A6BFFC/vcredist_x64.exe",
+          "sha256": "f3b7a76d84d23f91957aa18456a14b4e90609e4ce8194c5653384ed38dada6f3",
+          "size": 10277328,
+          "bits": 64
+        }
+      ],
+      "commands": [
+        "start /wait \"\" \"{dir}\\vc2010_x86.exe\" /q /norestart",
+        {
+          "run": "start /wait \"\" \"{dir}\\vc2010_x64.exe\" /q /norestart",
+          "bits": 64
+        }
+      ],
+      "checks": [
+        {
+          "path": "Visual C++ 2010 x86 in the registry",
+          "registry": "Microsoft Visual C++ 2010  x86 Redistributable",
+          "native": false
+        },
+        {
+          "path": "Visual C++ 2010 x64 in the registry",
+          "registry": "Microsoft Visual C++ 2010  x64 Redistributable",
+          "native": false,
+          "bits": 64
+        }
+      ]
+    },
+    {
+      "id": "vcredist2012",
+      "group": "Visual C++",
+      "name": "Visual C++ 2012",
+      "vendor": "Microsoft",
+      "detail": "Update 3",
+      "files": [
+        {
+          "name": "vc2012_x86.exe",
+          "url": "https://download.microsoft.com/download/1/6/B/16B06F60-3B20-4FF2-B699-5E9B7962F9AE/VSU3/vcredist_x86.exe",
+          "sha256": "db68929b556bf742ce2646687979176f09acdd5f1f1334a0d403c39228305316",
+          "size": 6552288
+        },
+        {
+          "name": "vc2012_x64.exe",
+          "url": "https://download.microsoft.com/download/1/6/B/16B06F60-3B20-4FF2-B699-5E9B7962F9AE/VSU3/vcredist_x64.exe",
+          "sha256": "9045134dc85230ee2d3d1d6be0ad3489019af643128d73ff67f95371ceb9b963",
+          "size": 7185000,
+          "bits": 64
+        }
+      ],
+      "commands": [
+        "start /wait \"\" \"{dir}\\vc2012_x86.exe\" /install /quiet /norestart",
+        {
+          "run": "start /wait \"\" \"{dir}\\vc2012_x64.exe\" /install /quiet /norestart",
+          "bits": 64
+        }
+      ],
+      "checks": [
+        {
+          "path": "ProgramData/Package Cache/*v11.0.*/packages/vcRuntimeMinimum_x86/vc_runtimeMinimum_x86.msi",
+          "native": false
+        },
+        {
+          "path": "ProgramData/Package Cache/*v11.0.*/packages/vcRuntimeMinimum_amd64/vc_runtimeMinimum_x64.msi",
+          "native": false,
+          "bits": 64
+        }
+      ]
+    },
+    {
+      "id": "vcredist2013",
+      "group": "Visual C++",
+      "name": "Visual C++ 2013",
+      "vendor": "Microsoft",
+      "detail": "Many games from 2013 to 2015",
+      "files": [
+        {
+          "name": "vc2013_x86.exe",
+          "url": "https://download.microsoft.com/download/0/5/6/056dcda9-d667-4e27-8001-8a0c6971d6b1/vcredist_x86.exe",
+          "sha256": "89f4e593ea5541d1c53f983923124f9fd061a1c0c967339109e375c661573c17",
+          "size": 6510544
+        },
+        {
+          "name": "vc2013_x64.exe",
+          "url": "https://download.microsoft.com/download/0/5/6/056dcda9-d667-4e27-8001-8a0c6971d6b1/vcredist_x64.exe",
+          "sha256": "20e2645b7cd5873b1fa3462b99a665ac8d6e14aae83ded9d875fea35ffdd7d7e",
+          "size": 7201032,
+          "bits": 64
+        }
+      ],
+      "commands": [
+        "start /wait \"\" \"{dir}\\vc2013_x86.exe\" /install /quiet /norestart",
+        {
+          "run": "start /wait \"\" \"{dir}\\vc2013_x64.exe\" /install /quiet /norestart",
+          "bits": 64
+        }
+      ],
+      "checks": [
+        {
+          "path": "ProgramData/Package Cache/*v12.0.*/packages/vcRuntimeMinimum_x86/vc_runtimeMinimum_x86.msi",
+          "native": false
+        },
+        {
+          "path": "ProgramData/Package Cache/*v12.0.*/packages/vcRuntimeMinimum_amd64/vc_runtimeMinimum_x64.msi",
+          "native": false,
+          "bits": 64
+        }
+      ]
+    },
+    {
+      "id": "vcredist2022",
+      "group": "Visual C++",
+      "name": "Visual C++ 2015 to 2022",
+      "vendor": "Microsoft",
+      "detail": "Also serves 2015 to 2019. Microsoft keeps updating this file, so it has no fixed hash",
+      "files": [
+        {
+          "name": "vc2022_x86.exe",
+          "url": "https://aka.ms/vs/17/release/vc_redist.x86.exe",
+          "size": 13953392
+        },
+        {
+          "name": "vc2022_x64.exe",
+          "url": "https://aka.ms/vs/17/release/vc_redist.x64.exe",
+          "size": 25635768,
+          "bits": 64
+        }
+      ],
+      "commands": [
+        "start /wait \"\" \"{dir}\\vc2022_x86.exe\" /install /quiet /norestart",
+        {
+          "run": "start /wait \"\" \"{dir}\\vc2022_x64.exe\" /install /quiet /norestart",
+          "bits": 64
+        }
+      ],
+      "checks": [
+        {
+          "path": "windows/system32/vcruntime140.dll",
+          "native": true,
+          "bits": 64
+        },
+        {
+          "path": "windows/syswow64/vcruntime140.dll",
+          "native": true
+        }
+      ]
+    },
+    {
+      "id": "openal",
+      "group": "Audio",
+      "name": "OpenAL",
+      "vendor": "Creative",
+      "detail": "Sound for games that ask for OpenAL32.dll",
+      "files": [
+        {
+          "name": "oalinst.zip",
+          "url": "https://www.openal.org/downloads/oalinst.zip",
+          "sha256": "d165bcb7628fd950d14847585468cc11943b2a1da92a59a839d397c68f9d4b06",
+          "size": 590434,
+          "unzip": "oalinst.exe"
+        }
+      ],
+      "commands": [
+        "start /wait \"\" \"{dir}\\oalinst.exe\" /s"
+      ],
+      "checks": [
+        {
+          "path": "windows/system32/OpenAL32.dll",
+          "native": false,
+          "bits": 64
+        },
+        {
+          "path": "windows/syswow64/OpenAL32.dll",
+          "native": false
+        }
+      ]
+    },
+    {
+      "id": "physx",
+      "group": "Physics",
+      "name": "NVIDIA PhysX",
+      "vendor": "NVIDIA",
+      "detail": "System software 9.19, for games that ask for PhysX",
+      "files": [
+        {
+          "name": "physx.exe",
+          "url": "https://us.download.nvidia.com/Windows/9.19.0218/PhysX-9.19.0218-SystemSoftware.exe",
+          "sha256": "4f36389fcbfbdef4781fb85e7a68373542903235f65d93f7143693738324917c",
+          "size": 29580368
+        }
+      ],
+      "commands": [
+        "start /wait \"\" \"{dir}\\physx.exe\" /s"
+      ],
+      "checks": [
+        {
+          "path": "Program Files (x86)/NVIDIA Corporation/PhysX/Common/PhysXLoader.dll",
+          "native": false
+        },
+        {
+          "path": "Program Files (x86)/NVIDIA Corporation/PhysX/Common/PhysXLoader64.dll",
+          "native": false,
+          "bits": 64
+        }
+      ]
+    },
+    {
+      "id": "winemono",
+      "group": "Wine add-ons",
+      "name": "Wine Mono",
+      "vendor": "WineHQ",
+      "addon": "mono",
+      "detail": "Runs .NET Framework programs (about 85 MB)",
+      "files": [],
+      "commands": [],
+      "checks": []
+    },
+    {
+      "id": "winegecko",
+      "group": "Wine add-ons",
+      "name": "Wine Gecko",
+      "vendor": "WineHQ",
+      "addon": "gecko",
+      "detail": "Draws web pages inside programs (about 110 MB, 32 and 64 bit)",
+      "files": [],
+      "commands": [],
+      "checks": []
+    }
+  ]
+}
