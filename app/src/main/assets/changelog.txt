@@ -1,3 +1,9 @@
+## 1.0.0-beta.2-hotfix
+- Enabled SteamGridDB artwork and game search in GitHub release builds
+- Fixed USB OTG vs SD card storage detection and tab labels so external storages never wrap or truncate
+- Disabled Play when a game's program file or removable storage is missing
+- Cleanly stops gameplay and alerts you if an SD card or USB OTG drive is unplugged mid-game
+
 ## 1.0.0-beta.2
 - Fixed crashes, out-of-memory errors, and native renderer/Vulkan stability issues reported in beta.1
 - Automatic Steam, Epic, and GOG library refresh on launch, resume, and sign-in

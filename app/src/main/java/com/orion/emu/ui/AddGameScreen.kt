@@ -77,8 +77,8 @@ internal fun storageRoots(context: android.content.Context): List<Pair<String, F
 @Composable
 fun AddGameScreen(model: LibraryViewModel, host: Host, landscape: Boolean) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    val roots = remember(model.fileAccess) { storageRoots(context) }
-    val folder = model.browsing?.takeIf { it.isDirectory } ?: roots.first().second
+    val roots = remember(model.fileAccess, model.storageRevision) { storageRoots(context) }
+    val folder = model.browsing?.takeIf { it.isDirectory && it.canRead() } ?: roots.first().second
     var chosenPath by rememberSaveable { mutableStateOf<String?>(null) }
     val chosen = chosenPath?.let(::File)?.takeIf { it.isFile }
     val atRoot = roots.any { it.second == folder }

@@ -6,12 +6,18 @@ import android.content.res.Configuration
 import android.content.pm.ActivityInfo
 import com.orion.emu.BuildConfig
 import android.Manifest
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.hardware.usb.UsbManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -22,6 +28,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.core.content.ContextCompat
 import androidx.preference.PreferenceManager
 
 /** What the screens need from the activity. */
@@ -42,6 +49,16 @@ interface Host {
 class LibraryActivity : ComponentActivity(), Host {
 
     private val model: LibraryViewModel by viewModels()
+    private val storageHandler = Handler(Looper.getMainLooper())
+    private val refreshStorageRunnable = Runnable { model.storageChanged() }
+    private val storageReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            storageHandler.removeCallbacks(refreshStorageRunnable)
+            val delay = if (intent?.action == UsbManager.ACTION_USB_DEVICE_ATTACHED) 350L else 0L
+            storageHandler.postDelayed(refreshStorageRunnable, delay)
+        }
+    }
+    private var storageReceiverActive = false
     private var whenPicked: ((Uri) -> Unit)? = null
 
     private val picture = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
@@ -124,12 +141,42 @@ class LibraryActivity : ComponentActivity(), Host {
         intent.getStringExtra(EXTRA_PLAY)?.let { model.pendingPlay = it }
     }
 
+    override fun onStart() {
+        super.onStart()
+        if (!storageReceiverActive) {
+            val mediaFilter = IntentFilter().apply {
+                addAction(Intent.ACTION_MEDIA_MOUNTED)
+                addAction(Intent.ACTION_MEDIA_UNMOUNTED)
+                addAction(Intent.ACTION_MEDIA_EJECT)
+                addAction(Intent.ACTION_MEDIA_BAD_REMOVAL)
+                addAction(Intent.ACTION_MEDIA_REMOVED)
+                addDataScheme("file")
+            }
+            val usbFilter = IntentFilter().apply {
+                addAction(UsbManager.ACTION_USB_DEVICE_ATTACHED)
+                addAction(UsbManager.ACTION_USB_DEVICE_DETACHED)
+            }
+            ContextCompat.registerReceiver(this, storageReceiver, mediaFilter, ContextCompat.RECEIVER_EXPORTED)
+            ContextCompat.registerReceiver(this, storageReceiver, usbFilter, ContextCompat.RECEIVER_EXPORTED)
+            storageReceiverActive = true
+        }
+    }
+
+    override fun onStop() {
+        if (storageReceiverActive) {
+            runCatching { unregisterReceiver(storageReceiver) }
+            storageReceiverActive = false
+        }
+        storageHandler.removeCallbacks(refreshStorageRunnable)
+        super.onStop()
+    }
+
     override fun onResume() {
         super.onResume()
         lookAtPermissions()
         // the system files are unpacked the first time, and again when an update of Orion brings new ones
         model.ensureSystem()
-        model.refresh()
+        model.storageChanged()
         model.refreshStores()
         model.resumeDownloads()
         model.lookForUpdates()

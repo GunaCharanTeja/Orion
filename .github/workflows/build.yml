@@ -31,6 +31,8 @@ jobs:
           cache: gradle
       - run: chmod +x gradlew
       - name: Unit tests and debug build
+        env:
+          ORION_SGDB_KEY: ${{ secrets.ORION_SGDB_KEY }}
         run: ./gradlew testDebugUnitTest assembleDebug
       - uses: actions/upload-artifact@v4
         with:
@@ -84,6 +86,7 @@ jobs:
           ORION_MANIFEST_KEYS: ${{ secrets.ORION_MANIFEST_KEYS }}
           ORION_MANIFEST_CHANNEL: ${{ vars.ORION_MANIFEST_CHANNEL || 'stable' }}
           ORION_REPORT_URL: ${{ vars.ORION_REPORT_URL }}
+          ORION_SGDB_KEY: ${{ secrets.ORION_SGDB_KEY }}
         run: |
           test -n "$ORION_MANIFEST_URLS" || { echo "ORION_MANIFEST_URLS is not set: this APK could not download its system files" >&2; exit 1; }
           test -n "$ORION_MANIFEST_KEYS" || { echo "ORION_MANIFEST_KEYS is not set: this APK could not trust any download" >&2; exit 1; }

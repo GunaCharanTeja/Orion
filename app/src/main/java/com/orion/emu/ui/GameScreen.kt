@@ -150,7 +150,10 @@ fun GameScreen(model: LibraryViewModel, host: Host, id: String, landscape: Boole
         }
     }
 
-    PadButton(KeyEvent.KEYCODE_BUTTON_START, if (game.pending != null) "Download" else "Play") { if (game.pending != null) installing = true else model.launch(host.activity, game) }
+    val blocker = model.playBlocker(game)
+    PadButton(KeyEvent.KEYCODE_BUTTON_START, if (game.pending != null) "Download" else "Play") {
+        if (game.pending != null) installing = true else if (blocker == null) model.launch(host.activity, game)
+    }
     PadButton(KeyEvent.KEYCODE_BUTTON_X, "More") { sheet = Sheet.MENU }
     PadButton(KeyEvent.KEYCODE_BUTTON_Y, "Star") { model.favourite(game) }
 
@@ -353,18 +356,16 @@ private fun PlayButton(model: LibraryViewModel, host: Host, game: Game, modifier
         StoreGameButton(model, game, modifier)
         return
     }
-    val missing = game.program == null || !game.program.isFile
+    val blocker = model.playBlocker(game)
     val downloads by SteamDownloads.state.collectAsState()
     val fetching = game.steamApp?.let { downloads[it] }?.takeIf { it.unfinished }
     Column(modifier) {
-        AccentButton("Play", Modifier.fillMaxWidth().padStart(), icon = Icons.Play) { model.launch(host.activity, game) }
+        AccentButton("Play", Modifier.fillMaxWidth().padStart(), icon = Icons.Play, enabled = blocker == null) { model.launch(host.activity, game) }
         if (fetching != null) {
             Text(downloadText(fetching), Modifier.padding(top = 8.dp), color = InkSoft, style = MaterialTheme.typography.bodySmall, maxLines = 1)
             DownloadBar(fetching, Modifier.fillMaxWidth().padding(top = 6.dp).height(4.dp), Color(0x33FFFFFF))
-        }
-        // a program Orion cannot see may still be reachable from inside Windows, so playing stays possible
-        else if (missing) Text(
-            if (model.fileAccess) "The program file was not found on the phone." else "Orion needs file access to see the program.",
+        } else if (blocker != null) Text(
+            blocker,
             Modifier.padding(top = 8.dp), color = Danger, style = MaterialTheme.typography.bodySmall,
         )
     }
@@ -583,9 +584,9 @@ private fun Sheets(model: LibraryViewModel, host: Host, game: Game, settings: Ga
                 SettingRow("Rename", onClick = { onSheet(Sheet.RENAME) }, icon = Icons.Pencil)
                 SettingRow("Move to another container", onClick = { onSheet(Sheet.CONTAINER) }, icon = Icons.Move)
                 val place = rememberPlace(model, game)
-                if (place != GamePlace.UNKNOWN) SettingRow(
+                if (game.program != null && game.program.isFile && place != GamePlace.UNKNOWN) SettingRow(
                     "Move game files",
-                    detail = game.program?.let { placeText(LocalContext.current, it) } ?: "Phone, Drive C, SD card, or USB drive",
+                    detail = game.program.let { placeText(LocalContext.current, it) },
                     onClick = { onSheet(Sheet.DRIVE) }, icon = Icons.Disk,
                 )
                 SettingRow("Add to the home screen", onClick = {

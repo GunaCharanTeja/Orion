@@ -75,6 +75,8 @@ data class Game(
     val store: String? = null,
     /** For a game the account owns and the phone does not hold yet: its store and key ("epic:AppName"). Such a game has no shortcut or container. */
     val pending: String? = null,
+    /** Original resolved program path even when the file or removable storage is currently missing. */
+    val missingPath: String? = null,
 )
 
 /** The stores other than Steam that Orion installs games from, as a game remembers them. */
@@ -209,9 +211,10 @@ class GameLibrary(context: Context) {
                 seen.add(id)
             }
             val info = store.read(id)
-            val program = info.program?.let(::File)?.takeIf { it.isFile }
+            val resolved = info.program?.let(::File)
                 ?: DosPaths.toAndroid(shortcut.path, DosPaths.withC(DosPaths.parse(shortcut.container.drives), driveC(shortcut.container).path))
                     ?.let(::File)
+            val program = resolved?.takeIf { it.isFile }
             fun picture(kind: LibraryStore.Art) = store.art(id, kind)?.let { Picture(it, it.lastModified()) }
             Game(
                 id, shortcut.name, shortcut.file, shortcut.container.id, shortcut.container.name, program, info,
@@ -221,6 +224,7 @@ class GameLibrary(context: Context) {
                 playtime.getLong(shortcut.name + "_playtime", 0),
                 SteamPlay.appOf(shortcut),
                 storeOf(shortcut, program),
+                missingPath = resolved?.path,
             )
         }.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
     }
@@ -722,6 +726,22 @@ class GameLibrary(context: Context) {
         val now = File(place, inside.substringAfter('/'))
         store.update(game.id) { it.copy(program = now.absolutePath) }
         return now
+    }
+
+    /**
+     * Explains why [game] cannot be launched right now, or returns null when its executable is ready.
+     */
+    fun playBlocker(game: Game, fileAccess: Boolean): String? {
+        if (game.pending != null) return null
+        val program = game.program
+        if (program != null && program.isFile) return null
+        val recordedPath = game.info.program ?: game.missingPath
+        if (StorageVolumes.isRemovablePath(app, recordedPath)) {
+            return "The SD card or USB drive holding this game was not found."
+        }
+        val inOwnDir = recordedPath?.startsWith(app.filesDir.path.trimEnd('/') + "/") == true
+        return if (fileAccess || inOwnDir) "The program file was not found on the phone."
+        else "Orion needs file access to see the program."
     }
 
     suspend fun launch(activity: Activity, game: Game, wait: (String) -> Unit = {}) {

@@ -22,7 +22,8 @@ code to phones.
    `ORION_KEYSTORE_BASE64` (`base64 -w0 orion-release.jks`), `ORION_KEYSTORE_PASSWORD`,
    `ORION_KEY_ALIAS`, `ORION_KEY_PASSWORD`, and for the build to know where to download from:
    `ORION_MANIFEST_URLS` and `ORION_MANIFEST_KEYS` (secrets, the same values as `orionManifestUrls` and
-   `orionManifestKeys` in a local `local.properties`). Variables: `ORION_MANIFEST_CHANNEL` (default `stable`) and
+   `orionManifestKeys` in a local `local.properties`), plus `ORION_SGDB_KEY` (the `sgdbKey` SteamGridDB API key).
+   Variables: `ORION_MANIFEST_CHANNEL` (default `stable`) and
    `ORION_REPORT_URL` (where crash reports go; leave empty for a build with no such option).
 3. **Manifest key.** Made with `python -I tools/manifest/orion_manifest.py keygen <name> <folder>`; its public half goes in the
    app, the private half stays on your machine (a hardware token is better). Keep a second public key in the

@@ -514,6 +514,15 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
     var revision by mutableIntStateOf(0)
         private set
 
+    /** Rises when removable storage volumes (SD cards or USB OTG drives) mount or unmount. */
+    var storageRevision by mutableIntStateOf(0)
+        private set
+
+    fun storageChanged() {
+        storageRevision++
+        refresh()
+    }
+
     /** Whether the library has had its entrance. */
     var arrived = false
 
@@ -1353,14 +1362,25 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    fun launch(activity: Activity, game: Game) =
-        if (game.pending != null) Unit
-        else if (needsWine()) Unit
+    fun playBlocker(game: Game): String? = library.playBlocker(game, fileAccess)
+
+    fun launch(activity: Activity, game: Game) {
+        if (game.pending != null) return
+        playBlocker(game)?.let {
+            message = it
+            return
+        }
+        if (needsWine()) return
         // Orion starts afresh when a game ends, which would cut a move off
-        else if (GameMoves.state.value != null) message = "A game's files are being moved. Play when that is done." else task(if (game.steamApp != null) "Getting Steam ready…" else null) {
+        if (GameMoves.state.value != null) {
+            message = "A game's files are being moved. Play when that is done."
+            return
+        }
+        task(if (game.steamApp != null) "Getting Steam ready…" else null) {
             // a version of DXVK, VKD3D or Box64 that was chosen but never downloaded is fetched first, with what it is said
             try { library.launch(activity, game) { working = it } } finally { working = null }
         }
+    }
 
     fun saveSettings(game: Game, before: GameSettings, after: GameSettings) = task(null) { io { library.saveSettings(game, before, after) } }
 

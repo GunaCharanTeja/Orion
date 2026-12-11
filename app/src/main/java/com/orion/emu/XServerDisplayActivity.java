@@ -10,7 +10,12 @@ import com.orion.emu.ingame.ProcessListener;
 import com.orion.emu.winhandler.ProcessInfo;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.IntentFilter;
+import android.hardware.usb.UsbManager;
+import android.net.Uri;
+import com.orion.emu.library.StorageVolumes;
 import com.orion.emu.core.DisplayConfig;
 import com.orion.emu.core.BCnConfig;
 import static com.orion.emu.core.AppUtils.showToast;
@@ -128,6 +133,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Iterator;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -185,6 +191,13 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
     private GameLog gameLog;
     private boolean crashReports;
     private volatile boolean closing;
+    private volatile boolean exiting;
+    private volatile boolean storageLost;
+    private File trackedGameProgram;
+    private File trackedStorageRoot;
+    private BroadcastReceiver storageReceiver;
+    private boolean storageReceiverActive;
+    private Runnable storageCheckRunnable;
     private long gameStartedAt;
     private short taskAffinityMask = 0;
     private short taskAffinityMaskWoW64 = 0;
@@ -398,6 +411,9 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
         if (shortcutPath != null && !shortcutPath.isEmpty()) {
             shortcut = new Shortcut(container, new File(shortcutPath));
         }
+        trackedGameProgram = StorageVolumes.resolveShortcutProgram(this, container, shortcut);
+        trackedStorageRoot = StorageVolumes.removableRootFor(this, trackedGameProgram);
+        registerStorageWatch();
 
         // a Steam game needs its sign-in handed over, which only a start from the library does; a front end is sent there
         if (SteamPlay.appOf(shortcut) != null && !getIntent().getBooleanExtra(SteamPlay.INTENT_PREPARED, false)) {
@@ -616,6 +632,10 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
                 extractGraphicsDriverFiles();
                 changeWineAudioDriver();
                 layer.launchStatus("Starting Windows");
+                if (trackedStorageRoot != null && !StorageVolumes.isStorageMounted(this, trackedGameProgram, trackedStorageRoot)) {
+                    handleStorageRemoved();
+                    return;
+                }
                 try {
                     setupXEnvironment();
                 } catch (PackageManager.NameNotFoundException e) {
@@ -782,6 +802,8 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
     @Override
     public void onResume() {
         super.onResume();
+        checkExternalStorageLost();
+        if (storageLost) return;
 
         if (NotificationService.isRunning())
             NotificationService.releaseLock();
@@ -869,8 +891,93 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
         layer.showMessage("Steam", why, "Close", () -> { exit(); return kotlin.Unit.INSTANCE; });
     }
 
-    private void exit() {
+    private void registerStorageWatch() {
+        if (trackedStorageRoot == null || storageReceiverActive) return;
+        final String rootPath = trackedStorageRoot.getAbsolutePath();
+        storageCheckRunnable = this::checkExternalStorageLost;
+        storageReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                if (intent == null || storageLost) return;
+                String action = intent.getAction();
+                if (UsbManager.ACTION_USB_DEVICE_DETACHED.equals(action)) {
+                    checkExternalStorageLost();
+                    if (handler != null && storageCheckRunnable != null) {
+                        handler.removeCallbacks(storageCheckRunnable);
+                        handler.postDelayed(storageCheckRunnable, 400);
+                    }
+                    return;
+                }
+                Uri data = intent.getData();
+                String eventPath = data != null ? data.getPath() : null;
+                boolean matchesRoot = eventPath != null && (rootPath.equals(eventPath) || rootPath.startsWith(eventPath + "/") || eventPath.startsWith(rootPath + "/"));
+                if (Intent.ACTION_MEDIA_EJECT.equals(action) && matchesRoot) {
+                    handleStorageRemoved();
+                } else if (matchesRoot || !StorageVolumes.isStorageMounted(XServerDisplayActivity.this, trackedGameProgram, trackedStorageRoot)) {
+                    handleStorageRemoved();
+                }
+            }
+        };
+        IntentFilter mediaFilter = new IntentFilter();
+        mediaFilter.addAction(Intent.ACTION_MEDIA_EJECT);
+        mediaFilter.addAction(Intent.ACTION_MEDIA_UNMOUNTED);
+        mediaFilter.addAction(Intent.ACTION_MEDIA_BAD_REMOVAL);
+        mediaFilter.addAction(Intent.ACTION_MEDIA_REMOVED);
+        mediaFilter.addDataScheme("file");
+        IntentFilter usbFilter = new IntentFilter(UsbManager.ACTION_USB_DEVICE_DETACHED);
+        ContextCompat.registerReceiver(this, storageReceiver, mediaFilter, ContextCompat.RECEIVER_EXPORTED);
+        ContextCompat.registerReceiver(this, storageReceiver, usbFilter, ContextCompat.RECEIVER_EXPORTED);
+        storageReceiverActive = true;
+    }
+
+    private void unregisterStorageWatch() {
+        if (handler != null && storageCheckRunnable != null) {
+            handler.removeCallbacks(storageCheckRunnable);
+        }
+        if (storageReceiverActive && storageReceiver != null) {
+            try {
+                unregisterReceiver(storageReceiver);
+            } catch (IllegalArgumentException ignored) {}
+            storageReceiverActive = false;
+        }
+    }
+
+    private void checkExternalStorageLost() {
+        if (storageLost || trackedStorageRoot == null) return;
+        if (!StorageVolumes.isStorageMounted(this, trackedGameProgram, trackedStorageRoot)) {
+            handleStorageRemoved();
+        }
+    }
+
+    private void handleStorageRemoved() {
+        if (storageLost) return;
+        storageLost = true;
         closing = true;
+        unregisterStorageWatch();
+        String title = (shortcutName != null && !shortcutName.isEmpty()) ? shortcutName : "the game";
+        ExecutorService stopExec = Executors.newSingleThreadExecutor();
+        stopExec.execute(() -> {
+            if (environment != null) environment.stopEnvironmentComponents();
+            ProcessHelper.terminateAllWineProcesses();
+        });
+        stopExec.shutdown();
+        if (!isFinishing() && !isDestroyed()) {
+            layer.showMessage(
+                    "Storage disconnected",
+                    "The SD card or USB drive holding " + title + " was removed, so the game had to stop.",
+                    "Close",
+                    () -> { exit(); return kotlin.Unit.INSTANCE; }
+            );
+        } else {
+            exit();
+        }
+    }
+
+    private void exit() {
+        if (exiting) return;
+        exiting = true;
+        closing = true;
+        unregisterStorageWatch();
         if (achievementWatch != null) achievementWatch.stop();
         if (steamWatch != null) {
             steamWatch.stop();
@@ -909,6 +1016,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
 
     @Override
     protected void onDestroy() {
+        unregisterStorageWatch();
         if (performanceBooster != null) performanceBooster.stop();
         super.onDestroy();
     }
@@ -1557,6 +1665,12 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
         guestProgramLauncherComponent.setEnvVars(envVars);
         gameStartedAt = System.currentTimeMillis();
         guestProgramLauncherComponent.setTerminationCallback((status) -> {
+            if (!storageLost && trackedStorageRoot != null
+                    && !StorageVolumes.isStorageMounted(getApplicationContext(), trackedGameProgram, trackedStorageRoot)) {
+                handleStorageRemoved();
+                return;
+            }
+            if (storageLost) return;
             // a program that ended by itself and not because the player closed the game
             com.orion.emu.library.Reports.INSTANCE.gameEnded(getApplicationContext(), status, System.currentTimeMillis() - gameStartedAt, closing);
             exit();

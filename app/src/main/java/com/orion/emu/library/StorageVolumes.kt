@@ -1,12 +1,16 @@
 package com.orion.emu.library
 
 import android.content.Context
+import android.hardware.usb.UsbConstants
+import android.hardware.usb.UsbManager
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.os.storage.StorageManager
 import android.os.storage.StorageVolume
 import android.provider.DocumentsContract
+import com.orion.emu.container.Container
+import com.orion.emu.container.Shortcut
 import java.io.File
 import java.net.URLDecoder
 
@@ -31,36 +35,75 @@ data class Volume(
  */
 object StorageVolumes {
 
-    private val USB_HINTS = listOf("usb", "otg", "flash", "pendrive", "pen drive", "ssd", "hdd", "mass storage", "external drive")
+    private val USB_HINTS = listOf(
+        "usb", "otg", "flash", "pendrive", "pen drive", "ssd", "hdd",
+        "mass storage", "external drive", "thumb", "card reader",
+    )
+    private val SD_HINTS = listOf("sd card", "microsd", "micro sd", "sd_card", "memory card", "tf card")
 
-    internal fun classifyVolume(volumeId: String?, description: String?): VolumeKind {
+    internal fun classifyVolume(volumeId: String?, description: String?): VolumeKind =
+        classifyVolume(volumeId, description, mountKind = null, hasUsbMassStorage = false)
+
+    internal fun classifyVolume(
+        volumeId: String?,
+        description: String?,
+        mountKind: VolumeKind?,
+        hasUsbMassStorage: Boolean,
+    ): VolumeKind {
         // Android VolumeInfo names SCSI/USB disks "public:8,..." vs MMC/SD "public:179,...".
         if (volumeId != null && volumeId.startsWith("public:8,")) return VolumeKind.USB
+        if (mountKind == VolumeKind.USB) return VolumeKind.USB
+        if (volumeId != null && volumeId.startsWith("public:179,")) return VolumeKind.SD_CARD
+        if (mountKind == VolumeKind.SD_CARD) return VolumeKind.SD_CARD
         val desc = description?.lowercase().orEmpty()
         if (USB_HINTS.any { it in desc }) return VolumeKind.USB
+        if (SD_HINTS.any { it in desc }) return VolumeKind.SD_CARD
+        if (hasUsbMassStorage) return VolumeKind.USB
         return VolumeKind.SD_CARD
     }
 
-    internal fun removableLabel(kind: VolumeKind, description: String?): String {
-        val clean = description?.trim()?.takeIf { it.isNotEmpty() }
-        return when (kind) {
-            VolumeKind.USB -> when {
-                clean == null -> "USB drive"
-                clean.equals("USB drive", true) || clean.equals("USB storage", true) -> "USB drive"
-                clean.contains("usb", true) -> clean
-                else -> "USB: $clean"
-            }
-            VolumeKind.SD_CARD -> when {
-                clean == null -> "SD card"
-                clean.equals("SD card", true) -> "SD card"
-                clean.contains("sd", true) -> clean
-                else -> "SD card: $clean"
-            }
-            VolumeKind.APP_EXTERNAL -> "External app storage"
-            VolumeKind.PHONE -> "Phone"
-            VolumeKind.DOWNLOADS -> "Downloads"
-        }
+    internal fun removableLabel(kind: VolumeKind, @Suppress("UNUSED_PARAMETER") description: String?): String = when (kind) {
+        VolumeKind.USB -> "USB drive"
+        VolumeKind.SD_CARD -> "SD card"
+        VolumeKind.APP_EXTERNAL -> "External storage"
+        VolumeKind.PHONE -> "Phone"
+        VolumeKind.DOWNLOADS -> "Downloads"
     }
+
+    internal fun cleanDescription(kind: VolumeKind, description: String?): String? {
+        val clean = description?.replace(Regex("[\r\n]+"), " ")?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        val base = removableLabel(kind, null)
+        return if (clean.equals(base, ignoreCase = true) || clean.equals("usb storage", ignoreCase = true)) null else clean
+    }
+
+    private fun parseMountKinds(): Map<String, VolumeKind> {
+        val kinds = HashMap<String, VolumeKind>()
+        runCatching {
+            File("/proc/self/mounts").forEachLine { line ->
+                val parts = line.split(' ')
+                if (parts.size < 2) return@forEachLine
+                val source = parts[0].lowercase()
+                val point = parts[1]
+                val kind = when {
+                    "public:8," in source || Regex("(^|/)sd[a-z]\\d*$").containsMatchIn(source) -> VolumeKind.USB
+                    "public:179," in source || "mmcblk" in source -> VolumeKind.SD_CARD
+                    else -> null
+                } ?: return@forEachLine
+                val segments = point.split('/').filter { it.isNotEmpty() }
+                if (segments.size >= 2 && segments[0] == "storage") kinds[segments[1].lowercase()] = kind
+                else if (segments.size >= 3 && segments[0] == "mnt" && segments[1] == "media_rw") kinds[segments[2].lowercase()] = kind
+            }
+        }
+        return kinds
+    }
+
+    private fun hasUsbMassStorage(context: Context): Boolean = runCatching {
+        val manager = context.getSystemService(UsbManager::class.java) ?: return@runCatching false
+        manager.deviceList.values.any { dev ->
+            dev.deviceClass == UsbConstants.USB_CLASS_MASS_STORAGE ||
+                (0 until dev.interfaceCount).any { idx -> dev.getInterface(idx).interfaceClass == UsbConstants.USB_CLASS_MASS_STORAGE }
+        }
+    }.getOrDefault(false)
 
     private fun canonicalKey(dir: File): String = runCatching { dir.canonicalPath }.getOrDefault(dir.absolutePath)
 
@@ -141,24 +184,33 @@ object StorageVolumes {
             }
         }
 
+        val mountKinds = parseMountKinds()
+        val usbAttached = hasUsbMassStorage(app)
         app.getSystemService(StorageManager::class.java)?.storageVolumes.orEmpty().forEach { vol ->
             if (vol.isPrimary) return@forEach
             val state = vol.state
             if (state != Environment.MEDIA_MOUNTED && state != Environment.MEDIA_MOUNTED_READ_ONLY) return@forEach
             val dir = volumeDirectory(vol) ?: return@forEach
             val desc = runCatching { vol.getDescription(app) }.getOrNull()
-            val kind = classifyVolume(volumeId(vol), desc)
-            addRemovable(dir, kind, desc)
+            val uuidKey = (vol.uuid ?: dir.name).lowercase()
+            val kind = classifyVolume(volumeId(vol), desc, mountKinds[uuidKey], usbAttached)
+            addRemovable(dir, kind, cleanDescription(kind, desc))
         }
 
         File("/storage").listFiles()?.forEach { dir ->
-            if (dir.name != "emulated" && dir.name != "self") addRemovable(dir, VolumeKind.SD_CARD, null)
+            if (dir.name != "emulated" && dir.name != "self") {
+                val hint = mountKinds[dir.name.lowercase()] ?: if (usbAttached) VolumeKind.USB else VolumeKind.SD_CARD
+                addRemovable(dir, hint, null)
+            }
         }
         File("/mnt/media_rw").listFiles()?.forEach { dir ->
             if (dir.isDirectory && dir.canRead()) {
                 val byUuid = dir.name
                 val matched = discovered.keys.any { File(it).name == byUuid }
-                if (!matched) addRemovable(dir, VolumeKind.USB, null)
+                if (!matched) {
+                    val hint = mountKinds[byUuid.lowercase()] ?: VolumeKind.USB
+                    addRemovable(dir, hint, null)
+                }
             }
         }
 
@@ -169,19 +221,33 @@ object StorageVolumes {
             val rootKey = rootDir?.let(::canonicalKey)
             if (rootKey != null && rootKey in discovered) return@forEach
             if (rootDir != null && rootDir.isDirectory && rootDir.canRead()) {
-                addRemovable(rootDir, VolumeKind.SD_CARD, null)
+                val hint = mountKinds[rootDir.name.lowercase()] ?: if (usbAttached) VolumeKind.USB else VolumeKind.SD_CARD
+                addRemovable(rootDir, hint, null)
             } else {
                 val appKey = canonicalKey(appDir)
                 if (appKey != phoneKey && appKey !in discovered) {
                     discovered[appKey] = Volume(
                         kind = VolumeKind.APP_EXTERNAL,
-                        label = "External app storage",
+                        label = "External storage",
                         root = appDir,
                         appDir = appDir,
                         storeBase = appDir.takeIf(::isWritable),
                     )
                 }
             }
+        }
+
+        val usbTotal = discovered.values.count { it.kind == VolumeKind.USB }
+        val sdTotal = discovered.values.count { it.kind == VolumeKind.SD_CARD }
+        var usbIndex = 0
+        var sdIndex = 0
+        for ((key, vol) in discovered) {
+            val numbered = when {
+                vol.kind == VolumeKind.USB && usbTotal > 1 -> "USB ${++usbIndex}"
+                vol.kind == VolumeKind.SD_CARD && sdTotal > 1 -> "SD card ${++sdIndex}"
+                else -> vol.label
+            }
+            if (numbered != vol.label) discovered[key] = vol.copy(label = numbered)
         }
 
         val out = ArrayList<Volume>()
@@ -315,5 +381,65 @@ object StorageVolumes {
         out += File("/storage", uuid)
         out += File("/mnt/media_rw", uuid)
         return out.distinctBy(::canonicalKey)
+    }
+
+    /** True when [path] points into removable SD card or USB OTG storage rather than internal phone or app storage. */
+    @JvmStatic
+    fun isRemovablePath(context: Context, path: String?): Boolean {
+        val clean = path?.takeIf { it.isNotBlank() }?.replace('\\', '/') ?: return false
+        if (clean.startsWith("/storage/emulated/") || clean.startsWith("/storage/self/")) return false
+        val own = canonicalKey(context.filesDir).trimEnd('/')
+        if (clean == own || clean.startsWith("$own/")) return false
+        if (clean.startsWith("/storage/") || clean.startsWith("/mnt/media_rw/")) return true
+        val kind = matchVolume(context, File(clean))?.kind
+        return kind == VolumeKind.SD_CARD || kind == VolumeKind.USB || kind == VolumeKind.APP_EXTERNAL
+    }
+
+    /** Returns the removable mount root (e.g. `/storage/UUID` or `/mnt/media_rw/UUID`) holding [file], or null if internal. */
+    @JvmStatic
+    fun removableRootFor(context: Context, file: File?): File? {
+        if (file == null) return null
+        val path = runCatching { file.canonicalPath }.getOrDefault(file.absolutePath).replace('\\', '/')
+        if (path.startsWith("/storage/emulated/") || path.startsWith("/storage/self/")) return null
+        val own = canonicalKey(context.filesDir).trimEnd('/')
+        if (path == own || path.startsWith("$own/")) return null
+        val matched = matchVolume(context, file)?.takeIf {
+            it.kind == VolumeKind.SD_CARD || it.kind == VolumeKind.USB || it.kind == VolumeKind.APP_EXTERNAL
+        }
+        if (matched != null) return matched.root
+        val parts = path.split('/').filter { it.isNotEmpty() }
+        return when {
+            path.startsWith("/storage/") && parts.size >= 2 && parts[1] != "emulated" && parts[1] != "self" ->
+                File("/storage/${parts[1]}")
+            path.startsWith("/mnt/media_rw/") && parts.size >= 3 ->
+                File("/mnt/media_rw/${parts[2]}")
+            else -> null
+        }
+    }
+
+    /** Resolves the Android executable for [shortcut] using Orion's library index or container drive mappings. */
+    @JvmStatic
+    fun resolveShortcutProgram(context: Context, container: Container, shortcut: Shortcut?): File? {
+        if (shortcut == null) return null
+        val uuid = shortcut.getExtra("uuid")
+        if (uuid.isNotEmpty()) {
+            LibraryStore(File(context.filesDir, "library")).read(uuid).program?.let { return File(it) }
+        }
+        val driveC = File(container.rootDir, ".wine/drive_c").path
+        return DosPaths.toAndroid(shortcut.path, DosPaths.withC(DosPaths.parse(container.drives), driveC))?.let(::File)
+    }
+
+    /** True when the removable storage root and program file remain mounted and readable. */
+    @JvmStatic
+    fun isStorageMounted(context: Context, program: File?, storageRoot: File?): Boolean {
+        val check = storageRoot ?: program ?: return true
+        val sm = context.getSystemService(StorageManager::class.java)
+        val vol = runCatching { sm?.getStorageVolume(check) }.getOrNull()
+        if (vol != null) {
+            val state = vol.state
+            if (state != Environment.MEDIA_MOUNTED && state != Environment.MEDIA_MOUNTED_READ_ONLY) return false
+        }
+        if (storageRoot != null && (!storageRoot.isDirectory || !storageRoot.canRead())) return false
+        return program == null || program.exists()
     }
 }

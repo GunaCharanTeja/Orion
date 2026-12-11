@@ -68,6 +68,7 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -79,6 +80,7 @@ import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -333,17 +335,45 @@ fun RoundButton(icon: ImageVector, label: String, modifier: Modifier = Modifier,
 /** Tabs in one glass capsule; the light pill slides to the chosen one. */
 @Composable
 fun Segmented(options: List<String>, selected: Int, modifier: Modifier = Modifier, onSelect: (Int) -> Unit) {
+    if (options.isEmpty()) return
+    val safe = selected.coerceIn(0, options.lastIndex)
+    val scroll = rememberScrollState()
+    val density = LocalDensity.current
     BoxWithConstraints(modifier.height(38.dp).glass(CircleShape).padding(3.dp)) {
-        val each = maxWidth / options.size
-        val at by animateDpAsState(each * selected, spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMediumLow), label = "pill")
-        Box(Modifier.offset(x = at).width(each).fillMaxHeight().clip(CircleShape).background(Color(0x33FFFFFF)))
-        Row(Modifier.fillMaxWidth().fillMaxHeight()) {
-            options.forEachIndexed { index, option ->
-                val color by animateColorAsState(if (index == selected) Ink else InkSoft, label = "tab")
-                Box(
-                    Modifier.weight(1f).fillMaxHeight().pressable(role = Role.Tab) { onSelect(index) },
-                    contentAlignment = Alignment.Center,
-                ) { Text(option, color = color, style = MaterialTheme.typography.labelLarge, maxLines = 1) }
+        val slot = if (options.size <= 3) maxWidth / options.size else maxOf(maxWidth / options.size, 102.dp)
+        val total = slot * options.size
+        val scrollable = total > maxWidth + 0.5.dp
+        val at by animateDpAsState(slot * safe, spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMediumLow), label = "pill")
+        LaunchedEffect(safe, scrollable, slot, maxWidth) {
+            if (scrollable) {
+                val centerPx = with(density) { (slot * safe + slot / 2 - maxWidth / 2).toPx() }.toInt().coerceAtLeast(0)
+                scroll.animateScrollTo(centerPx)
+            }
+        }
+        Box(if (scrollable) Modifier.fillMaxSize().clip(CircleShape).horizontalScroll(scroll) else Modifier.fillMaxSize()) {
+            Box(Modifier.width(total).fillMaxHeight()) {
+                Box(Modifier.offset(x = at).width(slot).fillMaxHeight().clip(CircleShape).background(Color(0x33FFFFFF)))
+                Row(Modifier.fillMaxSize()) {
+                    options.forEachIndexed { index, option ->
+                        val color by animateColorAsState(if (index == safe) Ink else InkSoft, label = "tab")
+                        Box(
+                            Modifier.width(slot).fillMaxHeight().clip(CircleShape)
+                                .pressable(role = Role.Tab) { onSelect(index) }
+                                .padding(horizontal = 8.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                option,
+                                color = color,
+                                style = MaterialTheme.typography.labelLarge,
+                                textAlign = TextAlign.Center,
+                                softWrap = false,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
             }
         }
     }

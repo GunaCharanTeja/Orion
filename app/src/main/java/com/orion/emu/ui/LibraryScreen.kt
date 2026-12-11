@@ -135,10 +135,13 @@ fun LibraryScreen(model: LibraryViewModel, host: Host, landscape: Boolean, paddi
         }
     }
     held?.second?.let { game ->
-        // a game that is not installed opens its page, where Download is
-        val act = { if (game.pending != null) model.open(Screen.GamePage(game.id)) else model.launch(host.activity, game) }
-        PadButton(KeyEvent.KEYCODE_BUTTON_X, if (game.pending != null) "Open" else "Play") { act() }
-        PadButton(KeyEvent.KEYCODE_BUTTON_START) { act() }
+        // a game that is not installed opens its page, where Download is; missing games stay non-launchable
+        val playable = game.pending != null || model.playBlocker(game) == null
+        val act = { if (game.pending != null) model.open(Screen.GamePage(game.id)) else if (playable) model.launch(host.activity, game) }
+        if (playable) {
+            PadButton(KeyEvent.KEYCODE_BUTTON_X, if (game.pending != null) "Open" else "Play") { act() }
+            PadButton(KeyEvent.KEYCODE_BUTTON_START) { act() }
+        }
     }
     PadButton(KeyEvent.KEYCODE_BUTTON_L2) { choose((model.shelf - 1).coerceAtLeast(0)) }
     PadButton(KeyEvent.KEYCODE_BUTTON_R2) { choose((model.shelf + 1).coerceAtMost(SHELVES.lastIndex)) }
@@ -200,6 +203,7 @@ fun LibraryScreen(model: LibraryViewModel, host: Host, landscape: Boolean, paddi
         if (featured != null) item(key = "featured", span = { GridItemSpan(maxLineSpan) }) {
             Featured(
                 featured, screen.featured(across), watch("featured", featured).padStart(startOn == null),
+                playable = model.playBlocker(featured) == null,
                 onOpen = { model.lastOpened = null; model.open(Screen.GamePage(featured.id)) }, onPlay = { model.launch(host.activity, featured) },
             )
         }
@@ -245,7 +249,7 @@ fun LibraryScreen(model: LibraryViewModel, host: Host, landscape: Boolean, paddi
 private val SHELVES = listOf("All", "Recent", "Favourites")
 
 @Composable
-private fun Featured(game: Game, tall: Dp, modifier: Modifier, onOpen: () -> Unit, onPlay: () -> Unit) {
+private fun Featured(game: Game, tall: Dp, modifier: Modifier, playable: Boolean, onOpen: () -> Unit, onPlay: () -> Unit) {
     val shape = RoundedCornerShape(28.dp)
     val screen = LocalScreenful.current
     Box(
@@ -278,7 +282,7 @@ private fun Featured(game: Game, tall: Dp, modifier: Modifier, onOpen: () -> Uni
                 )
             }
             Spacer(Modifier.width(12.dp))
-            AccentButton("Play", icon = Icons.Play, onClick = onPlay)
+            AccentButton("Play", icon = Icons.Play, enabled = playable, onClick = onPlay)
         }
     }
 }

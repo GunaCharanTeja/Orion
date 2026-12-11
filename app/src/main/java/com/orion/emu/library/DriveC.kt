@@ -121,10 +121,11 @@ class DriveC(context: Context) {
             if (!seen.add(canonical(destBase).path)) continue
             val title = if (vol.kind == VolumeKind.PHONE) "Phone storage" else vol.label
             val freeSpace = generateSequence(volBase) { it.parentFile }.firstOrNull { it.isDirectory }?.usableSpace ?: 0L
+            val descNote = vol.description?.takeIf { !it.equals(title, ignoreCase = true) }?.let { "$it · " } ?: ""
             val appNote = if (vol.appDir != null && canonical(volBase) == canonical(vol.appDir)) "Orion folder · " else ""
             out += MoveOption(
                 label = title,
-                detail = "$appNote${SteamDownloads.size(freeSpace)} free",
+                detail = "$descNote$appNote${SteamDownloads.size(freeSpace)} free",
                 base = destBase,
                 back = false,
             )

@@ -94,6 +94,13 @@ class CrashFixRegressionTest {
         assertEquals(VolumeKind.USB, StorageVolumes.classifyVolume("public:8,1", "Disk"))
         assertEquals(VolumeKind.USB, StorageVolumes.classifyVolume(null, "SanDisk USB drive"))
         assertEquals(VolumeKind.SD_CARD, StorageVolumes.classifyVolume("public:179,64", "SD card"))
+        // OTG USB drives whose StorageVolume description omits "usb"/"otg" still classify as USB when USB MSC is attached
+        assertEquals(VolumeKind.USB, StorageVolumes.classifyVolume(null, "New Volume", mountKind = null, hasUsbMassStorage = true))
+        assertEquals(VolumeKind.SD_CARD, StorageVolumes.classifyVolume(null, "SD card", mountKind = null, hasUsbMassStorage = true))
+        // Concise tab labels never wrap or end with a trailing colon
+        assertEquals("SD card", StorageVolumes.removableLabel(VolumeKind.SD_CARD, "MyCard"))
+        assertEquals("USB drive", StorageVolumes.removableLabel(VolumeKind.USB, "MyUsb\nDrive"))
+        assertEquals("MyUsb Drive", StorageVolumes.cleanDescription(VolumeKind.USB, "MyUsb\nDrive"))
 
         val baseDrives = DosPaths.parse("F:/storage/emulated/0D:/storage/emulated/0/Download")
         val usbDrives = DosPaths.reaching("/mnt/media_rw/99AA-BB11/Games/MyGame/game.exe", baseDrives)
