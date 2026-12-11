@@ -19,6 +19,7 @@ their own), and the manifest lists the GitHub address first and the R2 one secon
 one tries the other. With --upload this needs the gh tool (logged in); without --base-url only GitHub is listed.
 """
 import argparse
+import base64
 import hashlib
 import json
 import os
@@ -38,6 +39,20 @@ def sh(*args, **kw):
     if done.returncode != 0:
         sys.exit("failed: %s\n%s" % (" ".join(args[:4]), done.stderr.decode(errors="replace")[-600:]))
     return done.stdout
+
+
+def upload_github_repo_manifest(gh, repo, channel, signed_path, serial):
+    """Commit manifest/<channel>.json to <repo>'s default branch so raw.githubusercontent.com stays current."""
+    api_path = "repos/%s/contents/manifest/%s.json" % (repo, channel)
+    probe = subprocess.run([gh, "api", api_path, "--jq", ".sha"], capture_output=True, text=True)
+    with open(signed_path, "rb") as f:
+        body = {
+            "message": "Publish manifest/%s.json (serial %d)" % (channel, serial),
+            "content": base64.b64encode(f.read()).decode("ascii"),
+        }
+    if probe.returncode == 0 and probe.stdout.strip():
+        body["sha"] = probe.stdout.strip()
+    sh(gh, "api", "--method", "PUT", api_path, "--input", "-", input=json.dumps(body).encode("utf-8"))
 
 
 def unpacked_size(path):
@@ -267,6 +282,8 @@ def main():
                             "--notes", "System packs of Orion, level %d" % config["level"]], capture_output=True)
             sh(gh, "release", "upload", release, "%s#%s.json" % (signed, args.channel), "--repo", args.github_repo, "--clobber")
             print("manifest uploaded to GitHub release %s/%s: %s.json (serial %d)" % (args.github_repo, release, args.channel, manifest["serial"]))
+            upload_github_repo_manifest(gh, args.github_repo, args.channel, signed, manifest["serial"])
+            print("manifest committed to GitHub repo %s: manifest/%s.json (serial %d)" % (args.github_repo, args.channel, manifest["serial"]))
         if not args.base_url and not args.github_repo:
             print("manifest written; put it where the app looks for it (a file in the repo's main branch):", signed)
     else:
