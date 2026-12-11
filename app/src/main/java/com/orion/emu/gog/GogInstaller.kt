@@ -264,14 +264,28 @@ class GogInstaller(private val session: GogSource, private val clock: () -> Long
     }
 
     /** The few chunks most recently unpacked: small files cut from one container ask for the same chunk one after another. */
-    private class ChunkCache {
-        private val map = object : LinkedHashMap<String, ByteArray>(16, 0.75f, true) {
-            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, ByteArray>?) = size > 6
-        }
+    private class ChunkCache(private val maxBytes: Int = 24 * 1024 * 1024) {
+        private val map = LinkedHashMap<String, ByteArray>(16, 0.75f, true)
+        private var totalBytes = 0L
 
         fun get(key: String, make: () -> ByteArray): ByteArray {
             synchronized(map) { map[key] }?.let { return it }
-            return make().also { synchronized(map) { map[key] = it } }
+            val created = make()
+            if (created.size > maxBytes / 2) return created
+            synchronized(map) {
+                if (key !in map) {
+                    map[key] = created
+                    totalBytes += created.size
+                    val it = map.entries.iterator()
+                    while ((totalBytes > maxBytes || map.size > 6) && it.hasNext()) {
+                        val oldest = it.next()
+                        if (oldest.key == key) continue
+                        totalBytes -= oldest.value.size
+                        it.remove()
+                    }
+                }
+            }
+            return created
         }
     }
 

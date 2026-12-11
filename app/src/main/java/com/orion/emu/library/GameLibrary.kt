@@ -374,12 +374,8 @@ class GameLibrary(context: Context) {
         return GameFiles.Plan.Folder(folder, files, bytes)
     }
 
-    /** The roots of the phone's and its cards' shared storage. */
-    internal fun storageRoots(): List<File> {
-        @Suppress("DEPRECATION")
-        val phone = Environment.getExternalStorageDirectory()
-        return listOf(phone) + File("/storage").listFiles().orEmpty().filter { it.name != "emulated" && it.name != "self" }
-    }
+    /** The roots of the phone's, SD cards', USB OTG drives', and external app folders' storage. */
+    internal fun storageRoots(): List<File> = StorageVolumes.allRoots(app)
 
     private fun driveC(container: Container) = File(container.rootDir, ".wine/drive_c")
 
@@ -729,21 +725,24 @@ class GameLibrary(context: Context) {
     }
 
     suspend fun launch(activity: Activity, game: Game, wait: (String) -> Unit = {}) {
-        val shortcut = shortcutOf(game) ?: return
-        // what the container is set to may be a version that was never downloaded: it comes now, or the game does not start
-        withContext(Dispatchers.IO) { OptionalPacks.ensure(app, shortcut, wait) }
-        val steam = game.steamApp != null
-        if (steam) {
-            SteamPlay(app).prepare(shortcut.container, shortcut)
-        }
-        if (game.store == Store.GOG) com.orion.emu.gog.GogCloudSaves.beforePlay(app, game.program, shortcut.container.rootDir)
-        if (game.store == Store.EPIC) {
-            com.orion.emu.epic.EpicCloudSaves.beforePlay(app, game.program, shortcut.container.rootDir)
-            com.orion.emu.epic.EpicLaunch.prepare(app, game, shortcut.file.path)
-        }
-        // the app restarts when a game ends; the new one brings the user back to the game and looks after its saves
-        prefs.edit().putString(KEY_RETURN, game.id).putString(KEY_PLAYED, game.id).apply()
-        store.update(game.id) { it.copy(lastPlayed = System.currentTimeMillis()) }
+        val (shortcut, steam) = withContext(Dispatchers.IO) {
+            val shortcut = shortcutOf(game) ?: return@withContext null
+            // what the container is set to may be a version that was never downloaded: it comes now, or the game does not start
+            OptionalPacks.ensure(app, shortcut, wait)
+            val steam = game.steamApp != null
+            if (steam) {
+                SteamPlay(app).prepare(shortcut.container, shortcut)
+            }
+            if (game.store == Store.GOG) com.orion.emu.gog.GogCloudSaves.beforePlay(app, game.program, shortcut.container.rootDir)
+            if (game.store == Store.EPIC) {
+                com.orion.emu.epic.EpicCloudSaves.beforePlay(app, game.program, shortcut.container.rootDir)
+                com.orion.emu.epic.EpicLaunch.prepare(app, game, shortcut.file.path)
+            }
+            // the app restarts when a game ends; the new one brings the user back to the game and looks after its saves
+            prefs.edit().putString(KEY_RETURN, game.id).putString(KEY_PLAYED, game.id).apply()
+            store.update(game.id) { it.copy(lastPlayed = System.currentTimeMillis()) }
+            shortcut to steam
+        } ?: return
         activity.startActivity(Intent(activity, XServerDisplayActivity::class.java).apply {
             putExtra("container_id", game.containerId)
             putExtra("shortcut_path", game.shortcut.path)

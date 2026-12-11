@@ -261,14 +261,28 @@ class EpicInstaller(private val source: EpicSource) {
     }
 
     /** The few chunks most recently unpacked: files cut from the same chunk ask for it one after another. */
-    private class ChunkCache {
-        private val map = object : LinkedHashMap<Int, ByteArray>(16, 0.75f, true) {
-            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Int, ByteArray>?) = size > 8
-        }
+    private class ChunkCache(private val maxBytes: Int = 16 * 1024 * 1024) {
+        private val map = LinkedHashMap<Int, ByteArray>(16, 0.75f, true)
+        private var totalBytes = 0L
 
         fun get(key: Int, make: () -> ByteArray): ByteArray {
             synchronized(map) { map[key] }?.let { return it }
-            return make().also { synchronized(map) { map[key] = it } }
+            val created = make()
+            if (created.size > maxBytes / 2) return created
+            synchronized(map) {
+                if (key !in map) {
+                    map[key] = created
+                    totalBytes += created.size
+                    val it = map.entries.iterator()
+                    while ((totalBytes > maxBytes || map.size > 8) && it.hasNext()) {
+                        val oldest = it.next()
+                        if (oldest.key == key) continue
+                        totalBytes -= oldest.value.size
+                        it.remove()
+                    }
+                }
+            }
+            return created
         }
     }
 

@@ -248,7 +248,6 @@ public class XServerView extends SurfaceView implements SurfaceHolder.Callback, 
     public native void nativeChangeWindowZOrder(int stackMode, int id, int siblingId);
     @FastNative
     public native void nativeUpdateWindowGeometry(int id, int width, int height, int x, int y, boolean resized, Window window);
-    @CriticalNative
     public native static void nativePointerMove(int x, int y);
     @FastNative
     /** What drew the last frame's windows: 0 plain, 1 upscaled, 2 sharpened, in the low byte; the scale in hundredths above it. */
@@ -281,7 +280,6 @@ public class XServerView extends SurfaceView implements SurfaceHolder.Callback, 
     public native void nativeSetWindowClassName(int id, String className);
     @FastNative
     public native void nativeUpdatePointWindow(int id);
-    @CriticalNative
     public native static void nativeUpdateWindowContent(int id);
     @FastNative
     public native void nativeReparentWindow(int id, int parentId, short x, short y);
@@ -293,12 +291,10 @@ public class XServerView extends SurfaceView implements SurfaceHolder.Callback, 
     public native void nativeStop();
     @FastNative
     public native void nativeAddDirectContent(int windowId, Drawable drawable);
-    @CriticalNative
     public native static void nativeUpdateDirectContent(int windowId, int drawableId);
     @FastNative
     public native void nativeRemoveDirectContent(int windowId, int pixmapId);
     @FastNative
     public native void nativeSetCompositeRedirected(int windowId, boolean redirected);
-    @CriticalNative
     public native static void nativeCompositeRedirect(int srcDrawableId, int dstDrawableId, short dstX, short dstY);
 }

@@ -6,6 +6,7 @@ import com.orion.emu.library.DosPaths
 import com.orion.emu.library.Game
 import com.orion.emu.library.GameFiles
 import com.orion.emu.library.GameLibrary
+import com.orion.emu.library.StorageVolumes
 import com.orion.emu.steam.SteamCloudSaves
 import com.orion.emu.xenvironment.ImageFs
 import org.json.JSONArray
@@ -72,9 +73,7 @@ class SaveBackups(context: Context) {
         val home = GameLibrary(app).containerHome(game.containerId) ?: return null
         val drive = File(home, ".wine/drive_c")
         // a program lying loose in Download has no folder of its own to look into
-        @Suppress("DEPRECATION")
-        val storage = listOf(Environment.getExternalStorageDirectory(), app.filesDir) +
-            File("/storage").listFiles().orEmpty().filter { it.name != "emulated" && it.name != "self" }
+        val storage = StorageVolumes.allRoots(app) + app.filesDir
         val folder = game.program?.let(GameFiles::gameFolder)?.takeIf { GameFiles.refusal(it, storage, emptyList(), emptyList()) == null }
         return SaveBases(File(drive, "users/${ImageFs.USER}"), folder, drive)
     }

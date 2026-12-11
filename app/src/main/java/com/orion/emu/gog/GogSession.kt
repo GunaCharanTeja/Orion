@@ -185,7 +185,9 @@ class GogSession(private val account: GogAccount, private val clock: () -> Long 
             try {
                 val status = connection.responseCode
                 if (status !in 200..299) throw GogHttpException(status)
-                val out = ByteArrayOutputStream()
+                val expected = connection.contentLengthLong
+                val initial = if (expected in 1..limit.toLong()) expected.toInt() else 16 * 1024
+                val out = DirectBytesOutput(initial)
                 connection.inputStream.use { input ->
                     val buffer = ByteArray(16 * 1024)
                     while (true) {
@@ -195,17 +197,22 @@ class GogSession(private val account: GogAccount, private val clock: () -> Long 
                         out.write(buffer, 0, n)
                     }
                 }
-                return out.toByteArray()
+                return out.exactBytes()
             } finally {
                 connection.disconnect()
             }
+        }
+
+        /** Avoids doubling allocations when the size is known up front, and skips copying when the buffer matches. */
+        private class DirectBytesOutput(initialSize: Int) : ByteArrayOutputStream(initialSize) {
+            fun exactBytes(): ByteArray = if (count == buf.size) buf else toByteArray()
         }
 
         /** zlib data unpacked (at most `limit` bytes); anything that is not zlib comes back as it is. */
         fun unzlib(data: ByteArray, limit: Int): ByteArray {
             val zlib = data.size >= 2 && (data[0].toInt() and 0x0f) == 8 && (((data[0].toInt() and 0xff) shl 8) or (data[1].toInt() and 0xff)) % 31 == 0
             if (!zlib) return data
-            val out = ByteArrayOutputStream()
+            val out = DirectBytesOutput(maxOf(data.size * 2, 16 * 1024).coerceAtMost(limit))
             InflaterInputStream(data.inputStream()).use { input ->
                 val buffer = ByteArray(16 * 1024)
                 while (true) {
@@ -215,7 +222,7 @@ class GogSession(private val account: GogAccount, private val clock: () -> Long 
                     out.write(buffer, 0, n)
                 }
             }
-            return out.toByteArray()
+            return out.exactBytes()
         }
     }
 }

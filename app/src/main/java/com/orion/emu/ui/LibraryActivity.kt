@@ -130,6 +130,7 @@ class LibraryActivity : ComponentActivity(), Host {
         // the system files are unpacked the first time, and again when an update of Orion brings new ones
         model.ensureSystem()
         model.refresh()
+        model.refreshStores()
         model.resumeDownloads()
         model.lookForUpdates()
         model.lookAtReports()

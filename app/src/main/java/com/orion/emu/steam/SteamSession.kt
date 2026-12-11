@@ -37,19 +37,16 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import `in`.dragonbra.javasteam.steam.steamclient.configuration.SteamConfiguration
 import okhttp3.ConnectionPool
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.future.await
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -101,7 +98,7 @@ class SteamSession private constructor(context: Context) {
         val licences = CompletableDeferred<List<License>>()
         @Volatile var online = false
         @Volatile var closed = false
-        var pump: Job? = null
+        var pump: Thread? = null
     }
 
     private fun open(): Link {
@@ -129,10 +126,16 @@ class SteamSession private constructor(context: Context) {
         return made
     }
 
-    private fun pump(link: Link) = scope.launch {
-        while (isActive && !link.closed) {
-            runCatching { link.manager.runWaitCallbacks(500L) }.onFailure { Log.e(TAG, "A Steam message could not be handled", it) }
+    private fun pump(link: Link): Thread = Thread({
+        while (!link.closed && !Thread.currentThread().isInterrupted) {
+            runCatching { link.manager.runWaitCallbacks(500L) }.onFailure {
+                if (it is InterruptedException) break
+                Log.e(TAG, "A Steam message could not be handled", it)
+            }
         }
+    }, "orion-steam-pump").apply {
+        isDaemon = true
+        start()
     }
 
     /**
@@ -141,7 +144,11 @@ class SteamSession private constructor(context: Context) {
      */
     private suspend fun revive(link: Link) {
         if (!link.closed && link.client.isConnected) return
-        link.pump?.cancelAndJoin()
+        link.closed = true
+        link.pump?.let { t ->
+            t.interrupt()
+            if (t !== Thread.currentThread()) withContext(Dispatchers.IO) { t.join(600L) }
+        }
         // what the old connection still had to say is heard before the new one begins
         runCatching { while (link.manager.runCallbacks()) Unit }
         link.connected = CompletableDeferred()
@@ -193,7 +200,7 @@ class SteamSession private constructor(context: Context) {
         val old = link ?: return
         link = null
         old.closed = true
-        old.pump?.cancel()
+        old.pump?.interrupt()
         runCatching { old.client.disconnect() }
     }
 

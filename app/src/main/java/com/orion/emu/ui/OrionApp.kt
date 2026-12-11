@@ -109,19 +109,9 @@ class Shared(val transition: SharedTransitionScope, val visibility: AnimatedVisi
 
 val LocalShared = compositionLocalOf<Shared?> { null }
 
-/** Marks a picture that flies from one screen to the next under the same key. */
+/** Marks a picture that flies between screens (now kept grounded to avoid LookaheadDelegate layout crashes inside lazy grids). */
 @Composable
-fun Modifier.sharedArt(key: String): Modifier {
-    val shared = LocalShared.current ?: return this
-    // a flying picture is drawn above everything and chases its place; where a scroll moves that place, it hangs behind
-    if (!shared.flies()) return this
-    return with(shared.transition) {
-        this@sharedArt.sharedElement(
-            rememberSharedContentState(key), shared.visibility,
-            boundsTransform = { _, _ -> spring(dampingRatio = 0.82f, stiffness = 380f) },
-        )
-    }
-}
+fun Modifier.sharedArt(@Suppress("UNUSED_PARAMETER") key: String): Modifier = this
 
 private val Ease = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 
@@ -176,55 +166,42 @@ fun OrionApp(model: LibraryViewModel, host: Host) {
         // outside what the dock blurs, so that the moving sky does not make the blur work all the time
         OrionSky(Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize().haze(haze)) {
-            SharedTransitionLayout {
-                var depth by remember { mutableStateOf(model.stack.size) }
-                val goingBack = model.stack.size < depth
-                LaunchedEffect(model.stack.size) { depth = model.stack.size }
-                // one for each way from page to page; the one a finger came down on keeps its pictures on the ground
-                val way = remember(model.stack.size, model.stack.last()) { Any() }
-                var grounded by remember { mutableStateOf<Any?>(null) }
-                val flight = this
-                AnimatedContent(
-                    model.stack.last(),
-                    Modifier.fillMaxSize().pointerInput(way) {
-                        awaitEachGesture {
-                            awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                            if (flight.isTransitionActive) grounded = way
-                        }
-                    },
-                    transitionSpec = { if (goingBack) backward() else forward() },
-                    label = "screen",
-                ) { page ->
-                    val window = LocalScreenful.current
-                    CompositionLocalProvider(LocalShared provides Shared(this@SharedTransitionLayout, this) { grounded !== way }) {
-                        saved.SaveableStateProvider(page.toString()) {
-                            // the first page is made of tabs, and each of those is a page of its own to a controller
-                            if (page == Screen.Home) Home(model, host, landscape, dock)
-                            else PadPage(page == model.stack.last(), Modifier.fillMaxSize().padding(bottom = PadRoom)) { when (page) {
-                                Screen.Home -> Unit
-                                is Screen.GamePage -> GameScreen(model, host, page.id, window.twoColumns)
-                                is Screen.Artwork -> ArtworkScreen(model, host, page.id)
-                                Screen.Add -> AddGameScreen(model, host, window.twoColumns)
-                                Screen.Steam -> SteamScreen(model, host)
-                                Screen.Gog -> GogScreen(model, host)
-                                Screen.Epic -> EpicScreen(model, host)
-                                Screen.Backup -> BackupScreen(model, host)
-                                is Screen.Achievements -> AchievementsScreen(model, page.appId, page.game)
-                                is Screen.StoreAchievements -> StoreAchievementsScreen(model, page.store, page.key, page.game)
-                                is Screen.CloudSaves -> CloudScreen(model, page.store, page.key, page.game, page.containerId)
-                                is Screen.SaveBackups -> SaveBackupsScreen(model, host, page.id)
-                                Screen.Containers -> ContainersScreen(model, host, landscape)
-                                Screen.Components -> ComponentsScreen(model, host)
-                                Screen.Updates -> UpdatesScreen(model, host)
-                                Screen.Preferences -> PreferencesScreen(model, host)
-                                is Screen.Layout -> LayoutScreen(model, page.id)
-                                is Screen.Controller -> ControllerScreen(model, page.layoutId, page.id, page.name)
-                                is Screen.Presets -> PresetsScreen(model, host, page.emulator)
-                                is Screen.PresetPage -> PresetScreen(model, page.emulator, page.id)
-                                is Screen.Configure -> SetupScreen(model, host, page.containerId, page.gameId, window.twoColumns, page.section)
-                            } }
-                        }
-                    }
+            var depth by remember { mutableStateOf(model.stack.size) }
+            val goingBack = model.stack.size < depth
+            LaunchedEffect(model.stack.size) { depth = model.stack.size }
+            AnimatedContent(
+                model.stack.last(),
+                Modifier.fillMaxSize(),
+                transitionSpec = { if (goingBack) backward() else forward() },
+                label = "screen",
+            ) { page ->
+                val window = LocalScreenful.current
+                saved.SaveableStateProvider(page.toString()) {
+                    // the first page is made of tabs, and each of those is a page of its own to a controller
+                    if (page == Screen.Home) Home(model, host, landscape, dock)
+                    else PadPage(page == model.stack.last(), Modifier.fillMaxSize().padding(bottom = PadRoom)) { when (page) {
+                        Screen.Home -> Unit
+                        is Screen.GamePage -> GameScreen(model, host, page.id, window.twoColumns)
+                        is Screen.Artwork -> ArtworkScreen(model, host, page.id)
+                        Screen.Add -> AddGameScreen(model, host, window.twoColumns)
+                        Screen.Steam -> SteamScreen(model, host)
+                        Screen.Gog -> GogScreen(model, host)
+                        Screen.Epic -> EpicScreen(model, host)
+                        Screen.Backup -> BackupScreen(model, host)
+                        is Screen.Achievements -> AchievementsScreen(model, page.appId, page.game)
+                        is Screen.StoreAchievements -> StoreAchievementsScreen(model, page.store, page.key, page.game)
+                        is Screen.CloudSaves -> CloudScreen(model, page.store, page.key, page.game, page.containerId)
+                        is Screen.SaveBackups -> SaveBackupsScreen(model, host, page.id)
+                        Screen.Containers -> ContainersScreen(model, host, landscape)
+                        Screen.Components -> ComponentsScreen(model, host)
+                        Screen.Updates -> UpdatesScreen(model, host)
+                        Screen.Preferences -> PreferencesScreen(model, host)
+                        is Screen.Layout -> LayoutScreen(model, page.id)
+                        is Screen.Controller -> ControllerScreen(model, page.layoutId, page.id, page.name)
+                        is Screen.Presets -> PresetsScreen(model, host, page.emulator)
+                        is Screen.PresetPage -> PresetScreen(model, page.emulator, page.id)
+                        is Screen.Configure -> SetupScreen(model, host, page.containerId, page.gameId, window.twoColumns, page.section)
+                    } }
                 }
             }
         }

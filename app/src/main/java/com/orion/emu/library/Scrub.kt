@@ -16,7 +16,8 @@ object Scrub {
     private val hexOnly = Regex("[0-9A-Fa-f]+")
     private val jwt = Regex("eyJ[A-Za-z0-9_\\-]{8,}\\.[A-Za-z0-9_\\-]{8,}\\.[A-Za-z0-9_\\-]*")
     private val sdcard = Regex("/(?:storage/emulated|sdcard|mnt/sdcard)/\\d*")
-    private val volume = Regex("/storage/[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}")
+    private val volume = Regex("/storage/(?!emulated/|self/)[^/\\s\"']+")
+    private val mediaRw = Regex("/mnt/media_rw/[^/\\s\"']+")
     private val appData = Regex("/data/(?:user/\\d+|data)/[A-Za-z0-9_.]+")
     private val androidData = Regex("/Android/(?:data|media|obb)/[A-Za-z0-9_.]+")
     private val winUser = Regex("(?i)([A-Z]:[\\\\/]+users[\\\\/]+)([^\\\\/\\s\"']+)")
@@ -41,6 +42,7 @@ object Scrub {
         out = appData.replace(out, "<app>")
         out = androidData.replace(out, "/Android/<app>")
         out = volume.replace(out, "<storage>")
+        out = mediaRw.replace(out, "<storage>")
         out = sdcard.replace(out, "<storage>")
         out = winUser.replace(out) { m -> m.groupValues[1] + "<user>" }
         out = unixHome.replace(out) { m -> m.groupValues[1] + "<user>" }

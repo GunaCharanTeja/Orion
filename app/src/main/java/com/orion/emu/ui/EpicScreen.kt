@@ -7,6 +7,7 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import android.util.Log
 import android.util.LruCache
+import com.orion.emu.library.StorageVolumes
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
@@ -425,16 +426,10 @@ internal fun epicState(download: EpicDownload?, install: EpicInstall?, short: Bo
 
 private const val CHOOSE = "?"
 
-/** The places a new game can go: Orion's own storage, the phone's, and any card. */
-private fun places(): List<String?> = listOf(null) + storageRoots().filter { it.first != "Downloads" }.map { File(it.second, "OrionGames/Epic").path }
+/** The places a new game can go: Orion's own storage, the phone's, and any SD card or USB drive. */
+private fun places(context: android.content.Context): List<String?> = StorageVolumes.storePlaces(context, "Epic")
 
-private fun placeName(path: String?): String = when {
-    path == null -> "Orion's storage"
-    path == CHOOSE -> "Choose a folder…"
-    path.startsWith("/storage/emulated/0/OrionGames") -> "Phone storage"
-    path.endsWith("/OrionGames/Epic") || "/OrionGames/Epic/" in path -> "SD card"
-    else -> File(path).name
-}
+private fun placeName(context: android.content.Context, path: String?): String = StorageVolumes.storePlaceName(context, path, "Epic", CHOOSE)
 
 /** One Epic game: install it, watch it come, open it in the library, take it off the phone. */
 @Composable
@@ -541,7 +536,7 @@ internal fun EpicGameDialog(
             SettingRow("Space needed", value = look?.let { EpicDownloads.size(it.disk) } ?: unknown, icon = Icons.Disk, trailing = {})
             look?.let { SettingRow("Version", value = it.build.take(24), icon = Icons.Fork, trailing = {}) }
             if (dlcs.isNotEmpty()) SettingRow("Extra content", value = "${dlcs.size} owned", detail = "Install the game first, then add it here", icon = Icons.Package, trailing = {})
-            SettingRow("Install to", value = placeName(base), icon = Icons.Folder, onClick = { placing = true })
+            SettingRow("Install to", value = placeName(context, base), icon = Icons.Folder, onClick = { placing = true })
             Text(
                 "Orion reads the game's files from Epic and puts them on the phone. The game's own installer is not used.",
                 Modifier.padding(horizontal = 8.dp, vertical = 6.dp), color = InkFaint, style = MaterialTheme.typography.bodySmall,
@@ -559,13 +554,14 @@ internal fun EpicGameDialog(
 
     if (extras && install != null) EpicExtrasDialog(epic, game, dlcs, downloads, installs, install.path) { extras = false }
     if (placing) {
-        val options = (places() + base).distinct()
+        val options = (places(context) + base).distinct()
         ChoiceDialog(
-            "Install to", options.map { it to placeName(it) } + (CHOOSE to "Choose a folder…"), base, { placing = false },
-            detail = { if (it == null) "Private to Orion, and removed with it" else if (it == CHOOSE) null else it.removePrefix("/storage/emulated/0/") },
+            "Install to", options.map { it to placeName(context, it) } + (CHOOSE to "Choose a folder…"), base, { placing = false },
+            detail = { if (it == null) "Private to Orion, and removed with it" else if (it == CHOOSE) null else StorageVolumes.placeLabel(context, java.io.File(it)) },
         ) { picked ->
             placing = false
-            if (picked != null && !model.fileAccess) host.requestFileAccess()
+            val needsAccess = picked != null && picked != CHOOSE && "/Android/data/${context.packageName}/files" !in picked
+            if (needsAccess && !model.fileAccess) host.requestFileAccess()
             else if (picked == CHOOSE) browsing = true
             else {
                 base = picked

@@ -1,7 +1,25 @@
 package com.orion.emu.library
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import org.json.JSONObject
 import java.io.File
+
+/** Broadcasts when any store catalog or sign-in state changes on disk so the Home library refreshes automatically. */
+object StoreSync {
+    private val _version = MutableStateFlow(0L)
+    val version: StateFlow<Long> = _version.asStateFlow()
+
+    fun notifyChanged() {
+        _version.update { it + 1L }
+    }
+
+    /** True when [force] is requested or [lastAt] is missing / older than [intervalMs]. */
+    fun isDue(lastAt: Long?, now: Long, force: Boolean, intervalMs: Long): Boolean =
+        force || lastAt == null || now < lastAt || now - lastAt >= intervalMs
+}
 
 /** What the library knows about a game beyond its shortcut: one folder per game with a JSON file and the pictures. */
 class LibraryStore(private val root: File) {

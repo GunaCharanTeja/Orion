@@ -3,6 +3,7 @@ package com.orion.emu.ui
 import android.view.KeyEvent
 import com.orion.emu.library.GamePlace
 import com.orion.emu.library.DriveC
+import com.orion.emu.library.StorageVolumes
 import android.content.Context
 import androidx.compose.runtime.collectAsState
 import com.orion.emu.library.GameLibrary
@@ -560,21 +561,7 @@ private fun Panel(model: LibraryViewModel, host: Host, game: Game, settings: Gam
  * Where a file really lies. A Steam game kept outside Orion is reached through a link beside Valve's client, whose path
  * would say that the files are inside Orion.
  */
-internal fun placeText(context: Context, file: File): String {
-    val real = runCatching { file.canonicalPath }.getOrDefault(file.path)
-    val own = runCatching { context.filesDir.canonicalPath }.getOrDefault(context.filesDir.path) + "/"
-    return when {
-        real.startsWith(PHONE) -> "Phone storage: " + real.removePrefix(PHONE)
-        real.startsWith("/storage/") -> "SD card: " + real.removePrefix("/storage/").substringAfter('/')
-        "/.wine/drive_c/" in real -> "Drive C: " + real.substringAfter("/.wine/drive_c/")
-        // every container shows Valve's folder in its Program Files
-        real.startsWith(own + "steam/client/") -> "Drive C: Program Files (x86)/Steam/" + real.removePrefix(own + "steam/client/")
-        real.startsWith(own) -> "Orion's storage: " + real.removePrefix(own)
-        else -> real
-    }
-}
-
-private const val PHONE = "/storage/emulated/0/"
+internal fun placeText(context: Context, file: File): String = StorageVolumes.placeLabel(context, file)
 
 @Composable
 private fun Sheets(model: LibraryViewModel, host: Host, game: Game, settings: GameSettings?, sheet: Sheet, onSheet: (Sheet) -> Unit) {
@@ -596,8 +583,11 @@ private fun Sheets(model: LibraryViewModel, host: Host, game: Game, settings: Ga
                 SettingRow("Rename", onClick = { onSheet(Sheet.RENAME) }, icon = Icons.Pencil)
                 SettingRow("Move to another container", onClick = { onSheet(Sheet.CONTAINER) }, icon = Icons.Move)
                 val place = rememberPlace(model, game)
-                if (place == GamePlace.OUTSIDE) SettingRow("Move to drive C", detail = "Copies the game into Orion's storage", onClick = { onSheet(Sheet.DRIVE) }, icon = Icons.Disk)
-                if (place == GamePlace.MOVED_TO_C) SettingRow("Move off drive C", detail = "Back to where it came from", onClick = { onSheet(Sheet.DRIVE) }, icon = Icons.Disk)
+                if (place != GamePlace.UNKNOWN) SettingRow(
+                    "Move game files",
+                    detail = game.program?.let { placeText(LocalContext.current, it) } ?: "Phone, Drive C, SD card, or USB drive",
+                    onClick = { onSheet(Sheet.DRIVE) }, icon = Icons.Disk,
+                )
                 SettingRow("Add to the home screen", onClick = {
                     close()
                     model.pinGame(game)
@@ -685,7 +675,7 @@ private fun Sheets(model: LibraryViewModel, host: Host, game: Game, settings: Ga
             model.resetSettings(game)
         }
         Sheet.DELETE -> DeleteDialog(model, game, close)
-        Sheet.DRIVE -> MoveDialog(model, game, back = rememberPlace(model, game) == GamePlace.MOVED_TO_C, close)
+        Sheet.DRIVE -> MoveDialog(model, game, close)
         Sheet.REMOVE -> GlassDialog(
             "Remove ${game.name}?", close,
             actions = {
@@ -739,7 +729,7 @@ private fun DeleteDialog(model: LibraryViewModel, game: Game, close: () -> Unit)
             }
             found is GameFiles.Plan.Folder -> {
                 line("This folder and everything in it is deleted for good:")
-                line(found.folder.path.removePrefix("/storage/emulated/0/"), Ink)
+                line(placeText(context, found.folder), Ink)
                 line("${found.files} ${if (found.files == 1) "file" else "files"} · ${SteamDownloads.size(found.bytes)}. Saved games kept inside it go too.")
             }
             found is GameFiles.Plan.Refused -> {

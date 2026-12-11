@@ -248,7 +248,8 @@ fun sourceName(source: ArtFinder.Source): String = when (source) {
 /** A folder of the phone, found by walking to it. */
 @Composable
 fun FolderDialog(initial: String?, onDismiss: () -> Unit, onPick: (String) -> Unit) {
-    val roots = remember { storageRoots() }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val roots = remember { storageRoots(context) }
     var folder by remember { mutableStateOf(initial?.let(::File)?.takeIf { it.isDirectory } ?: roots.first().second) }
     val inside by produceState<List<File>?>(null, folder) {
         value = null

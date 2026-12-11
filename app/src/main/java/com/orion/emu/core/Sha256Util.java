@@ -9,27 +9,30 @@ import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
-import java.util.HexFormat;
 
 public abstract class Sha256Util {
+    private static byte[] digest(InputStream io) throws Exception {
+        MessageDigest sha256 = MessageDigest.getInstance("SHA-256");
+        byte[] buffer = new byte[8192];
+        int read;
+        while ((read = io.read(buffer)) != -1) {
+            sha256.update(buffer, 0, read);
+        }
+        return sha256.digest();
+    }
+
     public static byte[] calculate(Context context, String file) {
-        byte[] hash;
-        
         try (InputStream io = Packs.open(context, file)) {
-            MessageDigest sha256 = MessageDigest.getInstance("SHA-256");
-            hash = sha256.digest(io.readAllBytes());
+            return digest(io);
         }
         catch (Exception e) {
             throw new RuntimeException(e);
         }
-        
-        return hash;
     }
 
     public static byte[] calculate(InputStream io) {
         try {
-            MessageDigest sha256 = MessageDigest.getInstance("SHA-256");
-            return sha256.digest(io.readAllBytes());
+            return digest(io);
         }
         catch (Exception e) {
             throw new RuntimeException(e);

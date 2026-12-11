@@ -1,9 +1,9 @@
 package com.orion.emu.steam
 
 import android.content.Context
-import android.os.Environment
 import android.util.Log
 import com.orion.emu.library.GameLibrary
+import com.orion.emu.library.StorageVolumes
 import java.io.File
 
 /**
@@ -21,13 +21,9 @@ class SteamAdopt(context: Context) {
     data class Found(val game: SteamApp, val folder: File, val depots: List<InstalledDepot>, val upToDate: Boolean)
 
     /** The folders that hold games Orion fetched, beyond its own storage. */
-    private fun bases(): List<File> {
-        @Suppress("DEPRECATION")
-        val phone = Environment.getExternalStorageDirectory()
-        val cards = File("/storage").listFiles()?.filter { it.isDirectory && it.name != "emulated" && it.name != "self" && it.canRead() }.orEmpty()
-        return (listOfNotNull(library.base?.let(::File)) + (listOf(phone) + cards).map { File(it, "OrionGames/Steam") })
+    private fun bases(): List<File> =
+        (listOfNotNull(library.base?.let(::File)) + StorageVolumes.allRoots(app).map { File(it, "OrionGames/Steam") })
             .filter { it.isDirectory }.distinctBy { runCatching { it.canonicalPath }.getOrDefault(it.path) }
-    }
 
     /** What is on the phone that the account owns and that is not installed as far as Orion knows. */
     fun scan(): List<Found> {

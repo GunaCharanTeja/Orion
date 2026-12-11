@@ -7,6 +7,21 @@
 #define printf(...) __android_log_print(ANDROID_LOG_DEBUG, LOG_TAG, __VA_ARGS__)
 
 void EGLRenderer::start() {
+    if (renderingThread.joinable()) {
+        stop();
+    }
+    {
+        auto lock = renderLock.lock();
+        stopped = false;
+        requestUpdate = false;
+        state = State::NONE;
+        window = nullptr;
+        surface = EGL_NO_SURFACE;
+        context = EGL_NO_CONTEXT;
+        viewportNeedsUpdate = true;
+        std::queue<std::function<void()>> empty;
+        std::swap(eventQueue, empty);
+    }
     renderingThread = std::thread(&EGLRenderer::renderingThreadLoop, this);
 }
 
@@ -50,8 +65,15 @@ void EGLRenderer::changeSurface(int width, int height) {
 }
 
 void EGLRenderer::stop() {
-    stopped = true;
-    renderLock.notify();
+    {
+        auto lock = renderLock.lock();
+        stopped = true;
+        renderLock.notify();
+    }
+    if (renderingThread.joinable() && renderingThread.get_id() != std::this_thread::get_id()) {
+        renderingThread.join();
+    }
+    renderableWindows.clear();
 }
 
 void EGLRenderer::pause() {
@@ -99,6 +121,11 @@ void EGLRenderer::renderingThreadLoop() {
         
         if (stopped) {
             printf("Stopping renderingThread");
+            if (display != EGL_NO_DISPLAY && (surface != EGL_NO_SURFACE || context != EGL_NO_CONTEXT)) {
+                eglMakeCurrent(display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
+                if (surface != EGL_NO_SURFACE) destroyEGLSurface();
+                if (context != EGL_NO_CONTEXT) destroyEGLContext();
+            }
             cache->detachEnv(env);
             return;
         }
@@ -213,13 +240,15 @@ void EGLRenderer::renderingThreadLoop() {
 }
 
 int EGLRenderer::shownWidth() {
-    int root = windowManager->getRootWindow()->width;
+    Window *rootWin = windowManager ? windowManager->getRootWindow() : nullptr;
+    int root = rootWin ? rootWin->width : 0;
     int area = areaWidth;
     return area > 0 && area < root ? area : root;
 }
 
 int EGLRenderer::shownHeight() {
-    int root = windowManager->getRootWindow()->height;
+    Window *rootWin = windowManager ? windowManager->getRootWindow() : nullptr;
+    int root = rootWin ? rootWin->height : 0;
     int area = areaHeight;
     return area > 0 && area < root ? area : root;
 }
@@ -846,33 +875,45 @@ void EGLRenderer::renderWindows() {
         if (!window) 
             continue;
             
-        if (!window->hasContent && !window->hasExternalContents()) 
+        if (window->destroyed)
             continue;
-            
-        if (window->isHidden()) 
+
+        Drawable *external = window->externalContent.load(std::memory_order_acquire);
+        if (!window->hasContent && external == nullptr)
             continue;
-        
-        if (window->hasExternalContents())
-            renderDrawable(window->externalContent, renderableWindow->rootX, renderableWindow->rootY, true);
+
+        if (window->isHidden())
+            continue;
+
+        if (external != nullptr)
+            renderDrawable(external, renderableWindow->rootX, renderableWindow->rootY, true);
         else
             renderDrawable(window->drawable.get(), renderableWindow->rootX, renderableWindow->rootY, true);
     }
 }
 
 void EGLRenderer::renderCursor() {
+    Window *rootWin = windowManager ? windowManager->getRootWindow() : nullptr;
+    if (!rootWin)
+        return;
+
     jobject pointWindowObj = env->CallObjectMethod(xServer->inputDeviceManager, cache->getPointWindow);
-    jint id = env->GetIntField(pointWindowObj, cache->windowID);
-    auto pointWindow = windowManager->getWindow(id);
-    auto cursor = (pointWindow != nullptr) ? pointWindow->cursor : nullptr;
+    std::shared_ptr<Window> pointWindow = nullptr;
+    if (pointWindowObj) {
+        jint id = env->GetIntField(pointWindowObj, cache->windowID);
+        env->DeleteLocalRef(pointWindowObj);
+        pointWindow = windowManager->getWindow(id);
+    }
+    auto cursor = (pointWindow != nullptr && !pointWindow->destroyed) ? pointWindow->cursor : nullptr;
     
-    int x = std::clamp(cursorManager->pointer.posX, 0, windowManager->getRootWindow()->width - 1);
-    int y = std::clamp(cursorManager->pointer.posY, 0, windowManager->getRootWindow()->height - 1);
+    int x = std::clamp(cursorManager->pointer.posX, 0, std::max(0, rootWin->width - 1));
+    int y = std::clamp(cursorManager->pointer.posY, 0, std::max(0, rootWin->height - 1));
 
     if (cursor != nullptr) {
-        if (cursor->visible)
+        if (cursor->visible && cursor->image)
             renderDrawable(cursor->image.get(), x - cursor->hotspotX, y - cursor->hotspotY, false);
     }    
-    else {
+    else if (cursorManager->getRootCursor() && cursorManager->getRootCursor()->image) {
         renderDrawable(cursorManager->getRootCursor()->image.get(), x, y, false);
     }        
 }
@@ -913,24 +954,32 @@ void EGLRenderer::renderDrawable(Drawable *drawable, int x, int y, bool isWindow
 
 void EGLRenderer::updateScene() {
     renderableWindows.clear();
-    collectRenderableWindows(windowManager->getRootWindow(), windowManager->getRootWindow()->x, windowManager->getRootWindow()->y);
+    if (!windowManager)
+        return;
+    auto lock = windowManager->windowLock.lock();
+    Window *root = windowManager->getRootWindow();
+    if (root)
+        collectRenderableWindows(root, root->x, root->y);
 }
 
 void EGLRenderer::collectRenderableWindows(Window *window, int x, int y) {
-    if (!window->mapped || !window->inputOutput) 
+    if (!window || window->destroyed || !window->mapped || !window->inputOutput)
         return;
-    
+
     if (window != windowManager->getRootWindow()) {
         bool viewable = window->enabled;
         bool renderable = window->width > 1 && window->height > 1;
 
         if (viewable && renderable) {
-            auto renderableWindow = std::make_unique<struct RenderableWindow>();
-            renderableWindow->rootX = x;
-            renderableWindow->rootY = y;
-            renderableWindow->window = window;
-            renderableWindows.push_back(std::move(renderableWindow));
-        }    
+            auto owned = windowManager->getWindow(window->id);
+            if (owned) {
+                auto renderableWindow = std::make_unique<struct RenderableWindow>();
+                renderableWindow->rootX = x;
+                renderableWindow->rootY = y;
+                renderableWindow->window = std::move(owned);
+                renderableWindows.push_back(std::move(renderableWindow));
+            }
+        }
     }
 
     for (const auto& child : window->children) {
@@ -940,7 +989,7 @@ void EGLRenderer::collectRenderableWindows(Window *window, int x, int y) {
 
 void EGLRenderer::updateWindowPosition(Window* window) {
     for (auto& renderableWindow : renderableWindows) {
-        if (renderableWindow->window == window) {
+        if (renderableWindow->window.get() == window) {
             renderableWindow->rootX = window->getRootX();
             renderableWindow->rootY = window->getRootY();
             break;
@@ -1258,13 +1307,15 @@ void EGLRenderer::updateTextureDrawable(GLTexture *texture, int width, int heigh
 }
 
 void EGLRenderer::destroyEGLSurface() {
-    eglDestroySurface(display, surface);
+    if (display != EGL_NO_DISPLAY && surface != EGL_NO_SURFACE)
+        eglDestroySurface(display, surface);
     surface = EGL_NO_SURFACE;
 }
 
 void EGLRenderer::destroyEGLContext() {
     frameGen.destroy();
-    eglDestroyContext(display, context);
+    if (display != EGL_NO_DISPLAY && context != EGL_NO_CONTEXT)
+        eglDestroyContext(display, context);
     context = EGL_NO_CONTEXT;
 }
 

@@ -37,6 +37,7 @@ object DosPaths {
         val target = when {
             path.startsWith("/storage/emulated/") && parts.size > 4 -> parts.take(4).joinToString("/")
             path.startsWith("/storage/") && parts.size > 3 -> parts.take(3).joinToString("/")
+            path.startsWith("/mnt/media_rw/") && parts.size > 4 -> parts.take(4).joinToString("/")
             else -> path.substringBeforeLast('/')
         }
         val letter = "EFGHIJKLMNOPQRSTUVWXY".firstOrNull { c -> drives.none { it.letter.equals(c, true) } }

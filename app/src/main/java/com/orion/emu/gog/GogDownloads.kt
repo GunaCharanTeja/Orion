@@ -9,6 +9,7 @@ import com.orion.emu.library.PeHeader
 import com.orion.emu.library.Store
 import com.orion.emu.library.StoreFiles
 import com.orion.emu.library.StoreQueue
+import com.orion.emu.steam.SafeFiles
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
@@ -297,6 +298,15 @@ object GogDownloads {
         if (running.value[product]?.step.let { it == GogDownload.Step.WAITING || it == GogDownload.Step.OFFLINE }) jobs[product]?.cancel()
     }
 
+    /** Updates stored install paths when a game is moved between internal storage, SD card, USB OTG, or Drive C. */
+    fun relocateIfAt(context: Context, from: File, to: File) {
+        val fromPath = runCatching { from.canonicalPath }.getOrDefault(from.absolutePath)
+        val current = (recorded.value ?: read(context)).values.filter {
+            runCatching { File(it.path).canonicalPath }.getOrDefault(File(it.path).absolutePath) == fromPath
+        }
+        current.forEach { keep(context, it.copy(path = to.absolutePath), it.product) }
+    }
+
     /** Takes the game off the phone: its files and its card. */
     fun uninstall(context: Context, product: String, done: () -> Unit = {}) {
         val app = context.applicationContext
@@ -308,7 +318,7 @@ object GogDownloads {
                 val games = GameLibrary(app)
                 val folder = File(install.path).canonicalPath + File.separator
                 games.games().filter { it.program?.canonicalPath?.startsWith(folder) == true }.forEach(games::remove)
-                File(install.path).deleteRecursively()
+                SafeFiles.delete(File(install.path))
             }
             forget(app, product)
             keep(app, null, product)

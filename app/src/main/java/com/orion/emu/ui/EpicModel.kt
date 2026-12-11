@@ -53,8 +53,10 @@ class EpicModel(application: Application) : AndroidViewModel(application) {
     var unanswered by mutableStateOf<Set<String>>(emptySet())
         private set
 
+    private var autoRefreshed = false
+
     init {
-        reload()
+        reload(autoRefresh = true)
         viewModelScope.launch { seen = withContext(Dispatchers.IO) { looks.all() } }
     }
 
@@ -93,11 +95,15 @@ class EpicModel(application: Application) : AndroidViewModel(application) {
     /** The DLC the account owns for [game]. */
     suspend fun dlcOf(game: EpicItem): List<EpicItem> = withContext(Dispatchers.IO) { library.dlcOf(game) }
 
-    fun reload() {
+    fun reload(autoRefresh: Boolean = false) {
         viewModelScope.launch {
             val list = withContext(Dispatchers.IO) { library.cached() }
             games = list
-            if (account != null && list.isEmpty() && reading == null) refresh()
+            val canAuto = autoRefresh && !autoRefreshed && Connection.possible(getApplication())
+            if (account != null && reading == null && (list.isEmpty() || canAuto)) {
+                autoRefreshed = true
+                refresh()
+            }
         }
     }
 
@@ -111,6 +117,7 @@ class EpicModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             try {
                 games = withContext(Dispatchers.IO) { library.refresh { reading = it } }
+                com.orion.emu.library.StoreSync.notifyChanged()
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 Log.e(TAG, "The library could not be read", e)
@@ -148,6 +155,7 @@ class EpicModel(application: Application) : AndroidViewModel(application) {
                 library.forget()
                 looks.clear()
             }
+            com.orion.emu.library.StoreSync.notifyChanged()
         }
         // the page keeps its own sign-in in cookies: forgotten too, so that another account can be used next time
         CookieManager.getInstance().removeAllCookies(null)

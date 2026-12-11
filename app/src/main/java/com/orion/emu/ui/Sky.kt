@@ -219,17 +219,22 @@ private fun DrawScope.constellation(time: Long, seconds: Double, observer: Astro
     OrionStars.lines.forEach { (a, b) ->
         drawLine(Color.White.copy(alpha = 0.13f * minOf(light[a], light[b]) + 0.025f), places[a]!!, places[b]!!, 0.7.dp.toPx())
     }
-    // the nebula glows about the middle of the sword
+    // the nebula glows about the middle of the sword without per-frame shader allocations
     val nebula = places[9]!!
-    drawCircle(Brush.radialGradient(listOf(Color(0x249FB4FF), Color(0x0CE0A0C8), Color.Transparent), nebula, 20.dp.toPx()), 20.dp.toPx(), nebula)
+    val nebulaRadius = 20.dp.toPx()
+    drawCircle(Color(0x06E0A0C8), nebulaRadius, nebula)
+    drawCircle(Color(0x0E9FB4FF), nebulaRadius * 0.65f, nebula)
+    drawCircle(Color(0x1A9FB4FF), nebulaRadius * 0.35f, nebula)
     OrionStars.list.forEachIndexed { i, star ->
         val at = places[i]!!
         val radius = (0.45 + 1.8 * 10.0.pow(-0.1 * star.magnitude)).coerceAtMost(3.0).toFloat().dp.toPx()
+        val c = colour[i]!!
+        val alpha = light[i]
         if (star.magnitude < 2.5) {
-            val spread = radius * 5f
-            drawCircle(Brush.radialGradient(listOf(colour[i]!!.copy(alpha = 0.3f * light[i]), Color.Transparent), at, spread), spread, at)
+            drawCircle(c.copy(alpha = 0.06f * alpha), radius * 5f, at)
+            drawCircle(c.copy(alpha = 0.14f * alpha), radius * 2.8f, at)
         }
-        drawCircle(colour[i]!!.copy(alpha = light[i]), radius, at)
+        drawCircle(c.copy(alpha = alpha), radius, at)
     }
 }
 

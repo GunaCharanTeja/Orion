@@ -38,6 +38,7 @@ import com.orion.emu.XrActivity
 import com.orion.emu.core.ArrayUtils
 import com.orion.emu.core.FileUtils
 import com.orion.emu.core.OrionPaths
+import com.orion.emu.library.StorageVolumes
 import com.orion.emu.library.Emulator
 import com.orion.emu.library.OrionFolder
 import com.orion.emu.midi.MidiManager
@@ -183,9 +184,9 @@ fun PreferencesScreen(model: LibraryViewModel, host: Host) {
             }
             item {
                 SettingsGroup("Files", wide) {
-                    SettingRow("Orion folder", detail = "Where exports and logs are written", value = path.substringAfter("/storage/emulated/0/"), icon = Icons.Folder, onClick = {
+                    SettingRow("Orion folder", detail = "Where exports and logs are written", value = StorageVolumes.placeLabel(context, java.io.File(path)), icon = Icons.Folder, onClick = {
                         host.pickFolder {
-                            if (folder.choose(it)) path = folder.path() else model.message = "Choose a folder on the phone's storage"
+                            if (folder.choose(it)) path = folder.path() else model.message = "Choose a readable folder on phone, SD card, or USB drive"
                         }
                     }, own = if (path != OrionPaths.DEFAULT_ORION_PATH) ({
                         folder.reset()

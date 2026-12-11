@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.util.LruCache
+import com.orion.emu.library.StorageVolumes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -90,6 +91,8 @@ import java.io.File
 @Composable
 fun SteamScreen(model: LibraryViewModel, host: Host) {
     val steam: SteamModel = viewModel()
+    // what was read or signed in here shows up among the library's games
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { model.refresh() } }
     val downloads by SteamDownloads.state.collectAsState()
     val installs by SteamDownloads.installs.collectAsState()
     LaunchedEffect(installs) { steam.reload() }
@@ -315,7 +318,7 @@ private fun SteamTile(game: SteamApp, download: Download?, record: SteamData.Rec
 private val SHELVES = listOf("All", "Installed", "Demos")
 
 /** Pictures already read, so that a tile scrolled back into view has its picture at once. */
-private val headers = object : LruCache<Int, Bitmap>(24 * 1024 * 1024) {
+internal val headers = object : LruCache<Int, Bitmap>(12 * 1024 * 1024) {
     override fun sizeOf(key: Int, value: Bitmap) = value.byteCount
 }
 
@@ -328,7 +331,7 @@ private fun Header(appId: Int, modifier: Modifier) {
             val folder = File(context.cacheDir, "steam-art").apply { mkdirs() }
             val file = File(folder, "$appId.jpg")
             if (!file.isFile) runCatching { ArtFinder.download(listOf("https://cdn.cloudflare.steamstatic.com/steam/apps/$appId/header.jpg"), file) }
-            if (file.isFile) BitmapFactory.decodeFile(file.path)?.also { headers.put(appId, it) } else null
+            if (file.isFile) decode(file, 600)?.also { headers.put(appId, it) } else null
         }
     }
     Box(modifier.background(Color(0x14FFFFFF)), contentAlignment = Alignment.Center) {
@@ -365,6 +368,7 @@ internal fun GameDialog(
     val have = record?.dlc.orEmpty()
     val languages = remember(game) { SteamLanguages.offered(game.languages) }
     val languageNow = shown.depotLanguage(record?.language ?: language ?: steam.preferredLanguage())
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     fun openCard() {
         close()
@@ -484,7 +488,7 @@ internal fun GameDialog(
                 val outside = remember(record) { steam.elsewhere(record.installDir) }
                 SettingRow(
                     "Uninstall", icon = Icons.Trash, onClick = { removing = true },
-                    detail = "Frees about ${SteamDownloads.size(game.diskBytes())}" + if (outside != null) " in ${placeName(outside)}" else "",
+                    detail = "Frees about ${SteamDownloads.size(game.diskBytes())}" + if (outside != null) " in ${placeName(context, outside)}" else "",
                 )
             }
 
@@ -494,7 +498,7 @@ internal fun GameDialog(
                 if (game.versions().isNotEmpty()) SettingRow("Version", value = versionLabel(version ?: PUBLIC), icon = Icons.Fork, onClick = { versioning = true })
                 if (languages.size > 1) SettingRow("Language", value = SteamLanguages.label(languageNow).substringBefore(" ("), icon = Icons.Globe, onClick = { languaging = true })
                 if (dlcs.isNotEmpty()) SettingRow("Extra content", value = if (picked.isEmpty()) "None" else "${picked.size} of ${dlcs.size}", icon = Icons.Package, onClick = { extras = true })
-                SettingRow("Install to", value = placeName(steam.base), icon = Icons.Folder, onClick = { placing = true })
+                SettingRow("Install to", value = placeName(context, steam.base), icon = Icons.Folder, onClick = { placing = true })
                 if (!steam.clientReady()) SteamNote("The first game also brings Valve's client files, about ${SteamDownloads.size(steam.clientDownloadBytes)}, straight from Valve.")
             }
         }
@@ -549,13 +553,14 @@ internal fun GameDialog(
     }
 
     if (placing) {
-        val places = (places() + steam.base).distinct()
+        val places = (places(context) + steam.base).distinct()
         ChoiceDialog(
-            "Install to", places.map { it to placeName(it) } + (CHOOSE to "Choose a folder…"), steam.base, { placing = false },
-            detail = { if (it == null) "Private to Orion, and removed with it" else if (it == CHOOSE) null else it.removePrefix("/storage/emulated/0/") },
+            "Install to", places.map { it to placeName(context, it) } + (CHOOSE to "Choose a folder…"), steam.base, { placing = false },
+            detail = { if (it == null) "Private to Orion, and removed with it" else if (it == CHOOSE) null else StorageVolumes.placeLabel(context, File(it)) },
         ) { picked ->
             placing = false
-            if (picked != null && !model.fileAccess) host.requestFileAccess()
+            val needsAccess = picked != null && picked != CHOOSE && "/Android/data/${context.packageName}/files" !in picked
+            if (needsAccess && !model.fileAccess) host.requestFileAccess()
             else if (picked == CHOOSE) browsing = true
             else steam.base = picked
         }
@@ -600,16 +605,10 @@ internal fun GameDialog(
 
 private const val CHOOSE = "?"
 
-/** The places a new game can go: Orion's own storage, the phone's, and any card. */
-private fun places(): List<String?> = listOf(null) + storageRoots().filter { it.first != "Downloads" }.map { File(it.second, "OrionGames/Steam").path }
+/** The places a new game can go: Orion's own storage, the phone's, and any SD card or USB drive. */
+private fun places(context: android.content.Context): List<String?> = StorageVolumes.storePlaces(context, "Steam")
 
-private fun placeName(path: String?): String = when {
-    path == null -> "Orion's storage"
-    path == CHOOSE -> "Choose a folder…"
-    path.startsWith("/storage/emulated/0/OrionGames") -> "Phone storage"
-    path.endsWith("/OrionGames/Steam") || "/OrionGames/Steam/" in path -> "SD card"
-    else -> File(path).name
-}
+private fun placeName(context: android.content.Context, path: String?): String = StorageVolumes.storePlaceName(context, path, "Steam", CHOOSE)
 
 private fun launchName(launch: com.orion.emu.steam.SteamLaunch) = launch.label.ifBlank { launch.executable.substringAfterLast('\\').substringAfterLast('/') }
 

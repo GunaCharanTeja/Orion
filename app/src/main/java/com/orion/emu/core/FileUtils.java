@@ -13,6 +13,8 @@ import android.system.ErrnoException;
 import android.system.Os;
 import android.util.Log;
 
+import com.orion.emu.library.StorageVolumes;
+
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.BufferedReader;
@@ -345,32 +347,7 @@ public abstract class FileUtils {
 
     public static String getFilePathFromUriUsingSAF(Context context, Uri uri) {
         Log.d(TAG, "getFilePathFromUriUsingSAF called with URI: " + uri.toString());
-
-        String documentId;
-        try {
-            documentId = DocumentsContract.getTreeDocumentId(uri);
-        } catch (IllegalArgumentException e) {
-            Log.e(TAG, "Invalid URI: " + uri.toString(), e);
-            return null;
-        }
-
-        Log.d(TAG, "Document ID: " + documentId);
-        String[] split = documentId.split(":");
-        String type = split[0];
-        String path = split.length > 1 ? split[1] : "";
-
-        try {
-            path = URLDecoder.decode(path, "UTF-8");
-        } catch (UnsupportedEncodingException e) {
-            Log.e(TAG, "Error decoding path: " + path, e);
-            return null;
-        }
-
-        if ("primary".equalsIgnoreCase(type)) {
-            return Environment.getExternalStorageDirectory() + "/" + path;
-        } else {
-            return "/mnt/media_rw/" + type + "/" + path;
-        }
+        return StorageVolumes.treeUriPath(context, uri);
     }
 
 

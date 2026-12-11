@@ -39,8 +39,23 @@ object FolderCopy {
                 check()
                 val made = target.resolve(source.relativize(file))
                 if (attrs.isSymbolicLink) {
-                    Files.createSymbolicLink(made, Files.readSymbolicLink(file))
-                    return FileVisitResult.CONTINUE
+                    try {
+                        Files.createSymbolicLink(made, Files.readSymbolicLink(file))
+                        return FileVisitResult.CONTINUE
+                    } catch (e: Exception) {
+                        // External SD cards / USB OTG drives formatted as FAT32/exFAT cannot hold POSIX symlinks.
+                        val resolved = runCatching { file.toFile().canonicalFile }.getOrNull()
+                        if (resolved != null && resolved.isFile && resolved.canonicalPath.startsWith(from.canonicalPath + File.separator)) {
+                            val relTarget = resolved
+                            val out = made.toFile()
+                            relTarget.inputStream().use { input ->
+                                out.outputStream().use { output -> input.copyTo(output) }
+                            }
+                            return FileVisitResult.CONTINUE
+                        }
+                        if (e is IOException) throw e
+                        throw IOException("Cannot copy link ${file.fileName} to external storage", e)
+                    }
                 }
                 val old = file.toFile()
                 val new = made.toFile()

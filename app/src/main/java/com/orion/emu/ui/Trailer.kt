@@ -150,16 +150,17 @@ class Trailer(private val make: () -> ExoPlayer, private val url: String) {
     }
 
     fun attach(view: TextureView) {
-        player?.setVideoTextureView(view)
+        player?.let { runCatching { it.setVideoTextureView(view) } }
     }
 
     fun detach(view: TextureView) {
-        player?.clearVideoTextureView(view)
+        player?.let { runCatching { it.clearVideoTextureView(view) } }
     }
 
     fun release() {
-        player?.release()
+        val current = player
         player = null
+        current?.release()
     }
 }
 

@@ -42,25 +42,70 @@ import com.orion.emu.library.Game
 import com.orion.emu.library.GameMove
 import com.orion.emu.library.GameMoves
 import com.orion.emu.library.MovePlan
+import com.orion.emu.library.StorageVolumes
 import com.orion.emu.steam.SteamDownloads
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Says exactly what moves where before anything does. */
+/** Lets the user choose where to move a game's files (Drive C, Phone, SD card, USB OTG, or a custom folder) and confirms the move. */
 @Composable
-fun MoveDialog(model: LibraryViewModel, game: Game, back: Boolean, close: () -> Unit) {
+fun MoveDialog(model: LibraryViewModel, game: Game, close: () -> Unit) {
     val context = LocalContext.current
-    val plan by produceState<MovePlan?>(null, game.id) {
+    val options = remember(game.id, model.revision) { DriveC(context).options(game) }
+    var pickedBase by remember(game.id) { mutableStateOf<File?>(null) }
+    var pickedBack by remember(game.id) { mutableStateOf(false) }
+    var pickedLabel by remember(game.id) { mutableStateOf<String?>(null) }
+    var chosen by remember(game.id) { mutableStateOf(false) }
+    var browsing by remember(game.id) { mutableStateOf(false) }
+
+    if (browsing) {
+        FolderDialog(null, { browsing = false }) { path ->
+            val dir = File(path)
+            pickedBase = dir
+            pickedBack = false
+            pickedLabel = StorageVolumes.matchVolume(context, dir)?.label ?: dir.name
+            browsing = false
+            chosen = true
+        }
+        return
+    }
+
+    if (!chosen) {
+        GlassDialog("Move game files", close) {
+            options.forEach { opt ->
+                SettingRow(
+                    opt.label, detail = opt.detail, icon = Icons.Disk,
+                    onClick = {
+                        pickedBase = opt.base
+                        pickedBack = opt.back
+                        pickedLabel = opt.label
+                        chosen = true
+                    },
+                )
+            }
+            SettingRow("Choose a folder…", detail = "Phone, SD card, or USB drive", icon = Icons.Folder, onClick = { browsing = true })
+        }
+        return
+    }
+
+    val plan by produceState<MovePlan?>(null, game.id, pickedBase, pickedBack) {
         value = withContext(Dispatchers.IO) {
-            runCatching { DriveC(context).plan(game) }.getOrElse { MovePlan.Refused("The folder could not be read: ${it.message}") }
+            runCatching { DriveC(context).plan(game, pickedBase, pickedBack, pickedLabel) }
+                .getOrElse { MovePlan.Refused("The folder could not be read: ${it.message}") }
         }
     }
     val found = plan
+    val title = when {
+        pickedBack -> "Move back?"
+        pickedBase == null -> "Move to drive C?"
+        else -> "Move to ${pickedLabel ?: "folder"}?"
+    }
     GlassDialog(
-        if (back) "Move off drive C?" else "Move to drive C?", close,
+        title, close,
         actions = {
             ButtonRow {
-                GlassButton("Cancel", onClick = close)
+                GlassButton("Back") { chosen = false }
                 if (found is MovePlan.Ready && found.fits) GlassButton("Move", tint = Amber) {
                     close()
                     model.moveFiles(found)
@@ -84,7 +129,7 @@ fun MoveDialog(model: LibraryViewModel, game: Game, back: Boolean, close: () -> 
                 line("${found.files} ${if (found.files == 1) "file" else "files"} · ${SteamDownloads.size(found.bytes)} · ${SteamDownloads.size(found.free)} free there")
                 if (!found.fits) line("There is not enough room.", Danger)
                 else line("The files are copied and checked first, and only then deleted from where they are now.")
-                if (!found.back) line(
+                if (found.toDriveC) line(
                     if (found.steam != null) "Drive C is Orion's own storage: removing Orion removes the game."
                     else "Drive C is Orion's own storage: removing Orion or this container removes the game. " +
                         "A game that was set up by an installer may not start from a new place; you can move it back.",
@@ -110,7 +155,14 @@ fun Moving(model: LibraryViewModel) {
             contentAlignment = Alignment.Center,
         ) {
             Column(Modifier.padding(24.dp).widthIn(max = 420.dp).fillMaxWidth().glass(RoundedCornerShape(28.dp)).padding(22.dp)) {
-                Text(if (shown.back) "Moving off drive C" else "Moving to drive C", color = Ink, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    when {
+                        shown.back -> "Moving back"
+                        shown.targetLabel != null -> "Moving to ${shown.targetLabel}"
+                        else -> "Moving to drive C"
+                    },
+                    color = Ink, style = MaterialTheme.typography.titleMedium,
+                )
                 Text(shown.name, Modifier.padding(top = 4.dp), color = InkSoft, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.height(16.dp))
                 val bar = Modifier.fillMaxWidth().height(6.dp)

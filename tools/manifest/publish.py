@@ -67,6 +67,32 @@ def measure(rel, cache):
     return entry
 
 
+def sha256_and_size(path):
+    digest = hashlib.sha256()
+    size = 0
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            digest.update(block)
+            size += len(block)
+    return digest.hexdigest(), size
+
+
+def changelog_section(changelog_path, version_name):
+    if not os.path.isfile(changelog_path):
+        return ""
+    lines = open(changelog_path, encoding="utf-8").read().splitlines()
+    header = "## %s" % version_name
+    if header not in [line.strip() for line in lines]:
+        return ""
+    idx = [line.strip() for line in lines].index(header)
+    body = []
+    for line in lines[idx + 1:]:
+        if line.startswith("## "):
+            break
+        body.append(line)
+    return "\n".join(body).strip()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--channel", required=True)
@@ -75,6 +101,16 @@ def main():
     parser.add_argument("--github-ms-repo", default="", help="owner/name for the Microsoft packs; default is --github-repo")
     parser.add_argument("--key", required=True)
     parser.add_argument("--key-name", required=True)
+    parser.add_argument("--app-code", type=int, default=None, help="Android versionCode for app updates")
+    parser.add_argument("--app-name", default="", help="Android versionName for app updates")
+    parser.add_argument("--app-apk", default="", help="Path to signed APK to hash for app release metadata")
+    parser.add_argument("--app-url", action="append", default=[], help="HTTPS download URL(s) for the app APK")
+    parser.add_argument("--app-changes", default="", help="Release notes for app update; defaults to changelog.txt section")
+    parser.add_argument("--app-changelog", default=os.path.join(ROOT, "app", "src", "main", "assets", "changelog.txt"))
+    parser.add_argument("--app-min-sdk", type=int, default=28)
+    parser.add_argument("--app-needs-base", type=int, default=None)
+    parser.add_argument("--app-rollout", type=int, default=100)
+    parser.add_argument("--app-withdrawn", action="store_true")
     parser.add_argument("--upload", action="store_true")
     parser.add_argument("--out", default=os.path.join(ROOT, "build", "manifest"))
     args = parser.parse_args()
@@ -198,6 +234,24 @@ def main():
         },
         "parts": parts,
     }
+    if args.app_code is not None or args.app_name or args.app_apk:
+        if not (args.app_code and args.app_name and args.app_apk and args.app_url):
+            sys.exit("--app-code, --app-name, --app-apk, and at least one --app-url are all required for app updates")
+        apk_sha, apk_size = sha256_and_size(args.app_apk)
+        app_urls = [u.strip() for item in args.app_url for u in item.split(",") if u.strip()]
+        changes = args.app_changes.strip() or changelog_section(args.app_changelog, args.app_name)
+        manifest["app"] = {
+            "code": args.app_code,
+            "name": args.app_name,
+            "minSdk": args.app_min_sdk,
+            "urls": app_urls,
+            "size": apk_size,
+            "sha256": apk_sha,
+            "changes": changes,
+            "needsBase": args.app_needs_base if args.app_needs_base is not None else config["level"],
+            "rollout": args.app_rollout,
+            "withdrawn": bool(args.app_withdrawn),
+        }
     os.makedirs(args.out, exist_ok=True)
     plain = os.path.join(args.out, args.channel + ".manifest.json")
     signed = os.path.join(args.out, args.channel + ".json")
@@ -208,7 +262,12 @@ def main():
             sh(wrangler, "r2", "object", "put", "orion-app/manifest/%s.json" % args.channel, "--file", signed,
                "--content-type", "application/json", "--remote")
             print("manifest uploaded: manifest/%s.json (serial %d)" % (args.channel, manifest["serial"]))
-        else:
+        if args.github_repo:
+            subprocess.run([gh, "release", "create", release, "--repo", args.github_repo, "--title", release,
+                            "--notes", "System packs of Orion, level %d" % config["level"]], capture_output=True)
+            sh(gh, "release", "upload", release, "%s#%s.json" % (signed, args.channel), "--repo", args.github_repo, "--clobber")
+            print("manifest uploaded to GitHub release %s/%s: %s.json (serial %d)" % (args.github_repo, release, args.channel, manifest["serial"]))
+        if not args.base_url and not args.github_repo:
             print("manifest written; put it where the app looks for it (a file in the repo's main branch):", signed)
     else:
         print("manifest written (not uploaded):", signed)

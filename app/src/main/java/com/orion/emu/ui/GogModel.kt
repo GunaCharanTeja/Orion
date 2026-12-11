@@ -55,8 +55,10 @@ class GogModel(application: Application) : AndroidViewModel(application) {
     var unanswered by mutableStateOf<Set<String>>(emptySet())
         private set
 
+    private var autoRefreshed = false
+
     init {
-        reload()
+        reload(autoRefresh = true)
         viewModelScope.launch { seen = withContext(Dispatchers.IO) { looks.all() } }
     }
 
@@ -92,11 +94,15 @@ class GogModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun reload() {
+    fun reload(autoRefresh: Boolean = false) {
         viewModelScope.launch {
             val list = withContext(Dispatchers.IO) { library.cached() }
             games = list
-            if (account != null && list.isEmpty() && reading == null) refresh()
+            val canAuto = autoRefresh && !autoRefreshed && Connection.possible(getApplication())
+            if (account != null && reading == null && (list.isEmpty() || canAuto)) {
+                autoRefreshed = true
+                refresh()
+            }
         }
     }
 
@@ -111,6 +117,7 @@ class GogModel(application: Application) : AndroidViewModel(application) {
             try {
                 val list = withContext(Dispatchers.IO) { library.refresh { done, total -> reading = "Reading your library: $done of $total" } }
                 games = list
+                com.orion.emu.library.StoreSync.notifyChanged()
                 lookForArt(list)
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
@@ -154,6 +161,7 @@ class GogModel(application: Application) : AndroidViewModel(application) {
         session.signOut()
         library.forget()
         looks.clear()
+        com.orion.emu.library.StoreSync.notifyChanged()
         seen = emptyMap()
         newest = emptyMap()
         // the page keeps its own sign-in in cookies: forgotten too, so that another account can be used next time

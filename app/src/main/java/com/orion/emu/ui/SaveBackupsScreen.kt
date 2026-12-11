@@ -408,10 +408,11 @@ private fun BackupDialog(backup: Backup, close: () -> Unit, restore: (Boolean) -
 /** Any number of folders and files, from the game's container, its own folder or anywhere on the phone. */
 @Composable
 private fun SavePicker(bases: SaveBases, fileAccess: Boolean, allow: () -> Unit, onDismiss: () -> Unit, onPick: (List<File>) -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val roots = remember(fileAccess) {
         listOfNotNull(
             "Windows" to bases.user, bases.game?.let { "Game" to it }, "C: drive" to bases.drive,
-        ) + if (fileAccess) storageRoots().filter { it.first != "Downloads" } else emptyList()
+        ) + if (fileAccess) storageRoots(context).filter { it.first != "Downloads" } else emptyList()
     }
     var root by remember { mutableStateOf(roots.first()) }
     var folder by remember { mutableStateOf(roots.first().second) }

@@ -30,7 +30,7 @@ class EGLRenderer {
         struct RenderableWindow {
             int rootX;
             int rootY;
-            Window *window;
+            std::shared_ptr<Window> window;
         };
         
         enum class State {
@@ -65,12 +65,12 @@ class EGLRenderer {
            }
         };
         
-        EGLDisplay display;
-        JNIEnv *env;
-        EGLConfig config;
+        EGLDisplay display = EGL_NO_DISPLAY;
+        JNIEnv *env = nullptr;
+        EGLConfig config = nullptr;
         EGLSurface surface = EGL_NO_SURFACE;
         EGLContext context = EGL_NO_CONTEXT;
-        DrawableShader *drawableShader;
+        DrawableShader *drawableShader = nullptr;
         GsrShader *gsrShader = nullptr;                 // made when the context is OpenGL ES 3.1 or newer and the shader links
         RcasShader *rcasShader = nullptr;               // made when the context is OpenGL ES 3.0 or newer and the shader links
         AutoFilter::Choice filterChoice = { AutoFilter::Kind::Linear, 2.0f };      // how the windows are shown in this frame
@@ -87,12 +87,12 @@ class EGLRenderer {
         float filterScale = 0.0f;                                                   // screen pixels per pixel of the X screen
         int frameFilter = 0;                                                        // the filter that drew a window in this frame
         void chooseFilter();
-        ANativeWindow *window;
+        ANativeWindow *window = nullptr;
         std::vector<std::unique_ptr<struct RenderableWindow>> renderableWindows;
         std::thread renderingThread;
         ViewTransformation viewTransformation;
-        int surfaceWidth;
-        int surfaceHeight;
+        int surfaceWidth = 0;
+        int surfaceHeight = 0;
         bool fullscreen = false;
         bool viewportNeedsUpdate = true;
         float tmpXForm1[6] = {1, 0, 0, 1, 0, 0};

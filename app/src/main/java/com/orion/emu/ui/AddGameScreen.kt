@@ -1,8 +1,8 @@
 package com.orion.emu.ui
 
 import androidx.compose.foundation.layout.widthIn
-import android.os.Environment
 import androidx.activity.compose.BackHandler
+import com.orion.emu.library.StorageVolumes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
@@ -72,18 +72,12 @@ private data class Detection(
     val match: ArtFinder.Match?,
 )
 
-internal fun storageRoots(): List<Pair<String, File>> {
-    @Suppress("DEPRECATION")
-    val phone = Environment.getExternalStorageDirectory()
-    @Suppress("DEPRECATION")
-    val downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-    val cards = File("/storage").listFiles()?.filter { it.isDirectory && it.name != "emulated" && it.name != "self" && it.canRead() }.orEmpty()
-    return listOf("Downloads" to downloads, "Phone" to phone) + cards.map { "SD card" to it }
-}
+internal fun storageRoots(context: android.content.Context): List<Pair<String, File>> = StorageVolumes.browseRoots(context)
 
 @Composable
 fun AddGameScreen(model: LibraryViewModel, host: Host, landscape: Boolean) {
-    val roots = remember(model.fileAccess) { storageRoots() }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val roots = remember(model.fileAccess) { storageRoots(context) }
     val folder = model.browsing?.takeIf { it.isDirectory } ?: roots.first().second
     var chosenPath by rememberSaveable { mutableStateOf<String?>(null) }
     val chosen = chosenPath?.let(::File)?.takeIf { it.isFile }

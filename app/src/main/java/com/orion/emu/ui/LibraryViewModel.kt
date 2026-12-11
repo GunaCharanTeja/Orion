@@ -125,11 +125,6 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
     /** A game asked for from outside, started as soon as the library is there. */
     var pendingPlay by mutableStateOf<String?>(null)
 
-    init {
-        // the download and the unpacking go on without this screen: it only shows how far they are
-        viewModelScope.launch { followSetup() }
-    }
-
     private suspend fun followSetup() {
         SystemSetup.state.collect { setup ->
             if (setup == null) return@collect
@@ -144,8 +139,17 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
             }
             SystemSetup.consume(getApplication())
             // whether a Wine is still to be chosen is known before the screen changes, so it changes once
-            if (setup.first) wineMissing = withContext(Dispatchers.IO) { !library.hasWine() }
-            install = if (setup.first) shown.copy(running = false, percent = 100) else null.also { message = "The system files were reinstalled" }
+            val noWine = withContext(Dispatchers.IO) { !library.hasWine() }
+            if (setup.first) wineMissing = noWine
+            install = when {
+                setup.first -> shown.copy(running = false, percent = 100)
+                setup.quiet && noWine && !library.winePromptDismissed -> {
+                    wineMissing = true
+                    Install(first = true, running = false, percent = 100)
+                }
+                setup.quiet -> null
+                else -> null.also { message = if (setup.reinstall) "The system files were reinstalled" else "System files are up to date" }
+            }
             reload()
             lookUpMissing()
         }
@@ -742,7 +746,7 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         checkForUpdate()
         // what could not be read for want of a connection
         sizeAsked.clear()
-        refreshStores()
+        refreshStores(force = true)
         loadSizes()
     }
 
@@ -866,9 +870,20 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
     private val renewed = HashSet<String>()
     private val repainted = HashSet<String>()
     private var lookups: Job? = null
+    private var readingStores: kotlinx.coroutines.Job? = null
+    private val lastStoreRead = java.util.concurrent.ConcurrentHashMap<String, Long>()
+    private val sizeAsked = HashSet<String>()
+    private val sizeTurn = kotlinx.coroutines.sync.Semaphore(1)
+    private val wantedArt = LinkedHashSet<String>()
+    private val saveModels = HashMap<String, SaveModel>()
+    private val clouds = HashMap<String, CloudModel>()
+    private val writing = Mutex()
+    /** The game whose page was opened from the list last: coming back, a controller starts on it again. */
+    var lastOpened: String? = null
 
     init {
-        // after the state it reads is declared above this block
+        // after the state and library are initialized above this block
+        viewModelScope.launch { followSetup() }
         checkForUpdate()
         viewModelScope.launch { whatsNew = withContext(Dispatchers.IO) { com.orion.emu.library.AppUpdate.whatsNew(getApplication()) } }
         library.takeReturnPage()?.let { stack.add(Screen.GamePage(it)) }
@@ -898,8 +913,14 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch { com.orion.emu.epic.EpicDownloads.installs(getApplication()).drop(1).collect { refresh() } }
         viewModelScope.launch { com.orion.emu.gog.GogDownloads.installs(getApplication()).drop(1).collect { refresh() } }
         loadSizes()
-        refreshStores()
+        refreshStores(force = true)
         lookForStoreUpdates()
+        viewModelScope.launch {
+            com.orion.emu.library.StoreSync.version.drop(1).collect {
+                refresh()
+                loadSizes()
+            }
+        }
         viewModelScope.launch {
             PackageDownloads.installed.drop(1).collect {
                 packageRevision++
@@ -912,9 +933,6 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch { GameMoves.said.collect { message = it } }
         viewModelScope.launch { GameMoves.ended.drop(1).collect { refresh() } }
     }
-
-    /** The game whose page was opened from the list last: coming back, a controller starts on it again. */
-    var lastOpened: String? = null
 
     fun open(screen: Screen) {
         if (stack.last() != screen) stack.add(screen)
@@ -1026,8 +1044,6 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    private var readingStores: kotlinx.coroutines.Job? = null
-
     /** Asked for by hand: reads the three libraries now, and says what came of it. */
     fun readStoresAgain() {
         if (!Connection.possible(getApplication())) {
@@ -1039,27 +1055,29 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
     }
 
     /**
-     * Reads the accounts' libraries again when that was long ago (or [force]), so that what was bought since shows up. Each store has its
-     * own time: one that could not be asked (no internet, a failure) is asked again at the next start or when the connection returns,
-     * and does not hold the others back. Nothing is read while there is no connection, and nothing is asked twice at once.
+     * Reads all signed-in store libraries automatically whenever Orion opens with internet (or [force] is true),
+     * refreshing Home as each store completes so newly purchased or signed-in games appear without manual clicks.
      */
     fun refreshStores(force: Boolean = false) {
         if (readingStores?.isActive == true) return
         val app = getApplication<android.app.Application>()
-        val prefs = app.getSharedPreferences("stores", android.content.Context.MODE_PRIVATE)
         val now = System.currentTimeMillis()
-        fun due(store: String) = force || now - prefs.getLong("read_$store", 0) !in 0 until STORES_EVERY_MS
+        fun due(store: String) = com.orion.emu.library.StoreSync.isDue(lastStoreRead[store], now, force, STORES_EVERY_MS)
         if (!listOf(Store.EPIC, Store.GOG, Store.STEAM).any(::due)) return
         readingStores = viewModelScope.launch(Dispatchers.IO) {
             if (!Connection.possible(app)) return@launch
-            var changed = false
             suspend fun read(store: String, signedIn: () -> Boolean, ask: suspend () -> Unit) {
                 if (!due(store)) return
                 val ok = runCatching { if (signedIn()) { ask(); true } else null }
                     .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it; Log.w(TAG, "$store's library could not be read", it) }
                     .getOrNull()
-                // someone who is not signed in has nothing to read, and is not asked again until they are
-                if (ok == true) { prefs.edit().putLong("read_$store", System.currentTimeMillis()).apply(); changed = true }
+                if (ok == true) {
+                    lastStoreRead[store] = System.currentTimeMillis()
+                    withContext(Dispatchers.Main) {
+                        refresh()
+                        loadSizes()
+                    }
+                }
             }
             read(Store.EPIC, { com.orion.emu.epic.EpicSession(com.orion.emu.epic.EpicAccount(app)).name() != null }) {
                 com.orion.emu.epic.EpicLibrary(app, com.orion.emu.epic.EpicSession(com.orion.emu.epic.EpicAccount(app))).refresh()
@@ -1067,16 +1085,14 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
             read(Store.GOG, { com.orion.emu.gog.GogSession(com.orion.emu.gog.GogAccount(app)).name() != null }) {
                 com.orion.emu.gog.GogLibrary(app, com.orion.emu.gog.GogSession(com.orion.emu.gog.GogAccount(app))).refresh()
             }
-            // Steam's reading goes through its client connection: not while a download of it is running
-            if (SteamDownloads.state.value.values.none { it.running }) read(Store.STEAM, { SteamAccount(app).name() != null }) {
-                SteamLibrary(app).refresh()
+            // Steam's reading goes through its client connection: not while a download or game is running
+            if (SteamDownloads.state.value.values.none { it.running } && ProcessHelper.listRunningWineProcesses().isEmpty()) {
+                read(Store.STEAM, { SteamAccount(app).name() != null }) {
+                    SteamLibrary(app).refresh()
+                }
             }
-            if (changed) withContext(Dispatchers.Main) { refresh() }
         }
     }
-
-    private val sizeAsked = HashSet<String>()
-    private val sizeTurn = kotlinx.coroutines.sync.Semaphore(1)
 
     /** What a tile on screen wants: the game's size if the store has not been asked, and its pictures sooner than the rest. */
     fun wantSize(game: Game) {
@@ -1103,8 +1119,6 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
             }
         }
     }
-
-    private val wantedArt = LinkedHashSet<String>()
 
     /** A tile of a game that is not installed has come on screen: its pictures are looked for before the rest. */
     fun wantArt(game: Game) {
@@ -1251,14 +1265,10 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         afterGame()
     }
 
-    private val saveModels = HashMap<String, SaveModel>()
-
     /** A game's save backups; kept here so that leaving the page does not stop a copy half way. */
     fun saves(id: String): SaveModel = saveModels.getOrPut(id) {
         SaveModel(com.orion.emu.saves.SaveBackups(getApplication()), viewModelScope) { library.games().firstOrNull { it.id == id } }
     }
-
-    private val clouds = HashMap<String, CloudModel>()
 
     /** A game's cloud saves; kept here so that leaving the page does not stop a transfer half way. */
     fun cloud(store: String, key: String, containerId: Int): CloudModel? = clouds["$store.$key.$containerId"]
@@ -1365,8 +1375,6 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         open(Screen.Configure(library.resolve(ContainerChoice.New(name, wine)).id))
     }
 
-    private val writing = Mutex()
-
     /** Changes are written one after another, in the order they were made. */
     fun saveSetup(setup: Setup, changes: Map<String, String?>) {
         val game = setup.gameId?.let(::game)
@@ -1392,8 +1400,8 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
     fun makeDefault(id: Int) = task(null) { io { library.makeDefault(id) } }
 
     private companion object {
-        /** How long the accounts' game lists are trusted before they are read again. */
-        const val STORES_EVERY_MS = 6L * 60 * 60 * 1000
+        /** Minimum pause between automatic store re-reads while returning to the app in the same session. */
+        const val STORES_EVERY_MS = 60_000L
         const val TAG = "OrionLibrary"
     }
 }

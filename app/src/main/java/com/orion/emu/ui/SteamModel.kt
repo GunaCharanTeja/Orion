@@ -73,18 +73,24 @@ class SteamModel(application: Application) : AndroidViewModel(application) {
     fun folder(installDir: String) = library.folder(installDir)
     fun elsewhere(installDir: String): String? = library.elsewhere(installDir)?.path
 
+    private var autoRefreshed = false
+
     init {
-        reload()
+        reload(autoRefresh = true)
     }
 
-    fun reload() {
+    fun reload(autoRefresh: Boolean = false) {
         viewModelScope.launch {
             val (name, list, here) = withContext(Dispatchers.IO) { Triple(session.account.read()?.name, library.cached(), library.installed()) }
             account = name
             games = list
             installed = here
             readLeftovers()
-            if (name != null && list.isEmpty() && reading == null) refresh()
+            val canAuto = autoRefresh && !autoRefreshed && Connection.possible(getApplication()) && SteamDownloads.state.value.values.none { it.running }
+            if (name != null && reading == null && (list.isEmpty() || canAuto)) {
+                autoRefreshed = true
+                refresh()
+            }
         }
     }
 
@@ -105,6 +111,7 @@ class SteamModel(application: Application) : AndroidViewModel(application) {
                     installed = withContext(Dispatchers.IO) { library.installed() }
                     message = "Found on this phone: " + taken.joinToString(", ")
                 }
+                com.orion.emu.library.StoreSync.notifyChanged()
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 Log.e(TAG, "The library could not be read", e)
@@ -160,7 +167,10 @@ class SteamModel(application: Application) : AndroidViewModel(application) {
         session.signOut()
         account = null
         games = emptyList()
-        viewModelScope.launch(Dispatchers.IO) { library.forgetAccount() }
+        viewModelScope.launch(Dispatchers.IO) {
+            library.forgetAccount()
+            com.orion.emu.library.StoreSync.notifyChanged()
+        }
     }
 
     fun install(game: SteamApp, verify: Boolean = false, branch: String? = null, dlc: Set<Int>? = null, language: String? = null) =

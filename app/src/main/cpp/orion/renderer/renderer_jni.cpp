@@ -23,11 +23,13 @@ extern "C" jint JNI_OnLoad(JavaVM* vm, void*) {
 
 extern "C" JNIEXPORT void JNICALL
 Java_com_orion_emu_widget_XServerView_nativeInit(JNIEnv *env, jobject thiz, jobject context, jobject xServer) {
+    windowManager.clear();
+
     jobject windowManagerObj = env->GetObjectField(xServer, cache.windowManager);
     jobject inputDeviceManagerObj = env->GetObjectField(xServer, cache.inputDeviceManager);
     jobject rootWindowObj = env->GetObjectField(windowManagerObj, cache.rootWindow);
     
-    auto rootWindow = std::make_unique<struct Window>();
+    auto rootWindow = std::make_shared<struct Window>();
     
     rootWindow->id = env->GetIntField(rootWindowObj, cache.windowID);
     rootWindow->width = env->CallShortMethod(rootWindowObj, cache.windowGetWidth);
@@ -154,7 +156,7 @@ Java_com_orion_emu_widget_XServerView_nativeInit(JNIEnv *env, jobject thiz, jobj
 
 extern "C" JNIEXPORT void JNICALL
 Java_com_orion_emu_widget_XServerView_nativeCreateWindow(JNIEnv *env, jobject thiz, jobject windowObj, jint parentId) {
-    auto window = std::make_unique<struct Window>();
+    auto window = std::make_shared<struct Window>();
     window->id = env->GetIntField(windowObj, cache.windowID);
     window->width = env->CallShortMethod(windowObj, cache.windowGetWidth);
     window->height = env->CallShortMethod(windowObj, cache.windowGetHeight);
@@ -196,13 +198,17 @@ Java_com_orion_emu_widget_XServerView_nativeCreateWindow(JNIEnv *env, jobject th
     window->externalContent = nullptr;
     window->enabled = true;
     
-    if (parentId > -1) {
-        auto parent = windowManager.getWindow(parentId);
-        window->parent = parent;
-        parent->children.push_back(window.get());
+    {
+        auto lock = windowManager.windowLock.lock();
+        if (parentId > -1) {
+            auto parent = windowManager.getWindow(parentId);
+            if (parent) {
+                window->parent = parent.get();
+                parent->children.push_back(window.get());
+            }
+        }
+        windowManager.addWindow(window->id, std::move(window));
     }
-    
-    windowManager.addWindow(window->id, std::move(window));
 }
 
 extern "C" JNIEXPORT void JNICALL
@@ -232,18 +238,56 @@ Java_com_orion_emu_widget_XServerView_nativeUnmapWindow(JNIEnv *env, jobject thi
     renderer.requestRenderer();
 }
 
+static void destroyWindowResourcesOnRenderThread(Window *window) {
+    if (!window)
+        return;
+
+    std::vector<Window *> childrenCopy;
+    {
+        auto lock = windowManager.windowLock.lock();
+        childrenCopy = window->children;
+    }
+    for (Window *child : childrenCopy)
+        destroyWindowResourcesOnRenderThread(child);
+
+    if (window->drawable && window->drawable->glTexture != nullptr) {
+        renderer.destroyTexture(window->drawable->glTexture.get());
+        window->drawable->glTexture.reset();
+    }
+
+    std::vector<Drawable *> orphaned;
+    {
+        std::lock_guard<std::mutex> dLock(window->directLock);
+        window->destroyed = true;
+        window->externalContent.store(nullptr, std::memory_order_release);
+        for (auto &entry : window->directContents) {
+            if (entry.second)
+                orphaned.push_back(entry.second.release());
+        }
+        window->directContents.clear();
+    }
+    for (Drawable *old : orphaned) {
+        if (old->glTexture != nullptr)
+            renderer.destroyTexture(old->glTexture.get());
+        delete old;
+    }
+}
+
 extern "C" JNIEXPORT void JNICALL
 Java_com_orion_emu_widget_XServerView_nativeDestroyWindow(JNIEnv *env, jobject thiz, jint id) {
     auto window = windowManager.getWindow(id);
-    if (!window) 
+    if (!window)
         return;
-    
-    renderer.queueEvent([window] { 
-        if (window->drawable && window->drawable->glTexture != nullptr) 
-            renderer.destroyTexture(window->drawable->glTexture.get());
-            
-        windowManager.deleteWindow(window);
-        renderer.updateScene(); 
+
+    {
+        std::lock_guard<std::mutex> dLock(window->directLock);
+        window->destroyed = true;
+    }
+
+    renderer.queueEvent([window] {
+        destroyWindowResourcesOnRenderThread(window.get());
+        windowManager.deleteWindow(window.get());
+        renderer.updateScene();
     });
 }
 
@@ -311,14 +355,17 @@ Java_com_orion_emu_widget_XServerView_nativeBindCursor(JNIEnv *env, jobject thiz
     cursor->visible = visible;
     
     window->cursor = cursor;
-    for (auto &child : window->children)
-        child->cursor = cursor;
+    {
+        auto lock = windowManager.windowLock.lock();
+        for (auto &child : window->children)
+            child->cursor = cursor;
+    }
     
     renderer.requestRenderer();
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_orion_emu_widget_XServerView_nativePointerMove(jint posX, jint posY) {
+Java_com_orion_emu_widget_XServerView_nativePointerMove(JNIEnv *env, jclass obj, jint posX, jint posY) {
     cursorManager.pointer.posX = posX;
     cursorManager.pointer.posY = posY;
     
@@ -334,7 +381,7 @@ Java_com_orion_emu_widget_XServerView_nativeChangeWindowZOrder(JNIEnv *env, jobj
     if (!window) 
         return;
     
-    windowManager.changeZOrder(stackMode, window, sibling);
+    windowManager.changeZOrder(stackMode, window.get(), sibling.get());
     
     renderer.queueEvent([]{ renderer.updateScene(); });
     renderer.requestRenderer();
@@ -371,14 +418,14 @@ Java_com_orion_emu_widget_XServerView_nativeUpdateWindowGeometry(JNIEnv *env, jo
     if (resized) {
         renderer.queueEvent([]{ renderer.updateScene(); });
     } else {
-        renderer.queueEvent([window]{ renderer.updateWindowPosition(window); });
+        renderer.queueEvent([window]{ renderer.updateWindowPosition(window.get()); });
         renderer.queueEvent([]{ renderer.updateScene(); });
     }
     renderer.requestRenderer();
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_orion_emu_widget_XServerView_nativeUpdateWindowContent(jint id) {
+Java_com_orion_emu_widget_XServerView_nativeUpdateWindowContent(JNIEnv *env, jclass obj, jint id) {
     auto window = windowManager.getWindow(id);
     if (!window) 
         return;
@@ -400,9 +447,9 @@ Java_com_orion_emu_widget_XServerView_nativeReparentWindow(JNIEnv *env, jobject 
     window->x = x;
     window->y = y;
     
-    windowManager.reparentWindow(window, parent);
+    windowManager.reparentWindow(window.get(), parent.get());
     
-    renderer.queueEvent([window]{ renderer.updateWindowPosition(window); });
+    renderer.queueEvent([window]{ renderer.updateWindowPosition(window.get()); });
     renderer.queueEvent([]{ renderer.updateScene(); });
     renderer.requestRenderer();
 }
@@ -538,62 +585,84 @@ Java_com_orion_emu_widget_XServerView_nativeResume(JNIEnv *env, jobject thiz) {
 extern "C" JNIEXPORT void JNICALL
 Java_com_orion_emu_widget_XServerView_nativeStop(JNIEnv *env, jobject thiz) {
     renderer.stop();
+    windowManager.clear();
 }
 
 extern "C" JNIEXPORT void JNICALL
 Java_com_orion_emu_widget_XServerView_nativeAddDirectContent(JNIEnv *env, jobject thiz, jint windowId, jobject drawableObj) {
     auto window = windowManager.getWindow(windowId);
-    if (!window) 
+    if (!window)
         return;
-    
-    window->parent->surface = window;
-    
+
+    if (window->parent)
+        window->parent->surface = window.get();
+
     auto drawable = std::make_unique<struct Drawable>();
     drawable->id = env->GetIntField(drawableObj, cache.drawableID);
     drawable->glTexture = nullptr;
     drawable->width = env->GetShortField(drawableObj, cache.drawableWidth);
     drawable->height = env->GetShortField(drawableObj, cache.drawableHeight);
     drawable->data = nullptr;
-    
+
     jobject gpuImageObj = env->CallObjectMethod(drawableObj, cache.drawableGetGPUImage);
     drawable->ahb = (AHardwareBuffer *)env->CallLongMethod(gpuImageObj, cache.gpuImageGetAHB);
     drawable->stride = env->CallShortMethod(gpuImageObj, cache.gpuImageGetStride);
     drawable->format = env->GetIntField(gpuImageObj, cache.gpuImageFormat);
-    
+
     drawable->isDirectContent = true;
-    
+
     env->DeleteLocalRef(gpuImageObj);
-    
-    window->externalContent = nullptr;
-    auto &slot = window->directContents[drawable->id];
-    if (slot) {
+
+    Drawable *old = nullptr;
+    {
+        std::lock_guard<std::mutex> dLock(window->directLock);
+        if (window->destroyed)
+            return;
+        window->externalContent.store(nullptr, std::memory_order_release);
+        auto &slot = window->directContents[drawable->id];
+        if (slot)
+            old = slot.release();
+        slot = std::move(drawable);
+    }
+
+    if (old) {
         /* an older content with this id: the render thread may still be drawing it, so it is freed there */
-        Drawable *old = slot.release();
         renderer.queueEvent([old] {
             if (old->glTexture != nullptr)
                 renderer.destroyTexture(old->glTexture.get());
             delete old;
         });
     }
-    slot = std::move(drawable);
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_orion_emu_widget_XServerView_nativeUpdateDirectContent(jint windowId, jint drawableId) {
+Java_com_orion_emu_widget_XServerView_nativeUpdateDirectContent(JNIEnv *env, jclass obj, jint windowId, jint drawableId) {
     auto window = windowManager.getWindow(windowId);
-    if (!window) 
+    if (!window)
         return;
-    
-    auto directContent = window->directContents[drawableId].get();
-    if (!directContent) 
+
+    bool found = false;
+    {
+        std::lock_guard<std::mutex> dLock(window->directLock);
+        if (!window->destroyed) {
+            auto it = window->directContents.find(drawableId);
+            if (it != window->directContents.end() && it->second) {
+                window->externalContent.store(it->second.get(), std::memory_order_release);
+                found = true;
+            }
+        }
+    }
+    if (!found)
         return;
-    
-    window->externalContent = directContent;
+
     renderer.markContentUpdate(windowId, true);
-    
-    if (window->hasSiblings() && !window->isOnTop()) {
-        windowManager.changeZOrder(1, window, nullptr);
-        renderer.queueEvent([]{ renderer.updateScene(); });
+
+    {
+        auto lock = windowManager.windowLock.lock();
+        if (window->hasSiblings() && !window->isOnTop()) {
+            windowManager.changeZOrder(1, window.get(), nullptr);
+            renderer.queueEvent([]{ renderer.updateScene(); });
+        }
     }
 
     renderer.requestRenderer();
@@ -602,20 +671,20 @@ Java_com_orion_emu_widget_XServerView_nativeUpdateDirectContent(jint windowId, j
 extern "C" JNIEXPORT void JNICALL
 Java_com_orion_emu_widget_XServerView_nativeRemoveDirectContent(JNIEnv *env, jclass obj, jint windowId, jint drawableId) {
     auto window = windowManager.getWindow(windowId);
-    if (!window) 
-        return;
-    
-    auto it = window->directContents.find(drawableId);
-    if (it == window->directContents.end())
+    if (!window)
         return;
 
-    /* The render thread draws window->externalContent without a lock, so the content must not be freed here
-     * (a use after free corrupted the heap and killed the app when a game recreated its swapchain): it is
-     * detached now and destroyed on the render thread, between frames, like a destroyed window. */
-    Drawable *old = it->second.release();
-    window->directContents.erase(it);
-    if (window->externalContent == old)
-        window->externalContent = nullptr;
+    Drawable *old = nullptr;
+    {
+        std::lock_guard<std::mutex> dLock(window->directLock);
+        auto it = window->directContents.find(drawableId);
+        if (it == window->directContents.end())
+            return;
+        old = it->second.release();
+        window->directContents.erase(it);
+        if (window->externalContent.load(std::memory_order_relaxed) == old)
+            window->externalContent.store(nullptr, std::memory_order_release);
+    }
 
     renderer.queueEvent([old] {
         if (old->glTexture != nullptr)
@@ -635,7 +704,7 @@ Java_com_orion_emu_widget_XServerView_nativeSetCompositeRedirected(JNIEnv *env, 
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_orion_emu_widget_XServerView_nativeCompositeRedirect(jint srcDrawableId, jint dstDrawableId, jshort dstX, jshort dstY) {
+Java_com_orion_emu_widget_XServerView_nativeCompositeRedirect(JNIEnv *env, jclass obj, jint srcDrawableId, jint dstDrawableId, jshort dstX, jshort dstY) {
     auto srcWindow = windowManager.getWindow(srcDrawableId);
     if (!srcWindow) 
         return;
@@ -644,30 +713,36 @@ Java_com_orion_emu_widget_XServerView_nativeCompositeRedirect(jint srcDrawableId
     if (!dstWindow)
         return;
     
-    if (!srcWindow->isAncestorOf(dstWindow)) {
+    if (!srcWindow->isAncestorOf(dstWindow.get())) {
         bool positionChanged = false;
         bool zOrderChanged = false;
-        
-        auto sibling = srcWindow->getWindowSibling(dstWindow);
-        if (!sibling) 
-            return;
-        
-        int posX = dstWindow->x + dstX;
-        int posY = dstWindow->y + dstY;
-        
-        if (sibling->x != posX || sibling->y != posY) {
-            sibling->x = posX;
-            sibling->y = posY;
-            positionChanged = true;
+        std::shared_ptr<Window> sibling = nullptr;
+        {
+            auto lock = windowManager.windowLock.lock();
+            Window *sib = srcWindow->getWindowSibling(dstWindow.get());
+            if (!sib)
+                return;
+            sibling = windowManager.getWindow(sib->id);
+            if (!sibling)
+                return;
+
+            int posX = dstWindow->x + dstX;
+            int posY = dstWindow->y + dstY;
+
+            if (sibling->x != posX || sibling->y != posY) {
+                sibling->x = posX;
+                sibling->y = posY;
+                positionChanged = true;
+            }
+
+            if (sibling->z_order <= dstWindow->z_order) {
+                windowManager.changeZOrder(1, sibling.get(), dstWindow.get());
+                zOrderChanged = true;
+            }
         }
-        
-        if (sibling->z_order <= dstWindow->z_order) {
-            windowManager.changeZOrder(1, sibling, dstWindow);
-            zOrderChanged = true;
-        }    
-        
+
         if (positionChanged || zOrderChanged)  {
-            renderer.queueEvent([sibling]{ renderer.updateWindowPosition(sibling); });
+            renderer.queueEvent([sibling]{ renderer.updateWindowPosition(sibling.get()); });
             renderer.queueEvent([]{ renderer.updateScene(); });
         }
     }

@@ -1,6 +1,7 @@
 #include "window.hpp"
 
 void WindowManager::changeZOrder(int stackMode, Window *window, Window *sibling) {
+    auto lock = windowLock.lock();
     auto parent = window->parent;
     if (!parent)
         return;
@@ -43,22 +44,25 @@ void WindowManager::changeZOrder(int stackMode, Window *window, Window *sibling)
     }    
 }
 
-void WindowManager::addWindow(int id, std::unique_ptr<struct Window> window) {
+void WindowManager::addWindow(int id, std::shared_ptr<struct Window> window) {
     auto lock = windowLock.lock();
     this->windows[id] = std::move(window);
 }
 
-Window* WindowManager::getWindow(int id) {
+std::shared_ptr<Window> WindowManager::getWindow(int id) {
     auto lock = windowLock.lock();
     
     auto it = windows.find(id);
     if (it == windows.end())
         return nullptr;
     
-    return it->second.get();
+    return it->second;
 }
 
 void WindowManager::deleteWindow(Window *window) {
+    if (!window)
+        return;
+    auto lock = windowLock.lock();
     for (auto childCopy = window->children; auto& child : childCopy)
         deleteWindow(child);
         
@@ -71,14 +75,33 @@ void WindowManager::deleteWindow(Window *window) {
         if (window->isSurface() && parent->surface == window)
             parent->surface = nullptr;
     }
-    
+
+    if (rootWindow == window)
+        rootWindow = nullptr;
+
     {
-        auto lock = windowLock.lock();
-        this->windows.erase(window->id);
+        std::lock_guard<std::mutex> dLock(window->directLock);
+        window->destroyed = true;
+        window->externalContent.store(nullptr, std::memory_order_release);
+        window->directContents.clear();
     }
+    this->windows.erase(window->id);
+}
+
+void WindowManager::clear() {
+    auto lock = windowLock.lock();
+    rootWindow = nullptr;
+    for (auto &entry : windows) {
+        std::lock_guard<std::mutex> dLock(entry.second->directLock);
+        entry.second->destroyed = true;
+        entry.second->externalContent.store(nullptr, std::memory_order_release);
+        entry.second->directContents.clear();
+    }
+    this->windows.clear();
 }
 
 void WindowManager::reparentWindow(Window *window, Window *parent) {
+    auto lock = windowLock.lock();
     auto oldParent = window->parent;
     
     if (oldParent != nullptr) {
@@ -91,6 +114,7 @@ void WindowManager::reparentWindow(Window *window, Window *parent) {
 }
 
 void WindowManager::setRootWindow(Window *window) {
+    auto lock = windowLock.lock();
     this->rootWindow = window;
 }
 
@@ -98,7 +122,7 @@ Window *WindowManager::getRootWindow() {
     return this->rootWindow;
 }
 
-std::unordered_map<int, std::unique_ptr<struct Window>>& WindowManager::getWindowTree() {
+std::unordered_map<int, std::shared_ptr<struct Window>>& WindowManager::getWindowTree() {
     return this->windows;
 }
 

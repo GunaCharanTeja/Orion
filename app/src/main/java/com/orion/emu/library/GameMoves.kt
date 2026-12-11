@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** A game's files on their way to drive C or back. */
+/** A game's files on their way between storage locations. */
 data class GameMove(
     val name: String,
     val back: Boolean,
@@ -26,6 +26,7 @@ data class GameMove(
     val speed: Long = 0,
     /** The copy is complete; the old one is being given up, which is not stopped half way. */
     val switching: Boolean = false,
+    val targetLabel: String? = null,
 )
 
 /** Moves one game at a time, whatever screen is open. */
@@ -49,7 +50,7 @@ object GameMoves {
     fun start(context: Context, plan: MovePlan.Ready) {
         if (current.value != null) return
         val app = context.applicationContext
-        current.value = GameMove(plan.name, plan.back, total = plan.bytes)
+        current.value = GameMove(plan.name, plan.back, total = plan.bytes, targetLabel = plan.targetLabel)
         DriveMoveService.start(app)
         val moving = scope.launch {
             val running = this
@@ -72,7 +73,14 @@ object GameMoves {
                     check = { running.ensureActive() },
                     switching = { enterSwitch() },
                 )
-                words.tryEmit(left ?: if (plan.back) "${plan.name} is back where it was" else "${plan.name} is on drive C now")
+                words.tryEmit(
+                    left ?: when {
+                        plan.back -> "${plan.name} is back where it was"
+                        plan.toDriveC -> "${plan.name} is on drive C now"
+                        plan.targetLabel != null -> "${plan.name} moved to ${plan.targetLabel}"
+                        else -> "${plan.name} was moved"
+                    },
+                )
             } catch (e: CancellationException) {
                 words.tryEmit("The move was stopped. ${plan.name} is where it was.")
                 throw e

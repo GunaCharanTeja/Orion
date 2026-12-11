@@ -173,7 +173,8 @@ Java_com_orion_emu_xserver_Drawable_copyArea2(JNIEnv *env, jclass obj, jshort sr
 }
 
 JNIEXPORT void JNICALL
-Java_com_orion_emu_xserver_Drawable_copyArea3(jshort srcX, jshort srcY, 
+Java_com_orion_emu_xserver_Drawable_copyArea3(JNIEnv *env, jclass obj,
+                                                  jshort srcX, jshort srcY, 
                                                   jshort dstX, jshort dstY,
                                                   jshort width, jshort height, jshort srcStride,
                                                   jshort dstStride, jlong srcData,
@@ -210,7 +211,8 @@ Java_com_orion_emu_xserver_Drawable_copyArea3(jshort srcX, jshort srcY,
 }
 
 JNIEXPORT void JNICALL
-Java_com_orion_emu_xserver_Drawable_copyAreaOp(jshort srcX, jshort srcY, 
+Java_com_orion_emu_xserver_Drawable_copyAreaOp(JNIEnv *env, jclass obj,
+                                                   jshort srcX, jshort srcY, 
                                                    jshort dstX, jshort dstY,
                                                    jshort width, jshort height, jshort srcStride,
                                                    jshort dstStride, jlong srcData,
@@ -257,7 +259,8 @@ Java_com_orion_emu_xserver_Drawable_copyAreaOp(jshort srcX, jshort srcY,
 }
 
 JNIEXPORT void JNICALL
-Java_com_orion_emu_xserver_Drawable_fillRect(jshort x, jshort y,
+Java_com_orion_emu_xserver_Drawable_fillRect(JNIEnv *env, jclass obj,
+                                                 jshort x, jshort y,
                                                  jshort width, jshort height, 
                                                  jint color, jshort stride,
                                                  jlong data) 
@@ -283,6 +286,7 @@ Java_com_orion_emu_xserver_Drawable_fillRect(jshort x, jshort y,
     uint8_t *row = malloc(rowSize);
     if (!row) {
         printf("Error: Failed to allocate memory for row\n");
+        cpuUnlock(hardwareBuffer);
         return;
     }
 
@@ -298,7 +302,8 @@ Java_com_orion_emu_xserver_Drawable_fillRect(jshort x, jshort y,
 }
 
 JNIEXPORT void JNICALL
-Java_com_orion_emu_xserver_Drawable_drawLine(jshort x0, jshort y0,
+Java_com_orion_emu_xserver_Drawable_drawLine(JNIEnv *env, jclass obj,
+                                                 jshort x0, jshort y0,
                                                  jshort x1, jshort y1, 
                                                  jint color, jshort lineWidth,
                                                  jshort stride, jlong data) 
@@ -331,6 +336,7 @@ Java_com_orion_emu_xserver_Drawable_drawLine(jshort x0, jshort y0,
     uint8_t *row = malloc(rowSize);
     if (!row) {
         printf("Error: Failed to allocate memory for row\n");
+        cpuUnlock(hardwareBuffer);
         return;
     }
 
@@ -360,7 +366,8 @@ Java_com_orion_emu_xserver_Drawable_drawLine(jshort x0, jshort y0,
 }
 
 JNIEXPORT void JNICALL
-Java_com_orion_emu_xserver_Drawable_drawAlphaMaskedBitmap(jbyte foreRed, jbyte foreGreen,
+Java_com_orion_emu_xserver_Drawable_drawAlphaMaskedBitmap(JNIEnv *env, jclass obj,
+                                                              jbyte foreRed, jbyte foreGreen,
                                                               jbyte foreBlue, jbyte backRed,
                                                               jbyte backGreen, jbyte backBlue,
                                                               jlong srcData, jshort srcStride,
@@ -380,13 +387,18 @@ Java_com_orion_emu_xserver_Drawable_drawAlphaMaskedBitmap(jbyte foreRed, jbyte f
         
     AHardwareBuffer *maskHardwareBuffer = (AHardwareBuffer *)maskData;
     ret = cpuLock(maskHardwareBuffer, AHARDWAREBUFFER_USAGE_CPU_READ_OFTEN, (void **)&maskDataAddr);
-    if (ret != 0)    
-        return;    
+    if (ret != 0) {
+        cpuUnlock(srcHardwareBuffer);
+        return;
+    }
     
     AHardwareBuffer *dstHardwareBuffer = (AHardwareBuffer *)dstData;
     ret = cpuLock(dstHardwareBuffer, AHARDWAREBUFFER_USAGE_CPU_WRITE_OFTEN, (void **)&dstDataAddr);
-    if (ret != 0)    
-        return;    
+    if (ret != 0) {
+        cpuUnlock(maskHardwareBuffer);
+        cpuUnlock(srcHardwareBuffer);
+        return;
+    }
         
     if (!srcDataAddr || !maskDataAddr || !dstDataAddr) {
         printf("Error: NULL buffer address in drawAlphaMaskedBitmap\n");
@@ -440,8 +452,10 @@ Java_com_orion_emu_xserver_Pixmap_toBitmap(JNIEnv *env, jclass obj,
     AHardwareBuffer *maskHardwareBuffer = (AHardwareBuffer *)maskData;
     if (maskHardwareBuffer != 0) {
         ret = cpuLock(maskHardwareBuffer, AHARDWAREBUFFER_USAGE_CPU_READ_OFTEN, (void **)&maskDataAddr);
-        if (ret != 0)    
-            return;    
+        if (ret != 0) {
+            cpuUnlock(colorHardwareBuffer);
+            return;
+        }
     }
     else {
         maskDataAddr = NULL;
@@ -452,10 +466,14 @@ Java_com_orion_emu_xserver_Pixmap_toBitmap(JNIEnv *env, jclass obj,
 
     if (AndroidBitmap_getInfo(env, bitmap, &info) < 0) {
         printf("Error: Failed to get bitmap info in toBitmap\n");
+        if (maskHardwareBuffer != 0) cpuUnlock(maskHardwareBuffer);
+        cpuUnlock(colorHardwareBuffer);
         return;
     }
     if (AndroidBitmap_lockPixels(env, bitmap, (void**)&pixels) < 0) {
         printf("Error: Failed to lock bitmap pixels in toBitmap\n");
+        if (maskHardwareBuffer != 0) cpuUnlock(maskHardwareBuffer);
+        cpuUnlock(colorHardwareBuffer);
         return;
     }
     

@@ -22,13 +22,22 @@ object SafeFiles {
         if (!Files.exists(path, LinkOption.NOFOLLOW_LINKS)) return
         Files.walkFileTree(path, object : SimpleFileVisitor<Path>() {
             override fun visitFile(file: Path, attrs: BasicFileAttributes): FileVisitResult {
-                Files.delete(file)
+                try {
+                    Files.delete(file)
+                } catch (e: IOException) {
+                    // External FAT32/exFAT drives may mark game files read-only.
+                    if (!file.toFile().setWritable(true) || !file.toFile().delete()) throw e
+                }
                 return FileVisitResult.CONTINUE
             }
 
             override fun postVisitDirectory(dir: Path, exc: IOException?): FileVisitResult {
                 if (exc != null) throw exc
-                Files.delete(dir)
+                try {
+                    Files.delete(dir)
+                } catch (e: IOException) {
+                    if (!dir.toFile().setWritable(true) || !dir.toFile().delete()) throw e
+                }
                 return FileVisitResult.CONTINUE
             }
         })

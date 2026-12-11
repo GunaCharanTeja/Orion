@@ -14,7 +14,9 @@ import `in`.dragonbra.javasteam.types.DepotManifest
 import `in`.dragonbra.javasteam.types.FileData
 import `in`.dragonbra.javasteam.util.SteamKitWebRequestException
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -31,6 +33,7 @@ import java.io.RandomAccessFile
 import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
 import java.util.zip.Adler32
@@ -339,25 +342,36 @@ class SteamFetch(
             item.missing.sortedBy { it.offset }.forEach { work.add(item to it) }
         }
         val next = AtomicInteger()
-        coroutineScope {
-            repeat(minOf(PARALLEL, work.size)) {
-                launch {
-                    while (true) {
-                        val (item, chunk) = work.getOrNull(next.getAndIncrement()) ?: break
-                        ensureActive()
-                        val bytes = piece(item.depot, chunk, cdn, servers)
-                        write(item, chunk.offset, bytes, chunk.uncompressedLength)
-                        progress.present.addAndGet(chunk.uncompressedLength.toLong())
-                        progress.network.addAndGet(chunk.compressedLength.toLong())
-                        if (item.left.decrementAndGet() == 0) item.finish()
+        // JavaSteam's VZipUtil caches an 8 MiB window per ThreadLocal: confine decompression to a tiny pool that shuts down cleanly so those buffers never leak onto Dispatchers.IO.
+        val unpackExecutor = Executors.newFixedThreadPool(UNPACKERS) { runnable ->
+            Thread(runnable, "orion-steam-unpack").apply { isDaemon = true }
+        }
+        val unpacker = unpackExecutor.asCoroutineDispatcher()
+        try {
+            coroutineScope {
+                repeat(minOf(PARALLEL, work.size)) {
+                    launch {
+                        while (true) {
+                            val (item, chunk) = work.getOrNull(next.getAndIncrement()) ?: break
+                            ensureActive()
+                            val bytes = piece(item.depot, chunk, cdn, servers, unpacker)
+                            write(item, chunk.offset, bytes, chunk.uncompressedLength)
+                            progress.present.addAndGet(chunk.uncompressedLength.toLong())
+                            progress.network.addAndGet(chunk.compressedLength.toLong())
+                            if (item.left.decrementAndGet() == 0) item.finish()
+                        }
                     }
                 }
             }
+        } finally {
+            unpackExecutor.shutdown()
         }
     }
 
     /** One piece of a file, unpacked and proven by its checksum. */
-    private suspend fun piece(depot: Depot, chunk: ChunkData, cdn: Client, servers: Servers): ByteArray {
+    private suspend fun piece(
+        depot: Depot, chunk: ChunkData, cdn: Client, servers: Servers, unpacker: CoroutineDispatcher,
+    ): ByteArray {
         val holder = depot.info.fromApp ?: appId
         var failure: Throwable? = null
         repeat(TRIES) { attempt ->
@@ -368,7 +382,7 @@ class SteamFetch(
                     cdn.downloadDepotChunk(depot.info.id, chunk, server, packed, null, servers.proxy, servers.token(depot.info.id, server))
                 } ?: throw IOException("a piece took too long")
                 val bytes = ByteArray(chunk.uncompressedLength)
-                DepotChunk.process(chunk, packed, bytes, depot.key)
+                withContext(unpacker) { DepotChunk.process(chunk, packed, bytes, depot.key) }
                 return bytes
             } catch (e: Exception) {
                 if (e is CancellationException) currentContextActive()
@@ -457,7 +471,8 @@ class SteamFetch(
         private const val REBUILD = ".orion-new"
         private const val TAG = "SteamFetch"
         /** Pieces asked for at once; each holds at most a couple of megabytes. */
-        private const val PARALLEL = 16
+        private const val PARALLEL = 6
+        private const val UNPACKERS = 2
         private const val CHECKERS = 4
         private const val TRIES = 12
         private const val ASK_MS = 30_000L

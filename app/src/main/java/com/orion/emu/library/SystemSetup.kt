@@ -50,6 +50,10 @@ data class SetupState(
     /** The phone is on mobile data, which the player is told before agreeing to a big download. */
     val askMobile: Boolean = false,
     val bytes: Long = 0,
+    /** True when [ImageFs] was already installed and nothing needed downloading or unpacking. */
+    val quiet: Boolean = false,
+    /** True when the player explicitly asked for a reinstall. */
+    val reinstall: Boolean = false,
 ) {
     enum class Stage { CHECKING, ASKING, DOWNLOADING, INSTALLING, DONE, FAILED }
 
@@ -90,6 +94,14 @@ object SystemSetup {
     private fun index(context: Context) = PackIndex(File(folder(context), "index.json"))
 
     private fun installed(context: Context) = ImageFs.find(context).let { it.isValid && it.version >= ImageFsInstaller.LATEST_VERSION }
+
+    /** Computes `(first, needInstall, quiet)` for a [SystemSetup] run based on whether [ImageFs] is already on disk. */
+    internal fun classifyRun(alreadyInstalled: Boolean, again: Boolean, missingCount: Int): Triple<Boolean, Boolean, Boolean> {
+        val first = !again && !alreadyInstalled
+        val needInstall = again || !alreadyInstalled
+        val quiet = !needInstall && missingCount == 0
+        return Triple(first, needInstall, quiet)
+    }
 
     /**
      * Whether the system is whole: the Linux files are unpacked and every pack that a game needs is here. A build that
@@ -176,7 +188,7 @@ object SystemSetup {
     fun start(context: Context, again: Boolean = false): Boolean {
         if (current.value?.running == true) return false
         val app = context.applicationContext
-        current.value = SetupState(first = !again)
+        current.value = SetupState(first = !again, reinstall = again)
         work = scope.launch {
             try {
                 run(app, again, coroutineContext[Job])
@@ -212,9 +224,8 @@ object SystemSetup {
     }
 
     private fun run(app: Context, again: Boolean, job: Job?) {
-        val first = !again
-        val needInstall = again || !installed(app)
-        update(SetupState(first, SetupState.Stage.CHECKING, "Checking what Orion needs"))
+        val (first, needInstall, _) = classifyRun(installed(app), again, missingCount = 1)
+        update(SetupState(first, SetupState.Stage.CHECKING, "Checking what Orion needs", reinstall = again))
 
         // the newest list if it can be had; what was kept if not, which is enough when everything is already here
         var manifest: Manifest? = null
@@ -249,7 +260,7 @@ object SystemSetup {
         val askMobile = onMobile && !prefs.getBoolean("agreed_mobile", false)
         if (missing.isNotEmpty() && (askFirst || askMobile)) {
             val wait = CompletableDeferred<Unit>().also { consent = it }
-            update(SetupState(first, SetupState.Stage.ASKING, "", bytes = total, askMobile = metered(app)))
+            update(SetupState(first, SetupState.Stage.ASKING, "", bytes = total, askMobile = metered(app), reinstall = again))
             while (!wait.isCompleted) {
                 job?.ensureActive()
                 Thread.sleep(200)
@@ -257,8 +268,11 @@ object SystemSetup {
             consent = null
             prefs.edit().putBoolean("agreed", true).apply { if (onMobile) putBoolean("agreed_mobile", true) }.apply()
         }
-        // only now does Orion keep the phone awake and show a notification
-        SystemSetupService.start(app)
+        val quiet = !needInstall && missing.isEmpty()
+        if (!quiet) {
+            // only now does Orion keep the phone awake and show a notification
+            SystemSetupService.start(app)
+        }
 
         if (missing.isNotEmpty()) {
             var before = 0L
@@ -271,7 +285,7 @@ object SystemSetup {
                     if (now - told >= 250) {
                         told = now
                         val so = before + done
-                        update(SetupState(first, SetupState.Stage.DOWNLOADING, "Downloading packages", (so * shareOfDownload / total).toInt().coerceAtMost(shareOfDownload), bytes = total))
+                        update(SetupState(first, SetupState.Stage.DOWNLOADING, "Downloading packages", (so * shareOfDownload / total).toInt().coerceAtMost(shareOfDownload), bytes = total, reinstall = again))
                     }
                 }
                 index.put(pack.id, pack.version)
@@ -281,7 +295,7 @@ object SystemSetup {
 
         // whatever is about to be unpacked is checked once more, however it came to be here; a bad file is fetched again
         if (needInstall) {
-            update(SetupState(first, SetupState.Stage.DOWNLOADING, "Checking the downloads", shareOfDownload))
+            update(SetupState(first, SetupState.Stage.DOWNLOADING, "Checking the downloads", shareOfDownload, reinstall = again))
             val index = index(app)
             val unpack = Base.required(manifest, installed = false, installOnly(app), drivers(app)).filter { !Packs.inApp(app, it.id) }
             val bad = unpack.filter { job?.ensureActive(); !Base.intact(Packs.file(app, it.id), it.asset) }
@@ -296,10 +310,10 @@ object SystemSetup {
         }
 
         if (needInstall) {
-            update(SetupState(first, SetupState.Stage.INSTALLING, "Setting up", shareOfDownload))
+            update(SetupState(first, SetupState.Stage.INSTALLING, "Setting up", shareOfDownload, reinstall = again))
             val done = ImageFsInstaller.install(app) { percent ->
                 job?.ensureActive()
-                update(SetupState(first, SetupState.Stage.INSTALLING, "Setting up", shareOfDownload + percent * (100 - shareOfDownload) / 100))
+                update(SetupState(first, SetupState.Stage.INSTALLING, "Setting up", shareOfDownload + percent * (100 - shareOfDownload) / 100, reinstall = again))
             }
             if (!done) throw IOException("The system files could not be unpacked. Check that the phone has a few gigabytes free")
             // the big archives are in the system now; a reinstall fetches them again
@@ -311,8 +325,8 @@ object SystemSetup {
                 }
             }
         }
-        update(SetupState(first, SetupState.Stage.DONE, "Orion is ready", 100))
-        if (!RuntimeDownloads.watching) tell(app, "Orion is ready", "Everything is in place. Open Orion to carry on.")
+        update(SetupState(first, SetupState.Stage.DONE, "Orion is ready", 100, quiet = quiet, reinstall = again))
+        if (!quiet && !RuntimeDownloads.watching) tell(app, "Orion is ready", "Everything is in place. Open Orion to carry on.")
     }
 
     private fun online(app: Context): Boolean {

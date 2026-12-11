@@ -227,12 +227,35 @@ public class AdrenotoolsManager {
     private boolean sameBuild(File installed, File added) throws IOException {
         File[] files = added.listFiles();
         if (files == null) return false;
+        byte[] a = new byte[8192];
+        byte[] b = new byte[8192];
         for (File file : files) {
             if (!file.getName().endsWith(".so")) continue;
             File other = new File(installed, file.getName());
-            if (!other.isFile() || other.length() != file.length() || !Arrays.equals(Files.readAllBytes(other.toPath()), Files.readAllBytes(file.toPath()))) return false;
+            if (!other.isFile() || other.length() != file.length()) return false;
+            try (InputStream inA = new java.io.FileInputStream(other); InputStream inB = new java.io.FileInputStream(file)) {
+                while (true) {
+                    int readA = readFully(inA, a);
+                    int readB = readFully(inB, b);
+                    if (readA != readB) return false;
+                    if (readA == 0) break;
+                    for (int i = 0; i < readA; i++) {
+                        if (a[i] != b[i]) return false;
+                    }
+                }
+            }
         }
         return true;
+    }
+
+    private static int readFully(InputStream in, byte[] buf) throws IOException {
+        int total = 0;
+        while (total < buf.length) {
+            int n = in.read(buf, total, buf.length - total);
+            if (n < 0) break;
+            total += n;
+        }
+        return total;
     }
 
     public void setDriverById(EnvVars envVars, ImageFs imagefs, String adrenotoolsDriverId) {

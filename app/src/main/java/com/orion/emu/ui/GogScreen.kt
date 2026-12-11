@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.LruCache
+import com.orion.emu.library.StorageVolumes
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.WebResourceRequest
@@ -339,16 +340,10 @@ internal fun gogState(download: GogDownload?, install: GogInstall?, short: Boole
 
 private const val CHOOSE = "?"
 
-/** The places a new game can go: Orion's own storage, the phone's, and any card. */
-private fun places(): List<String?> = listOf(null) + storageRoots().filter { it.first != "Downloads" }.map { File(it.second, "OrionGames/GOG").path }
+/** The places a new game can go: Orion's own storage, the phone's, and any SD card or USB drive. */
+private fun places(context: android.content.Context): List<String?> = StorageVolumes.storePlaces(context, "GOG")
 
-private fun placeName(path: String?): String = when {
-    path == null -> "Orion's storage"
-    path == CHOOSE -> "Choose a folder…"
-    path.startsWith("/storage/emulated/0/OrionGames") -> "Phone storage"
-    path.endsWith("/OrionGames/GOG") || "/OrionGames/GOG/" in path -> "SD card"
-    else -> File(path).name
-}
+private fun placeName(context: android.content.Context, path: String?): String = StorageVolumes.storePlaceName(context, path, "GOG", CHOOSE)
 
 /** One GOG game: install it, watch it come, open it in the library, take it off the phone. */
 @Composable
@@ -446,7 +441,7 @@ internal fun GogGameDialog(
             SettingRow("Space needed", value = look?.let { GogDownloads.size(it.disk) } ?: unknown, icon = Icons.Disk, trailing = {})
             look?.version?.takeIf { it.isNotBlank() }?.let { SettingRow("Version", value = it.take(24), icon = Icons.Fork, trailing = {}) }
             look?.extras?.takeIf { it.isNotEmpty() }?.let { SettingRow("Extra content", value = "${it.size} owned", detail = "Install the game first, then add it here", icon = Icons.Package, trailing = {}) }
-            SettingRow("Install to", value = placeName(base), icon = Icons.Folder, onClick = { placing = true })
+            SettingRow("Install to", value = placeName(context, base), icon = Icons.Folder, onClick = { placing = true })
             Text(
                 "Orion reads the game's files from GOG and puts them on the phone. The game's own installer is not used.",
                 Modifier.padding(horizontal = 8.dp, vertical = 6.dp), color = InkFaint, style = MaterialTheme.typography.bodySmall,
@@ -464,13 +459,14 @@ internal fun GogGameDialog(
 
     if (extras && install != null && look != null) GogExtrasDialog(game, look, install, downloads[game.id]) { extras = false }
     if (placing) {
-        val options = (places() + base).distinct()
+        val options = (places(context) + base).distinct()
         ChoiceDialog(
-            "Install to", options.map { it to placeName(it) } + (CHOOSE to "Choose a folder…"), base, { placing = false },
-            detail = { if (it == null) "Private to Orion, and removed with it" else if (it == CHOOSE) null else it.removePrefix("/storage/emulated/0/") },
+            "Install to", options.map { it to placeName(context, it) } + (CHOOSE to "Choose a folder…"), base, { placing = false },
+            detail = { if (it == null) "Private to Orion, and removed with it" else if (it == CHOOSE) null else StorageVolumes.placeLabel(context, java.io.File(it)) },
         ) { picked ->
             placing = false
-            if (picked != null && !model.fileAccess) host.requestFileAccess()
+            val needsAccess = picked != null && picked != CHOOSE && "/Android/data/${context.packageName}/files" !in picked
+            if (needsAccess && !model.fileAccess) host.requestFileAccess()
             else if (picked == CHOOSE) browsing = true
             else {
                 base = picked
@@ -501,7 +497,7 @@ internal fun GogGameDialog(
 }
 
 /** Pictures already read, so that a tile scrolled back into view has its picture at once. */
-internal val covers = object : LruCache<String, Bitmap>(24 * 1024 * 1024) {
+internal val covers = object : LruCache<String, Bitmap>(12 * 1024 * 1024) {
     override fun sizeOf(key: String, value: Bitmap) = value.byteCount
 }
 
