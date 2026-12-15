@@ -269,7 +269,8 @@ fun FolderDialog(initial: String?, onDismiss: () -> Unit, onPick: (String) -> Un
     val inside by produceState<List<File>?>(null, folder) {
         value = null
         value = withContext(Dispatchers.IO) {
-            folder.listFiles()?.filter { it.isDirectory && !it.name.startsWith(".") }?.sortedBy { it.name.lowercase() }.orEmpty()
+            // folders the phone hides (a name that starts with a dot) are listed too, after the others
+            folder.listFiles()?.filter { it.isDirectory }?.sortedWith(compareBy({ it.name.startsWith(".") }, { it.name.lowercase() })).orEmpty()
         }
     }
     GlassDialog(

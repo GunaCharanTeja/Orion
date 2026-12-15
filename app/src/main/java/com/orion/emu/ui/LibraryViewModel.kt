@@ -51,6 +51,7 @@ import com.orion.emu.library.ArtFinder
 import com.orion.emu.library.ContainerChoice
 import com.orion.emu.library.ContainerRow
 import com.orion.emu.library.Game
+import com.orion.emu.library.GameCollections
 import com.orion.emu.library.GameLibrary
 import com.orion.emu.library.GameSettings
 import com.orion.emu.library.LibraryStore
@@ -587,10 +588,19 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         private set
     var installedFirst by mutableStateOf(library.installedFirst)
         private set
+    /** The player's own collections of games, and the one the library is narrowed to (its id). */
+    var collections by mutableStateOf(library.collections.all())
+        private set
+    var collection by mutableStateOf(library.viewCollection?.takeIf { id -> collections.any { it.id == id } })
+        private set
+
+    /** The games of the chosen collection, or null when none is chosen. */
+    val members: Set<String>? get() = collection?.let { id -> collections.firstOrNull { it.id == id }?.games }
 
     fun chooseShow(value: LibraryShow) { show = value; library.viewShow = value }
     fun chooseSort(value: LibrarySort) { sort = value; library.viewSort = value }
     fun chooseTag(value: String?) { tag = value; library.viewTag = value }
+    fun chooseCollection(id: String?) { collection = id; library.viewCollection = id }
     fun chooseInstalledFirst(value: Boolean) { installedFirst = value; library.installedFirst = value }
     var browsing by mutableStateOf<File?>(null)
 
@@ -1297,6 +1307,42 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         // a filter on a tag nothing has any more would show an empty library with no way to see why
         if (tag != null && game.info.tags.any { it.equals(tag, true) } && tags.none { it.equals(tag, true) } && games.orEmpty().none { it.id != game.id && LibraryView.hasTag(it, tag) }) chooseTag(null)
     }
+
+    private val collectionLock = kotlinx.coroutines.sync.Mutex()
+
+    /** Runs a change to the collections off the main thread, then shows what they are now. */
+    private fun collect(change: GameCollections.() -> Unit) {
+        viewModelScope.launch {
+            // one change at a time, so that two quick ones end as the player made them
+            collections = collectionLock.withLock {
+                io {
+                    library.collections.change()
+                    library.collections.all()
+                }
+            }
+            // a collection that is gone leaves the library showing nothing, with no way to see why
+            if (collection != null && collections.none { it.id == collection }) chooseCollection(null)
+        }
+    }
+
+    /** Makes a collection, with [first] games in it. Returns false (and makes nothing) when the name is empty or taken. */
+    fun createCollection(name: String, first: Set<String> = emptySet()): Boolean {
+        val clean = GameCollections.clean(name)
+        if (clean.isEmpty() || collections.any { it.name.equals(clean, ignoreCase = true) }) return false
+        collect { create(clean, first) }
+        return true
+    }
+
+    fun renameCollection(id: String, name: String): Boolean {
+        val clean = GameCollections.clean(name)
+        if (clean.isEmpty() || collections.any { it.id != id && it.name.equals(clean, ignoreCase = true) }) return false
+        collect { rename(id, clean) }
+        return true
+    }
+
+    fun deleteCollection(id: String) = collect { delete(id) }
+    fun putInCollection(id: String, game: Game, inside: Boolean) = collect { put(id, game.id, inside) }
+    fun setCollectionGames(id: String, games: Set<String>) = collect { setGames(id, games) }
 
     fun rename(game: Game, title: String) = task(null) {
         io {

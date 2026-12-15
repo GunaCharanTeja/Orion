@@ -14,6 +14,9 @@ import android.os.SystemClock;
  * own from the same GPU. Here there is no layer: only the rows that changed go to the renderer, which has the whole
  * picture as a texture and lays it on the frame it is drawing anyway.
  *
+ * Nor is the whole display covered: the renderer blends only the places where a control is, each as a small texture of
+ * its own ({@link #tiles}), so a frame pays for a few hundred pixels per control and nothing where there is none.
+ *
  * {@link InputControlsView} still takes the touches and decides what is shown; it asks for the redraw here, and this
  * draws it, at most sixty times a second (every redraw is CPU time taken from the game's own threads, and a thumb on a
  * stick cannot tell it from every frame), and only the part that changed.
@@ -37,6 +40,44 @@ public class ControlsOverlay {
         this.controls = controls;
         this.game = game;
         this.nudge = game::nativeNudgeControls;
+    }
+
+    /**
+     * The places to show, as x, y, width, height for each: the controls' boxes clipped to the picture, and those that
+     * overlap or touch joined, so that a pad of buttons is one tile and nothing is drawn twice.
+     */
+    static int[] tiles(int[] boxes, int width, int height) {
+        int count = boxes.length / 4;
+        int[] r = new int[count * 4];
+        int n = 0;
+        for (int i = 0; i < count; i++) {
+            int left = Math.max(0, boxes[i * 4]), top = Math.max(0, boxes[i * 4 + 1]);
+            int right = Math.min(width, boxes[i * 4 + 2]), bottom = Math.min(height, boxes[i * 4 + 3]);
+            if (right <= left || bottom <= top) continue;
+            r[n++] = left; r[n++] = top; r[n++] = right; r[n++] = bottom;
+        }
+        boolean joined = true;
+        while (joined) {
+            joined = false;
+            for (int i = 0; i < n; i += 4) {
+                for (int j = i + 4; j < n; j += 4) {
+                    if (r[j] > r[i + 2] || r[j + 2] < r[i] || r[j + 1] > r[i + 3] || r[j + 3] < r[i + 1]) continue;
+                    r[i] = Math.min(r[i], r[j]); r[i + 1] = Math.min(r[i + 1], r[j + 1]);
+                    r[i + 2] = Math.max(r[i + 2], r[j + 2]); r[i + 3] = Math.max(r[i + 3], r[j + 3]);
+                    System.arraycopy(r, n - 4, r, j, 4);
+                    n -= 4;
+                    j -= 4;
+                    joined = true;
+                }
+            }
+        }
+        // to x, y, width, height, in a steady order so that the same layout is the same list
+        int[][] sorted = new int[n / 4][];
+        for (int i = 0; i < n; i += 4) sorted[i / 4] = new int[] { r[i], r[i + 1], r[i + 2] - r[i], r[i + 3] - r[i + 1] };
+        java.util.Arrays.sort(sorted, (a, b) -> a[1] != b[1] ? Integer.compare(a[1], b[1]) : Integer.compare(a[0], b[0]));
+        int[] out = new int[n];
+        for (int i = 0; i < sorted.length; i++) System.arraycopy(sorted[i], 0, out, i * 4, 4);
+        return out;
     }
 
     /** Whether there is a size to draw for; until there is, the controls draw themselves as a layer of the window. */
@@ -117,7 +158,10 @@ public class ControlsOverlay {
         canvas.drawColor(0, PorterDuff.Mode.CLEAR);
         controls.drawControls(canvas);
         canvas.restore();
-        game.nativeUpdateControls(area == null ? 0 : Math.max(0, area.top), area == null ? height : Math.min(height, area.bottom));
+        game.nativeUpdateControls(
+            tiles(controls.overlayPlaces(), width, height),
+            area == null ? 0 : Math.max(0, area.left), area == null ? 0 : Math.max(0, area.top),
+            area == null ? width : Math.min(width, area.right), area == null ? height : Math.min(height, area.bottom));
         controls.removeCallbacks(nudge);
         controls.postDelayed(nudge, NUDGE_MS);
     }

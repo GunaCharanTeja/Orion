@@ -511,8 +511,12 @@ Java_com_orion_emu_widget_XServerView_nativeSetControlsBitmap(JNIEnv *env, jobje
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_orion_emu_widget_XServerView_nativeUpdateControls(JNIEnv *env, jobject thiz, jint top, jint bottom) {
-    renderer.stageControls(env, top, bottom);
+Java_com_orion_emu_widget_XServerView_nativeUpdateControls(JNIEnv *env, jobject thiz, jintArray tiles, jint left, jint top, jint right, jint bottom) {
+    const jsize count = tiles != nullptr ? env->GetArrayLength(tiles) / 4 : 0;
+    jint *places = tiles != nullptr ? env->GetIntArrayElements(tiles, nullptr) : nullptr;
+    renderer.stageControls(env, places, count, left, top, right, bottom);
+    if (places != nullptr)
+        env->ReleaseIntArrayElements(tiles, places, JNI_ABORT);
 }
 
 extern "C" JNIEXPORT void JNICALL

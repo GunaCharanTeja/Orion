@@ -335,7 +335,8 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
 
         // hides the on-screen buttons after a while without touches, if that is switched on
         hideControlsRunnable = () -> {
-            if (preferences.getBoolean("touchscreen_timeout_enabled", false)) inputControlsView.setVisibility(View.GONE);
+            // never while the layout is being edited: the editor would lose what it edits
+            if (preferences.getBoolean("touchscreen_timeout_enabled", false) && !inputControlsView.isEditMode()) inputControlsView.setVisibility(View.GONE);
         };
 
         contentsManager = new ContentsManager(this);
@@ -1199,16 +1200,9 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
     @Override
     public void editControls() {
         ControlsProfile current = inputControlsView.getProfile();
-        if (current == null) return;
-        int id = current.id;
-        Intent intent = new Intent(this, ControlsEditorActivity.class);
-        intent.putExtra("profile_id", id);
-        editInputControlsCallback = () -> {
-            hideInputControls();
-            inputControlsManager.loadProfiles(true);
-            setProfile(id);
-        };
-        controlsEditorActivityResultLauncher.launch(intent);
+        if (current == null || inputControlsView.isEditMode()) return;
+        // over the running game, with the controls it is played with
+        com.orion.emu.LiveControlsEditor.show(this, (FrameLayout) findViewById(R.id.FLXServerDisplay), inputControlsView, current, () -> {});
     }
 
     @Override

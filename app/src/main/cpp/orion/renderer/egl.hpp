@@ -133,13 +133,21 @@ class EGLRenderer {
         // take a frame of its own from the same GPU.
         std::mutex controlsLock;
         jobject controlsBitmap = nullptr;               // global reference: the whole picture of the controls, as the app draws it
-        std::vector<uint8_t> controlsRows;              // the rows [controlsTop, controlsBottom) as the app last drew them, on their way to the texture
-        int controlsTop = 0, controlsBottom = 0;
+        // The picture is not one texture over the whole display: only the places where a control is are shown, each as a small texture of its own
+        // (a tile). A control that moves changes a few hundred pixels, not a screen, and the frame blends only those places.
+        struct ControlTile {
+            int x = 0, y = 0, w = 0, h = 0;             // in the bitmap's pixels
+            GLuint texture = 0;
+            int texWidth = 0, texHeight = 0;
+            bool fresh = true;                          // the texture does not hold the picture yet: the whole tile goes up, not a part
+            int pendX = 0, pendY = 0, pendW = 0, pendH = 0;   // the part (in the tile's pixels) that changed ...
+            std::vector<uint8_t> pending;               // ... as the app drew it, tightly packed, on its way to the texture; empty when the texture is up to date
+        };
+        std::vector<ControlTile> controlTiles;
+        std::vector<GLuint> controlsGarbage;            // textures of tiles that are gone, deleted on the render thread
         int controlsWidth = 0, controlsHeight = 0;
         std::atomic_bool controlsShown{false};
         std::atomic<int64_t> lastFrameNs{0};            // when the last frame was drawn: a game that is drawing takes the controls along by itself
-        GLuint controlsTexture = 0;
-        int controlsTexWidth = 0, controlsTexHeight = 0;
         OverlayShader *controlsShader = nullptr;
         void renderControls();                           // the plain or colour-graded program for this frame
         int contextMajor = 2;
@@ -214,7 +222,7 @@ class EGLRenderer {
         void queueEvent(std::function<void()> func);
         // the touch controls (any thread): the bitmap they are drawn into (null: none), the rows of it that changed, whether they are shown
         void setControlsBitmap(JNIEnv *jenv, jobject bitmap);
-        void stageControls(JNIEnv *jenv, int top, int bottom);
+        void stageControls(JNIEnv *jenv, const int *tiles, int tileCount, int left, int top, int right, int bottom);
         void showControls(bool shown);
         void nudgeControls();                           // draws them now if they changed and no frame has come
         std::atomic_bool controlsWaiting{false};        // rows staged that no frame has shown yet

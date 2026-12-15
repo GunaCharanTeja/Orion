@@ -141,6 +141,8 @@ val Danger = Color(0xFFFF7B72)
 val AccentBrush = Brush.verticalGradient(listOf(AmberLight, AmberDeep))
 /** Solid sheets: dialogs, the add panel, messages. */
 val SheetFill = Color(0xFF121214)
+/** The in-game menu's glass: 62 % of its dark backing. */
+private val ThinFill = Color(0x9E101218)
 private val GlassFill = Brush.verticalGradient(listOf(Color(0x1AFFFFFF), Color(0x0CFFFFFF)))
 private val GlassEdge = Brush.verticalGradient(listOf(Color(0x38FFFFFF), Color(0x0DFFFFFF), Color(0x17FFFFFF)))
 
@@ -194,6 +196,9 @@ val LocalCard = compositionLocalOf { CardBase }
 
 /** Keeps words that stand on the open sky readable when a star passes behind them. */
 val Halo = Shadow(Night, Offset.Zero, 16f)
+
+/** Dialogs opened over a running game (the layout editor) are thin glass the game shows through, and do not darken it. */
+val LocalThinDialogs = compositionLocalOf { false }
 
 /** A group of lines that lies on a pane already, so it draws no card of its own. */
 val LocalBare = compositionLocalOf { false }
@@ -339,7 +344,8 @@ fun Segmented(options: List<String>, selected: Int, modifier: Modifier = Modifie
     val safe = selected.coerceIn(0, options.lastIndex)
     val scroll = rememberScrollState()
     val density = LocalDensity.current
-    BoxWithConstraints(modifier.height(38.dp).glass(CircleShape).padding(3.dp)) {
+    // on a pane of glass (the in-game menu, the editor) it is as thin as the chips there
+    BoxWithConstraints(modifier.height(38.dp).glass(CircleShape, if (LocalBare.current) Color(0x40000000) else CardBase).padding(3.dp)) {
         val slot = if (options.size <= 3) maxWidth / options.size else maxOf(maxWidth / options.size, 102.dp)
         val total = slot * options.size
         val scrollable = total > maxWidth + 0.5.dp
@@ -585,10 +591,12 @@ fun GlassField(
 fun GlassDialog(title: String, onDismiss: () -> Unit, scrolls: Boolean = true, actions: (@Composable () -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     val orientation = LocalConfiguration.current.orientation
     val dismiss by rememberUpdatedState(onDismiss)
+    val thin = LocalThinDialogs.current
     // the dialog is told about the keyboard, to stay above it
     Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         val view = LocalView.current
         LaunchedEffect(orientation) { (view.parent as? DialogWindowProvider)?.window?.let { SystemBars.follow(it, orientation) } }
+        LaunchedEffect(thin) { if (thin) (view.parent as? DialogWindowProvider)?.window?.setDimAmount(0f) }
         val shape = RoundedCornerShape(24.dp)
         val keyboard = WindowInsets.ime
         val density = LocalDensity.current
@@ -604,7 +612,7 @@ fun GlassDialog(title: String, onDismiss: () -> Unit, scrolls: Boolean = true, a
             contentAlignment = Alignment.Center,
         ) {
             Column(
-                Modifier.widthIn(max = 380.dp).fillMaxWidth().clip(shape).background(SheetFill).background(GlassFill).border(1.dp, GlassEdge, shape)
+                Modifier.widthIn(max = 380.dp).fillMaxWidth().clip(shape).background(if (thin) ThinFill else SheetFill).background(GlassFill).border(1.dp, GlassEdge, shape)
                     // a tap on the dialog itself is not a tap beside it
                     .pointerInput(Unit) { detectTapGestures {} }.padding(if (cramped) 6.dp else 14.dp),
             ) {
@@ -619,7 +627,7 @@ fun GlassDialog(title: String, onDismiss: () -> Unit, scrolls: Boolean = true, a
                         if (!pad.focused || pad.start != null) pad.enter()
                     }
                 }
-                CompositionLocalProvider(LocalInDialog provides true, LocalPadScope provides pad) {
+                CompositionLocalProvider(LocalInDialog provides true, LocalPadScope provides pad, LocalBare provides (thin || LocalBare.current)) {
                     val scroll = rememberScrollState()
                     Column(Modifier.weight(1f, fill = false).focusRequester(pad.whole).onFocusChanged { pad.focused = it.hasFocus }.focusGroup()) {
                         Column(
@@ -652,15 +660,23 @@ fun <T> ChoiceDialog(
 }
 
 @Composable
-fun TextDialog(title: String, initial: String, hint: String, confirm: String, onDismiss: () -> Unit, allowEmpty: Boolean = false, onConfirm: (String) -> Unit) {
+fun TextDialog(
+    title: String, initial: String, hint: String, confirm: String, onDismiss: () -> Unit, allowEmpty: Boolean = false,
+    /** Says why the text cannot be taken (and holds the confirm button back), or null when it can. */
+    reject: (String) -> String? = { null },
+    onConfirm: (String) -> Unit,
+) {
     var text by remember { mutableStateOf(initial) }
     GlassDialog(title, onDismiss) {
-        val done = { if (allowEmpty || text.isNotBlank()) onConfirm(text.trim()) }
+        val problem = reject(text.trim())
+        val ok = (allowEmpty || text.isNotBlank()) && problem == null
+        val done = { if (ok) onConfirm(text.trim()) }
         GlassField(text, { text = it }, hint, onDone = done)
+        if (problem != null) Text(problem, Modifier.padding(start = 8.dp, top = 8.dp), color = Danger, style = MaterialTheme.typography.bodySmall)
         Spacer(Modifier.height(16.dp))
         ButtonRow {
             GlassButton("Cancel", onClick = onDismiss)
-            AccentButton(confirm, enabled = allowEmpty || text.isNotBlank(), onClick = done)
+            AccentButton(confirm, enabled = ok, onClick = done)
         }
     }
 }

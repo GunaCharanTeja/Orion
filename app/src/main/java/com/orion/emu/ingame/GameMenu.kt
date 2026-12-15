@@ -221,7 +221,7 @@ fun AchievementNews(appId: Int, achievement: Achievement, picture: ImageBitmap?)
     }
 }
 
-private const val MENU_BACKING = 0.62f
+internal const val MENU_BACKING = 0.62f
 
 /** Lines fade out at an end beyond which there are more, instead of being cut through. */
 private fun Modifier.fadingEnds(scroll: ScrollState): Modifier = graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
@@ -239,7 +239,7 @@ private fun Modifier.fadingEnds(scroll: ScrollState): Modifier = graphicsLayer(c
     }
 
 /** The glass of the touch controls (GlassPainter) as a pane, drawn once for each size. */
-private fun Modifier.madeira(radius: Dp, backing: Float): Modifier = drawWithCache {
+internal fun Modifier.madeira(radius: Dp, backing: Float): Modifier = drawWithCache {
     val bitmap = Bitmap.createBitmap(size.width.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
     GlassPainter.panel(android.graphics.Canvas(bitmap), RectF(0f, 0f, bitmap.width.toFloat(), bitmap.height.toFloat()), radius.toPx(), backing, density)
     val image = bitmap.asImageBitmap()

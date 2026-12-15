@@ -264,7 +264,7 @@ public class XServerView extends SurfaceView implements SurfaceHolder.Callback, 
     /** The bitmap the touch controls are drawn into (null: none); the renderer shows it over the picture. */
     public native void nativeSetControlsBitmap(android.graphics.Bitmap bitmap);
     /** The rows [top, bottom) of that bitmap changed. */
-    public native void nativeUpdateControls(int top, int bottom);
+    public native void nativeUpdateControls(int[] tiles, int left, int top, int right, int bottom);
     @FastNative
     public native void nativeShowControls(boolean shown);
     @FastNative

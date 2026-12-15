@@ -90,6 +90,8 @@ public class ControlElement {
     private Range range;
     private byte orientation;
     private PointF currentPosition;
+    /** Where the thumb was last asked to be drawn, so that a move redraws only what it left and what it covers. */
+    private Rect lastThumb;
     private RangeScroller scroller;
     private CubicBezierInterpolator interpolator;
     private Object touchTime;
@@ -219,6 +221,7 @@ public class ControlElement {
     public void setX(int x) {
         this.x = (short)x;
         boundingBoxNeedsUpdate = true;
+        forgetThumb();
     }
 
     public short getY() {
@@ -228,6 +231,14 @@ public class ControlElement {
     public void setY(int y) {
         this.y = (short)y;
         boundingBoxNeedsUpdate = true;
+        forgetThumb();
+    }
+
+    /** A stick thumb that nobody is holding follows its control, so a move, mirror or undo cannot leave it behind. */
+    private void forgetThumb() {
+        if (currentPointerId != -1) return;
+        currentPosition = null;
+        lastThumb = null;
     }
 
     public boolean isSelected() {
@@ -252,6 +263,46 @@ public class ControlElement {
 
     public void setIconId(int iconId) {
         this.iconId = (byte)iconId;
+    }
+
+    /** Another control just like this one, for the editor to place beside it. */
+    public ControlElement duplicate() {
+        ControlElement copy = new ControlElement(inputControlsView);
+        copy.setType(type);
+        copy.setShape(shape);
+        copy.setRange(range);
+        copy.setBindingCount(bindings.length);
+        for (int i = 0; i < bindings.length; i++) copy.setBindingAt(i, bindings[i]);
+        copy.setOrientation(orientation);
+        copy.setToggleSwitch(toggleSwitch);
+        copy.setScale(scale);
+        copy.setText(text);
+        copy.setIconId(iconId);
+        copy.setX(x);
+        copy.setY(y);
+        return copy;
+    }
+
+    /**
+     * For a stick being dragged: the area to redraw now, the thumb's last place and its new one. Null when the whole control
+     * is to be redrawn (the first move, or not a stick); an empty area when the thumb has not moved.
+     */
+    public Rect thumbMoved() {
+        if (type != Type.STICK || currentPointerId == -1 || currentPosition == null) {
+            lastThumb = null;
+            return null;
+        }
+        float r = getBoundingBox().height() * 0.21f + 3;
+        Rect now = new Rect((int) Math.floor(currentPosition.x - r), (int) Math.floor(currentPosition.y - r), (int) Math.ceil(currentPosition.x + r), (int) Math.ceil(currentPosition.y + r));
+        if (lastThumb == null) {
+            lastThumb = now;
+            return null;
+        }
+        if (now.equals(lastThumb)) return new Rect();
+        Rect area = new Rect(lastThumb);
+        area.union(now);
+        lastThumb = now;
+        return area;
     }
 
     public Rect getBoundingBox() {
@@ -999,6 +1050,7 @@ public class ControlElement {
                 }
 
                 if (currentPosition != null) currentPosition = null;
+                lastThumb = null;
             }
             if (dynamicActive) {
                 inputControlsView.invalidateElement(this);
@@ -1006,6 +1058,7 @@ public class ControlElement {
                 setX(homeX);
                 setY(homeY);
                 currentPosition = null;
+                lastThumb = null;
             }
             currentPointerId = -1;
             return true;

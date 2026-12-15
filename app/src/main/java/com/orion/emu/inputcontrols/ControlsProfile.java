@@ -223,6 +223,61 @@ public class ControlsProfile implements Comparable<ControlsProfile> {
         return controllers;
     }
 
+    /** The controls as text that {@link #restore} takes back: what the editor keeps to undo a change with. */
+    public String snapshot() {
+        JSONArray array = new JSONArray();
+        for (ControlElement element : elements) array.put(element.toJSONObject());
+        return array.toString();
+    }
+
+    /** Puts the controls back as a {@link #snapshot} had them. */
+    public void restore(String snapshot, InputControlsView inputControlsView) {
+        try {
+            readElements(new JSONArray(snapshot), inputControlsView);
+            elementsLoaded = true;
+        }
+        catch (JSONException e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void readElements(JSONArray elementsJSONArray, InputControlsView inputControlsView) throws JSONException {
+        elements.clear();
+        virtualGamepad = false;
+        for (int i = 0; i < elementsJSONArray.length(); i++) {
+            JSONObject elementJSONObject = elementsJSONArray.getJSONObject(i);
+            ControlElement element = new ControlElement(inputControlsView);
+            try {
+                element.setType(ControlElement.Type.valueOf(elementJSONObject.getString("type")));
+                element.setShape(ControlElement.Shape.valueOf(elementJSONObject.getString("shape")));
+                if (elementJSONObject.has("range")) element.setRange(ControlElement.Range.valueOf(elementJSONObject.getString("range")));
+            }
+            catch (IllegalArgumentException e) {
+                // a layout made by another build or fork can hold element kinds this one does not know: skip it, keep the rest
+                continue;
+            }
+            element.setToggleSwitch(elementJSONObject.getBoolean("toggleSwitch"));
+            // rounded, not cut off: a control that is saved and read back stays where it was
+            element.setX((int) Math.round(elementJSONObject.getDouble("x") * inputControlsView.getMaxWidth()));
+            element.setY((int) Math.round(elementJSONObject.getDouble("y") * inputControlsView.getMaxHeight()));
+            element.setScale((float)elementJSONObject.getDouble("scale"));
+            element.setText(elementJSONObject.getString("text"));
+            element.setIconId(elementJSONObject.getInt("iconId"));
+            if (elementJSONObject.has("orientation")) element.setOrientation((byte)elementJSONObject.getInt("orientation"));
+
+            boolean hasGamepadBinding = true;
+            JSONArray bindingsJSONArray = elementJSONObject.getJSONArray("bindings");
+            for (int j = 0; j < bindingsJSONArray.length(); j++) {
+                Binding binding = Binding.fromString(bindingsJSONArray.getString(j));
+                element.setBindingAt(j, binding);
+                if (!binding.isGamepad()) hasGamepadBinding = false;
+            }
+
+            if (!virtualGamepad && hasGamepadBinding) virtualGamepad = true;
+            elements.add(element);
+        }
+    }
+
     public void loadElements(InputControlsView inputControlsView) {
         elements.clear();
         elementsLoaded = false;
@@ -234,37 +289,7 @@ public class ControlsProfile implements Comparable<ControlsProfile> {
         try {
             JSONObject profileJSONObject = new JSONObject(FileUtils.readString(file));
             JSONArray elementsJSONArray = profileJSONObject.getJSONArray("elements");
-            for (int i = 0; i < elementsJSONArray.length(); i++) {
-                JSONObject elementJSONObject = elementsJSONArray.getJSONObject(i);
-                ControlElement element = new ControlElement(inputControlsView);
-                try {
-                    element.setType(ControlElement.Type.valueOf(elementJSONObject.getString("type")));
-                    element.setShape(ControlElement.Shape.valueOf(elementJSONObject.getString("shape")));
-                    if (elementJSONObject.has("range")) element.setRange(ControlElement.Range.valueOf(elementJSONObject.getString("range")));
-                }
-                catch (IllegalArgumentException e) {
-                    // a layout made by another build or fork can hold element kinds this one does not know: skip it, keep the rest
-                    continue;
-                }
-                element.setToggleSwitch(elementJSONObject.getBoolean("toggleSwitch"));
-                element.setX((int)(elementJSONObject.getDouble("x") * inputControlsView.getMaxWidth()));
-                element.setY((int)(elementJSONObject.getDouble("y") * inputControlsView.getMaxHeight()));
-                element.setScale((float)elementJSONObject.getDouble("scale"));
-                element.setText(elementJSONObject.getString("text"));
-                element.setIconId(elementJSONObject.getInt("iconId"));
-                if (elementJSONObject.has("orientation")) element.setOrientation((byte)elementJSONObject.getInt("orientation"));
-
-                boolean hasGamepadBinding = true;
-                JSONArray bindingsJSONArray = elementJSONObject.getJSONArray("bindings");
-                for (int j = 0; j < bindingsJSONArray.length(); j++) {
-                    Binding binding = Binding.fromString(bindingsJSONArray.getString(j));
-                    element.setBindingAt(j, Binding.fromString(bindingsJSONArray.getString(j)));
-                    if (!binding.isGamepad()) hasGamepadBinding = false;
-                }
-
-                if (!virtualGamepad && hasGamepadBinding) virtualGamepad = true;
-                elements.add(element);
-            }
+            readElements(elementsJSONArray, inputControlsView);
             elementsLoaded = true;
         }
         catch (JSONException e) {

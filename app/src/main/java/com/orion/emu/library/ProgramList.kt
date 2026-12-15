@@ -23,9 +23,10 @@ object ProgramList {
      * own file calls the game, then the others. Then the subfolders, and last the installers and tools.
      */
     fun of(folder: File): List<Entry> {
-        val files = folder.listFiles()?.filter { !it.name.startsWith(".") }.orEmpty()
+        val files = folder.listFiles().orEmpty().toList()
         val named = gameTasks(folder)
-        val folders = files.filter { it.isDirectory }.sortedBy { it.name.lowercase() }
+        // a folder whose name starts with a dot is hidden to the phone, not to the player: it comes after the others
+        val folders = files.filter { it.isDirectory }.sortedWith(compareBy({ it.name.startsWith(".") }, { it.name.lowercase() }))
             .map { Entry(it, folder = true, game = looksLikeGame(it)) }
         val programs = files.filter { it.isFile && it.extension.lowercase() in PROGRAMS }.map {
             Entry(it, folder = false, recommended = it.absolutePath.lowercase() in named, helper = HELPERS.matches(it.nameWithoutExtension))

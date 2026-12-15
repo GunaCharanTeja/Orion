@@ -51,10 +51,17 @@ object LibraryView {
 
     fun hasTag(game: Game, tag: String?): Boolean = tag == null || game.info.tags.any { it.equals(tag, ignoreCase = true) }
 
+    /** Whether a game is in the collection whose games are [members]; null means no collection is chosen. */
+    fun inCollection(game: Game, members: Set<String>?): Boolean = members == null || game.id in members
+
+    /** Every game of the library that the tag and the collection both allow; either may be null for "any". */
+    fun within(games: List<Game>, tag: String?, members: Set<String>?): List<Game> =
+        games.filter { hasTag(it, tag) && inCollection(it, members) }
+
     const val MAX_TAGS = 12
     const val MAX_TAG_LENGTH = 24
 
-    fun arrange(games: List<Game>, show: LibraryShow, sort: LibrarySort, installedFirst: Boolean, tag: String? = null): List<Game> {
+    fun arrange(games: List<Game>, show: LibraryShow, sort: LibrarySort, installedFirst: Boolean, tag: String? = null, members: Set<String>? = null): List<Game> {
         val name = compareBy<Game, String>(String.CASE_INSENSITIVE_ORDER) { it.name }
         val order: Comparator<Game> = when (sort) {
             LibrarySort.NAME -> name
@@ -64,6 +71,6 @@ object LibraryView {
             LibrarySort.STORE -> compareBy<Game> { storeRank(it) }.then(name)
         }
         val first = if (installedFirst) compareBy<Game> { it.pending != null }.then(order) else order
-        return games.filter { matches(it, show) && hasTag(it, tag) }.sortedWith(first)
+        return games.filter { matches(it, show) && hasTag(it, tag) && inCollection(it, members) }.sortedWith(first)
     }
 }

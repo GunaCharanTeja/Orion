@@ -1317,8 +1317,16 @@ void EGLRenderer::destroyEGLSurface() {
 
 void EGLRenderer::destroyEGLContext() {
     frameGen.destroy();
-    controlsTexture = 0;            // the objects go with the context
-    controlsTexWidth = controlsTexHeight = 0;
+    {
+        std::lock_guard<std::mutex> lock(controlsLock);
+        for (ControlTile &tile : controlTiles) {      // the objects go with the context; the picture is read again from the bitmap
+            tile.texture = 0;
+            tile.texWidth = tile.texHeight = 0;
+            tile.fresh = true;
+            tile.pending.clear();
+        }
+        controlsGarbage.clear();
+    }
     controlsShader = nullptr;
     if (display != EGL_NO_DISPLAY && context != EGL_NO_CONTEXT)
         eglDestroyContext(display, context);
@@ -1372,50 +1380,110 @@ void EGLRenderer::setControlsBitmap(JNIEnv *jenv, jobject bitmap) {
         if (controlsBitmap != nullptr)
             jenv->DeleteGlobalRef(controlsBitmap);
         controlsBitmap = bitmap != nullptr ? jenv->NewGlobalRef(bitmap) : nullptr;
-        std::vector<uint8_t>().swap(controlsRows);
-        controlsTop = controlsBottom = 0;
+        for (const ControlTile &tile : controlTiles)
+            if (tile.texture != 0)
+                controlsGarbage.push_back(tile.texture);
+        controlTiles.clear();
         controlsWidth = controlsHeight = 0;
     }
     controlsWaiting = false;
     requestRenderer(false);
 }
 
-// On the app's thread, right after it drew into the bitmap: the changed rows are copied out, so the render thread never reads a half-drawn picture.
-void EGLRenderer::stageControls(JNIEnv *jenv, int top, int bottom) {
-    bool soon;
+// On the app's thread, right after it drew into the bitmap. [tiles] are the places where controls are (x, y, width, height each, in the
+// bitmap's pixels); the part [left, top, right, bottom) changed. The changed part of each tile it touches is copied out here, so that the
+// render thread never reads a half-drawn picture. The copying is done outside the lock the game's frame takes: a frame never waits for it.
+void EGLRenderer::stageControls(JNIEnv *jenv, const int *tiles, int tileCount, int left, int top, int right, int bottom) {
+    struct Job { int index, x, y, w, h; std::vector<uint8_t> data; };
+    std::vector<Job> jobs;
+    jobject bitmap;
+    int width, height;
     {
         std::lock_guard<std::mutex> lock(controlsLock);
         if (controlsBitmap == nullptr)
             return;
+        bitmap = controlsBitmap;                    // only this thread lets it go
         AndroidBitmapInfo info;
-        void *pixels = nullptr;
-        if (AndroidBitmap_getInfo(jenv, controlsBitmap, &info) != ANDROID_BITMAP_RESULT_SUCCESS || info.format != ANDROID_BITMAP_FORMAT_RGBA_8888 ||
-            AndroidBitmap_lockPixels(jenv, controlsBitmap, &pixels) != ANDROID_BITMAP_RESULT_SUCCESS)
+        if (AndroidBitmap_getInfo(jenv, bitmap, &info) != ANDROID_BITMAP_RESULT_SUCCESS || info.format != ANDROID_BITMAP_FORMAT_RGBA_8888)
             return;
-        const int width = (int) info.width, height = (int) info.height;
-        if (width != controlsWidth || height != controlsHeight) {
-            // a new size: the texture is made again and filled from the whole bitmap
-            controlsWidth = width;
-            controlsHeight = height;
-            std::vector<uint8_t>().swap(controlsRows);
-            controlsTop = controlsBottom = 0;
-        } else {
-            top = std::clamp(top, 0, height);
-            bottom = std::clamp(bottom, top, height);
-            if (bottom > top) {
-                if (controlsBottom > controlsTop) {
-                    top = std::min(top, controlsTop);
-                    bottom = std::max(bottom, controlsBottom);
-                }
-                const size_t rowBytes = (size_t) width * 4;
-                controlsRows.resize((size_t) (bottom - top) * rowBytes);
-                for (int y = top; y < bottom; y++)
-                    memcpy(controlsRows.data() + (size_t) (y - top) * rowBytes, static_cast<const uint8_t *>(pixels) + (size_t) y * info.stride, rowBytes);
-                controlsTop = top;
-                controlsBottom = bottom;
-            }
+        width = (int) info.width;
+        height = (int) info.height;
+        bool all = width != controlsWidth || height != controlsHeight;
+        controlsWidth = width;
+        controlsHeight = height;
+
+        // the same places as before keep their textures; any other set starts over
+        bool same = !all && (size_t) tileCount == controlTiles.size();
+        for (int i = 0; same && i < tileCount; i++) {
+            const ControlTile &tile = controlTiles[i];
+            same = tile.x == tiles[i * 4] && tile.y == tiles[i * 4 + 1] && tile.w == tiles[i * 4 + 2] && tile.h == tiles[i * 4 + 3];
         }
-        AndroidBitmap_unlockPixels(jenv, controlsBitmap);
+        if (!same) {
+            for (const ControlTile &tile : controlTiles)
+                if (tile.texture != 0)
+                    controlsGarbage.push_back(tile.texture);
+            controlTiles.assign((size_t) tileCount, ControlTile());
+            for (int i = 0; i < tileCount; i++) {
+                controlTiles[i].x = tiles[i * 4];
+                controlTiles[i].y = tiles[i * 4 + 1];
+                controlTiles[i].w = tiles[i * 4 + 2];
+                controlTiles[i].h = tiles[i * 4 + 3];
+            }
+            all = true;
+        } else if (all) {
+            for (ControlTile &tile : controlTiles)
+                tile.fresh = true;
+        }
+        for (int i = 0; i < (int) controlTiles.size(); i++) {
+            const ControlTile &tile = controlTiles[i];
+            if (tile.w <= 0 || tile.h <= 0 || tile.x < 0 || tile.y < 0 || tile.x + tile.w > width || tile.y + tile.h > height)
+                continue;
+            // the part of the tile that changed, with what is still waiting from an earlier change
+            int x0 = std::max(left, tile.x), y0 = std::max(top, tile.y), x1 = std::min(right, tile.x + tile.w), y1 = std::min(bottom, tile.y + tile.h);
+            if (tile.fresh || all) {
+                x0 = tile.x; y0 = tile.y; x1 = tile.x + tile.w; y1 = tile.y + tile.h;
+            } else if (x1 <= x0 || y1 <= y0) {
+                continue;                           // this change is elsewhere
+            }
+            if (!tile.pending.empty() && !tile.fresh && !all) {
+                x0 = std::min(x0, tile.x + tile.pendX); y0 = std::min(y0, tile.y + tile.pendY);
+                x1 = std::max(x1, tile.x + tile.pendX + tile.pendW); y1 = std::max(y1, tile.y + tile.pendY + tile.pendH);
+            }
+            jobs.push_back({ i, x0, y0, x1 - x0, y1 - y0, {} });
+        }
+    }
+    if (jobs.empty())
+        return;
+
+    void *pixels = nullptr;
+    AndroidBitmapInfo info;
+    if (AndroidBitmap_getInfo(jenv, bitmap, &info) != ANDROID_BITMAP_RESULT_SUCCESS || AndroidBitmap_lockPixels(jenv, bitmap, &pixels) != ANDROID_BITMAP_RESULT_SUCCESS)
+        return;
+    for (Job &job : jobs) {
+        const size_t rowBytes = (size_t) job.w * 4;
+        job.data.resize((size_t) job.h * rowBytes);
+        for (int y = 0; y < job.h; y++)
+            memcpy(job.data.data() + (size_t) y * rowBytes, static_cast<const uint8_t *>(pixels) + (size_t) (job.y + y) * info.stride + (size_t) job.x * 4, rowBytes);
+    }
+    AndroidBitmap_unlockPixels(jenv, bitmap);
+
+    bool soon;
+    {
+        std::lock_guard<std::mutex> lock(controlsLock);
+        if (controlsBitmap != bitmap || controlsWidth != width || controlsHeight != height)
+            return;                                 // changed meanwhile: the next draw comes with the new picture
+        for (Job &job : jobs) {
+            if (job.index >= (int) controlTiles.size())
+                continue;
+            ControlTile &tile = controlTiles[job.index];
+            if (tile.x > job.x || tile.y > job.y || tile.x + tile.w < job.x + job.w || tile.y + tile.h < job.y + job.h)
+                continue;                           // not the tile it was cut for
+            tile.pendX = job.x - tile.x;
+            tile.pendY = job.y - tile.y;
+            tile.pendW = job.w;
+            tile.pendH = job.h;
+            tile.pending.swap(job.data);
+        }
         controlsWaiting = true;
         const int64_t now = std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
         soon = now - lastFrameNs.load() < 30000000;      // a frame is on its way anyway: the game is drawing
@@ -1434,76 +1502,106 @@ void EGLRenderer::nudgeControls() {
         requestRenderer(false);
 }
 
-// On the render thread, with the context current, after the picture and the cursor. Over the whole display, whatever view the picture has.
+// On the render thread, with the context current, after the picture and the cursor. Each tile is drawn into its own place on the display,
+// whatever view the picture has; nothing else of the frame is touched, and with no control shown nothing is drawn at all.
 void EGLRenderer::renderControls() {
     lastFrameNs = std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
     if (!controlsShown.load())
         return;
-    if (controlsShader == nullptr)
-        controlsShader = new OverlayShader();
-    if (!controlsShader->isValid())
-        return;
 
-    std::vector<uint8_t> rows;
-    int top = 0, bottom = 0, width = 0, height = 0;
+    struct Place { GLuint texture; int x, y, w, h; };
+    Place places[64];
+    int count = 0;
+    int width = 0, height = 0;
     {
         std::lock_guard<std::mutex> lock(controlsLock);
-        if (controlsBitmap == nullptr || controlsWidth <= 0 || controlsHeight <= 0)
+        if (!controlsGarbage.empty()) {
+            glDeleteTextures((GLsizei) controlsGarbage.size(), controlsGarbage.data());
+            controlsGarbage.clear();
+        }
+        if (controlsBitmap == nullptr || controlsWidth <= 0 || controlsHeight <= 0 || controlTiles.empty())
             return;
         width = controlsWidth;
         height = controlsHeight;
-        bool whole = false;
-        if (controlsTexture == 0) {
-            glGenTextures(1, &controlsTexture);
-            glBindTexture(GL_TEXTURE_2D, controlsTexture);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-            controlsTexWidth = controlsTexHeight = 0;
-        }
-        glBindTexture(GL_TEXTURE_2D, controlsTexture);
-        if (controlsTexWidth != width || controlsTexHeight != height) {
-            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
-            controlsTexWidth = width;
-            controlsTexHeight = height;
-            whole = true;
-        }
-        if (whole) {
-            // first time, a new size or a new context: everything, from the bitmap itself
-            AndroidBitmapInfo info;
-            void *pixels = nullptr;
-            if (AndroidBitmap_getInfo(env, controlsBitmap, &info) == ANDROID_BITMAP_RESULT_SUCCESS && AndroidBitmap_lockPixels(env, controlsBitmap, &pixels) == ANDROID_BITMAP_RESULT_SUCCESS) {
-                if (info.stride == (uint32_t) width * 4)
-                    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, width, height, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
-                else
-                    for (int y = 0; y < height; y++)
-                        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, y, width, 1, GL_RGBA, GL_UNSIGNED_BYTE, static_cast<const uint8_t *>(pixels) + (size_t) y * info.stride);
-                AndroidBitmap_unlockPixels(env, controlsBitmap);
+        for (ControlTile &tile : controlTiles) {
+            if (tile.w <= 0 || tile.h <= 0 || count == 64)
+                continue;
+            if (tile.texture == 0) {
+                glGenTextures(1, &tile.texture);
+                glBindTexture(GL_TEXTURE_2D, tile.texture);
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+                tile.texWidth = tile.texHeight = 0;
             }
-            std::vector<uint8_t>().swap(controlsRows);
-            controlsTop = controlsBottom = 0;
-        } else if (controlsBottom > controlsTop) {
-            rows.swap(controlsRows);
-            top = controlsTop;
-            bottom = controlsBottom;
-            controlsTop = controlsBottom = 0;
+            const bool whole = tile.pendX == 0 && tile.pendY == 0 && tile.pendW == tile.w && tile.pendH == tile.h;
+            if (tile.texWidth != tile.w || tile.texHeight != tile.h || tile.fresh) {
+                // a texture that does not hold the picture yet (new, or a new context) is filled whole; what is waiting is that, or it is read from the bitmap
+                if (tile.pending.empty() || !whole) {
+                    AndroidBitmapInfo info;
+                    void *pixels = nullptr;
+                    tile.pending.clear();
+                    if (AndroidBitmap_getInfo(env, controlsBitmap, &info) == ANDROID_BITMAP_RESULT_SUCCESS && AndroidBitmap_lockPixels(env, controlsBitmap, &pixels) == ANDROID_BITMAP_RESULT_SUCCESS) {
+                        if (tile.x >= 0 && tile.y >= 0 && tile.x + tile.w <= (int) info.width && tile.y + tile.h <= (int) info.height) {
+                            const size_t rowBytes = (size_t) tile.w * 4;
+                            tile.pending.resize((size_t) tile.h * rowBytes);
+                            for (int y = 0; y < tile.h; y++)
+                                memcpy(tile.pending.data() + (size_t) y * rowBytes, static_cast<const uint8_t *>(pixels) + (size_t) (tile.y + y) * info.stride + (size_t) tile.x * 4, rowBytes);
+                            tile.pendX = tile.pendY = 0;
+                            tile.pendW = tile.w;
+                            tile.pendH = tile.h;
+                        }
+                        AndroidBitmap_unlockPixels(env, controlsBitmap);
+                    }
+                }
+                if (!tile.pending.empty()) {
+                    glBindTexture(GL_TEXTURE_2D, tile.texture);
+                    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, tile.w, tile.h, 0, GL_RGBA, GL_UNSIGNED_BYTE, tile.pending.data());
+                    tile.texWidth = tile.w;
+                    tile.texHeight = tile.h;
+                    tile.fresh = false;
+                    tile.pending.clear();
+                }
+            } else if (!tile.pending.empty()) {
+                // only the part that changed goes up
+                glBindTexture(GL_TEXTURE_2D, tile.texture);
+                glTexSubImage2D(GL_TEXTURE_2D, 0, tile.pendX, tile.pendY, tile.pendW, tile.pendH, GL_RGBA, GL_UNSIGNED_BYTE, tile.pending.data());
+                tile.pending.clear();
+            }
+            if (tile.texWidth == tile.w && tile.texHeight == tile.h)
+                places[count++] = { tile.texture, tile.x, tile.y, tile.w, tile.h };
         }
         controlsWaiting = false;
     }
-    if (bottom > top)
-        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, top, width, bottom - top, GL_RGBA, GL_UNSIGNED_BYTE, rows.data());
+    if (count == 0)
+        return;
+    if (controlsShader == nullptr) {
+        controlsShader = new OverlayShader();
+        if (controlsShader->isValid()) {
+            controlsShader->use();                  // the texture unit stays with the program: set once
+            glUniform1i(controlsShader->getUniformLoc("texture"), 0);
+            controlsShader->disable();
+        }
+    }
+    if (!controlsShader->isValid())
+        return;
 
     const GLboolean scissor = glIsEnabled(GL_SCISSOR_TEST);
     glDisable(GL_SCISSOR_TEST);
-    glViewport(0, 0, surfaceWidth, surfaceHeight);
     glEnable(GL_BLEND);
     glBlendFuncSeparate(GL_ONE, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);       // the bitmap's colours are premultiplied
     controlsShader->use();
     glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, controlsTexture);
-    glUniform1i(controlsShader->getUniformLoc("texture"), 0);
-    glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+    const double scaleX = (double) surfaceWidth / width, scaleY = (double) surfaceHeight / height;
+    for (int i = 0; i < count; i++) {
+        // the tile's own place on the display: the quad that fills the viewport carries the whole tile
+        const int left = (int) std::floor(places[i].x * scaleX), right = (int) std::ceil((places[i].x + places[i].w) * scaleX);
+        const int top = (int) std::floor(places[i].y * scaleY), bottom = (int) std::ceil((places[i].y + places[i].h) * scaleY);
+        glViewport(left, surfaceHeight - bottom, right - left, bottom - top);
+        glBindTexture(GL_TEXTURE_2D, places[i].texture);
+        glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+    }
     glBindTexture(GL_TEXTURE_2D, 0);
     controlsShader->disable();
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);

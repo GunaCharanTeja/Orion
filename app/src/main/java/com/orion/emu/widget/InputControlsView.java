@@ -37,6 +37,8 @@ import com.orion.emu.winhandler.WinHandler;
 import com.orion.emu.xserver.Pointer;
 import com.orion.emu.xserver.XServer;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Timer;
@@ -165,6 +167,10 @@ public class InputControlsView extends View {
         this.editListener = editListener;
     }
 
+    public boolean isEditMode() {
+        return editMode;
+    }
+
     public void setEditMode(boolean editMode) {
         this.editMode = editMode;
         updateOverlay();
@@ -249,6 +255,31 @@ public class InputControlsView extends View {
         if (editMode && selectedElement != null) drawSelection(canvas, selectedElement);
     }
 
+    /**
+     * Where the controls are, as left, top, right, bottom for each, padded as far as a control draws beyond its box
+     * (the same room {@link #invalidateElement} redraws); empty when none is shown. The overlay shows only these places.
+     */
+    synchronized int[] overlayPlaces() {
+        if (suppressed || !readyToDraw) return new int[0];
+        ArrayList<ControlElement> shown = new ArrayList<>();
+        if (stickElement != null) shown.add(stickElement);
+        if (profile != null && showTouchscreenControls && !isFocusedOnStick()) {
+            if (!profile.isElementsLoaded()) profile.loadElements(this);
+            shown.addAll(profile.getElements());
+        }
+        int[] places = new int[shown.size() * 4];
+        int n = 0;
+        for (ControlElement element : shown) {
+            Rect r = element.getBoundingBox();
+            int pad = (int) (r.width() * 0.35f) + 8;
+            places[n++] = r.left - pad;
+            places[n++] = r.top - pad;
+            places[n++] = r.right + pad;
+            places[n++] = r.bottom + pad;
+        }
+        return Arrays.copyOf(places, n);
+    }
+
     private final Paint selectionPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint guidePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private float[] dots;
@@ -285,6 +316,17 @@ public class InputControlsView extends View {
         int pad = (int) (r.width() * 0.35f) + 8;
         if (drawsInOverlay()) overlay.request(new Rect(r.left - pad, r.top - pad, r.right + pad, r.bottom + pad));
         else postInvalidateOnAnimation(r.left - pad, r.top - pad, r.right + pad, r.bottom + pad);
+    }
+
+    /** A control a finger is moving on: a stick redraws only its thumb's old and new place, and nothing when the thumb stayed. */
+    private void invalidateMoved(ControlElement element) {
+        if (!drawsInOverlay() || element.getType() != ControlElement.Type.STICK) {
+            invalidateElement(element);
+            return;
+        }
+        Rect area = element.thumbMoved();
+        if (area == null) invalidateElement(element);
+        else if (!area.isEmpty()) overlay.request(area);
     }
 
     public void resetStickPosition() {
@@ -377,6 +419,50 @@ public class InputControlsView extends View {
             return true;
         }
         else return false;
+    }
+
+    /** Adds a control like the chosen one, a little down and to the right of it, and chooses that. */
+    public synchronized boolean duplicateElement() {
+        if (!editMode || selectedElement == null || profile == null) return false;
+        ControlElement copy = selectedElement.duplicate();
+        int step = Math.max(1, snappingSize) * 4;
+        copy.setX(Mathf.clamp(copy.getX() + step, 0, getMaxWidth()));
+        copy.setY(Mathf.clamp(copy.getY() + step, 0, getMaxHeight()));
+        profile.addElement(copy);
+        profile.save();
+        selectElement(copy);
+        return true;
+    }
+
+    /** Moves the chosen control by whole steps of the grid, for the last pixels a finger cannot place. */
+    public synchronized boolean nudgeElement(int stepsX, int stepsY) {
+        if (!editMode || selectedElement == null || profile == null) return false;
+        int step = Math.max(1, snappingSize);
+        selectedElement.setX(Mathf.clamp(selectedElement.getX() + stepsX * step, 0, getMaxWidth()));
+        selectedElement.setY(Mathf.clamp(selectedElement.getY() + stepsY * step, 0, getMaxHeight()));
+        profile.save();
+        invalidate();
+        return true;
+    }
+
+    /** Turns the layout around its vertical middle, for a hand that plays the other way round. Sticks and pads stay what they are. */
+    public synchronized boolean mirrorLayout() {
+        if (!editMode || profile == null) return false;
+        int width = getMaxWidth();
+        for (ControlElement element : profile.getElements()) element.setX(Mathf.clamp(width - element.getX(), 0, width));
+        profile.save();
+        invalidate();
+        return true;
+    }
+
+    /** Puts the controls back as the editor's history had them, with nothing chosen. */
+    public synchronized void restoreLayout(String snapshot) {
+        if (profile == null) return;
+        profile.restore(snapshot, this);
+        deselectAllElements();
+        profile.save();
+        invalidate();
+        if (editListener != null) editListener.run();
     }
 
     public ControlElement getSelectedElement() {
@@ -735,7 +821,7 @@ public class InputControlsView extends View {
                 case MotionEvent.ACTION_MOVE -> {
                     for (byte i = 0; i < event.getPointerCount(); i++) {
                         handled = false;
-                        for (ControlElement element : profile.getElements()) if (element.handleTouchMove(event.getPointerId(i), event.getX(i), event.getY(i))) { handled = true; invalidateElement(element); }
+                        for (ControlElement element : profile.getElements()) if (element.handleTouchMove(event.getPointerId(i), event.getX(i), event.getY(i))) { handled = true; invalidateMoved(element); }
                         if (!handled) touchpadView.onTouchEvent(event);
                     }
                 }

@@ -88,7 +88,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.io.File
 
-private enum class Sheet { NONE, MENU, CONTAINER, RESOLUTION, LIMIT, WRAPPER, DXML_NOTICE, DXML_NEEDS_ORION, CONTROLS, ARGUMENTS, SEARCH, RENAME, REMOVE, DELETE, TRAILER, FORGET, DXML_OVERLAY, DXVK_OVERLAY, DRIVE, TAGS }
+private enum class Sheet { NONE, MENU, CONTAINER, RESOLUTION, LIMIT, WRAPPER, DXML_NOTICE, DXML_NEEDS_ORION, CONTROLS, ARGUMENTS, SEARCH, RENAME, REMOVE, DELETE, TRAILER, FORGET, DXML_OVERLAY, DXVK_OVERLAY, DRIVE, TAGS, COLLECTIONS }
 
 /** The parts of a game's page that are read from files. */
 class PageFacts(val settings: GameSettings?, val achievements: String?, val offline: SteamOffline.State?, val backups: Int?, val place: GamePlace) {
@@ -584,6 +584,10 @@ private fun Sheets(model: LibraryViewModel, host: Host, game: Game, settings: Ga
             SettingRow("Wrong or missing art?", detail = "Search for the right game", onClick = { onSheet(Sheet.SEARCH) }, icon = Icons.Find)
             SettingRow("Change trailer", onClick = { onSheet(Sheet.TRAILER) }, icon = Icons.Film)
             SettingRow("Tags", value = game.info.tags.joinToString(", ").ifEmpty { "None" }, detail = "Your own labels, to filter the library by", onClick = { onSheet(Sheet.TAGS) }, icon = Icons.Check)
+            SettingRow(
+                "Collections", value = model.collections.filter { game.id in it.games }.joinToString(", ") { it.name }.ifEmpty { "None" },
+                detail = "Folders of your own, to group games in", onClick = { onSheet(Sheet.COLLECTIONS) }, icon = Icons.Folder,
+            )
             if (game.pending == null) {
                 SettingRow("Rename", onClick = { onSheet(Sheet.RENAME) }, icon = Icons.Pencil)
                 SettingRow("Move to another container", onClick = { onSheet(Sheet.CONTAINER) }, icon = Icons.Move)
@@ -671,6 +675,7 @@ private fun Sheets(model: LibraryViewModel, host: Host, game: Game, settings: Ga
             close()
             model.setTags(game, LibraryView.parseTags(it))
         }
+        Sheet.COLLECTIONS -> GameCollectionsDialog(model, game, close)
         Sheet.RENAME -> TextDialog("Rename", game.name, "Name", "Rename", close) {
             close()
             model.rename(game, it)

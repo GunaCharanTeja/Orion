@@ -36,6 +36,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
@@ -49,6 +51,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
@@ -58,12 +62,14 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.orion.emu.core.AppUtils
 import com.orion.emu.inputcontrols.Binding
 import com.orion.emu.inputcontrols.ControlElement
+import com.orion.emu.inputcontrols.ControlsHistory
 import com.orion.emu.inputcontrols.ControlsProfile
 import com.orion.emu.inputcontrols.InputControlsManager
 import com.orion.emu.ui.ActionPicker
 import com.orion.emu.ui.Amber
 import com.orion.emu.ui.AmberDeep
 import com.orion.emu.ui.ChoiceDialog
+import com.orion.emu.ui.GlassDialog
 import com.orion.emu.ui.Danger
 import com.orion.emu.ui.Icons
 import com.orion.emu.ui.Ink
@@ -77,16 +83,20 @@ import com.orion.emu.ui.TextDialog
 import com.orion.emu.ui.Toggle
 import com.orion.emu.ui.actionName
 import com.orion.emu.ui.fadingEdges
+import androidx.compose.runtime.CompositionLocalProvider
+import com.orion.emu.ingame.MENU_BACKING
+import com.orion.emu.ingame.madeira
+import com.orion.emu.ui.LocalBare
+import com.orion.emu.ui.LocalThinDialogs
 import com.orion.emu.ui.glass
 import com.orion.emu.ui.nightSky
 import com.orion.emu.widget.InputControlsView
+import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
-private val PanelBack = Color(0xF2121110)
 private val PanelWidth = 320.dp
-private val CardEdge = Color(0x26FFFFFF)
 // the room the bar takes up at either end of the screen, with a little to spare
-private val BarWidth = 340.dp
+private val BarWidth = 470.dp
 private val BarDepth = 72.dp
 
 private fun typeName(type: ControlElement.Type) = when (type) {
@@ -129,47 +139,100 @@ class ControlsEditorActivity : ComponentActivity() {
     }
 }
 
+/** How see-through the controls are, as the player keeps it: the editor shows them as they will look in the game. */
+private fun savedOpacity(context: android.content.Context): Float =
+    androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).getFloat("overlay_opacity", InputControlsView.DEFAULT_OVERLAY_OPACITY)
+
 @Composable
 private fun Editor(profile: ControlsProfile, close: () -> Unit) {
+    val context = LocalContext.current
+    val view = remember {
+        InputControlsView(context).apply {
+            setEditMode(true)
+            setOverlayOpacity(savedOpacity(context).coerceAtLeast(0.3f))
+            this.profile = profile
+        }
+    }
+    ControlsEditorBody(view, profile, live = false, close = close)
+}
+
+/** What everything the editor opens is made of: thin glass, as in the in-game menu. */
+@Composable
+internal fun ControlsEditorBody(
+    view: InputControlsView, profile: ControlsProfile, live: Boolean, close: () -> Unit,
+    place: (String, android.graphics.Rect?) -> Unit = { _, _ -> },
+) = CompositionLocalProvider(LocalThinDialogs provides true) { EditorContent(view, profile, live, close, place) }
+
+/**
+ * The editor's bar and card over a layout. [live] is for editing over a running game: the view is the game's own, the
+ * game stays in sight behind it, and nothing is drawn but what the editor needs.
+ */
+@Composable
+private fun EditorContent(
+    view: InputControlsView, profile: ControlsProfile, live: Boolean, close: () -> Unit,
+    /** Told where each part of the editor lies (and when it is gone), so that a host can give every other touch to the layout itself. */
+    place: (String, android.graphics.Rect?) -> Unit = { _, _ -> },
+) {
     val context = LocalContext.current
     var selected by remember { mutableStateOf<ControlElement?>(null) }
     var setting by remember { mutableStateOf(false) }
     var dragging by remember { mutableStateOf(false) }
+    var layoutMenu by remember { mutableStateOf(false) }
     // rises with every change to the controls, which are not something Compose can watch
     var version by remember { mutableIntStateOf(0) }
-    val view = remember {
-        InputControlsView(context).apply {
-            setEditMode(true)
-            setOverlayOpacity(0.6f)
-            this.profile = profile
-        }
-    }
+    // every change is kept, so that any of them can be taken back
+    val history = remember { ControlsHistory() }
+    // [0]: the layout is loaded and the first state is kept; [1]: a state is being put back, which is not a change
+    val flags = remember { BooleanArray(2) }
     remember {
         view.setEditListener {
             selected = view.selectedElement
             dragging = view.isDragging
             if (selected == null) setting = false
+            if (flags[0] && !flags[1] && !view.isDragging) history.record(profile.snapshot())
             version++
         }
+    }
+    LaunchedEffect(Unit) {
+        while (!profile.isElementsLoaded || view.width == 0) delay(40)
+        history.record(profile.snapshot())
+        flags[0] = true
+        version++
+    }
+
+    fun commit() {
+        history.record(profile.snapshot())
+        version++
+    }
+
+    fun goTo(state: String?) {
+        if (state == null) return
+        flags[1] = true
+        view.restoreLayout(state)
+        flags[1] = false
+        selected = null
+        setting = false
+        version++
     }
 
     fun changed() {
         profile.save()
         view.invalidate()
-        version++
+        commit()
     }
 
     fun delete() {
         view.removeElement()
         selected = null
         setting = false
-        version++
+        commit()
     }
 
     BackHandler(setting) { setting = false }
+    BackHandler(layoutMenu) { layoutMenu = false }
 
-    BoxWithConstraints(Modifier.fillMaxSize().nightSky()) {
-        AndroidView({ view }, Modifier.fillMaxSize())
+    BoxWithConstraints(if (live) Modifier.fillMaxSize() else Modifier.fillMaxSize().nightSky()) {
+        if (!live) AndroidView({ view }, Modifier.fillMaxSize())
 
         val element = selected
         val panelWidth = minOf(PanelWidth, maxWidth * 0.44f)
@@ -205,35 +268,52 @@ private fun Editor(profile: ControlsProfile, close: () -> Unit) {
             !dragging && !(setting && element != null), Modifier.align(BiasAlignment(0f, place)),
             enter = fadeIn(), exit = fadeOut(),
         ) {
-            Column(Modifier.padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            DisposableEffect(Unit) { onDispose { place("bar", null) } }
+            Column(
+                Modifier.onGloballyPositioned { place("bar", it.boundsInRoot().let { r -> android.graphics.Rect(r.left.toInt(), r.top.toInt(), r.right.toInt(), r.bottom.toInt()) }) }
+                    .padding(vertical = 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
                 val hint: @Composable () -> Unit = {
                     if (element == null) Text(
                         "Drag a control to move it. Tap an empty spot, then + to add one there.",
-                        Modifier.padding(vertical = 6.dp).glass(CircleShape, PanelBack).padding(horizontal = 14.dp, vertical = 6.dp),
+                        Modifier.padding(vertical = 6.dp).madeira(14.dp, MENU_BACKING).padding(horizontal = 14.dp, vertical = 6.dp),
                         color = InkFaint, style = MaterialTheme.typography.bodySmall,
                     )
                 }
                 if (barAtBottom) hint()
                 Row(
-                    Modifier.glass(CircleShape, PanelBack).pointerInput(Unit) { detectTapGestures {} }.padding(6.dp),
+                    Modifier.madeira(26.dp, MENU_BACKING).pointerInput(Unit) { detectTapGestures {} }.padding(6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    RoundButton(Icons.Back, "Done") { close() }
+                    RoundButton(Icons.Back, "Done", onArt = true) { close() }
                     Text(
                         profile.name, Modifier.widthIn(min = 90.dp, max = 170.dp).padding(horizontal = 12.dp),
                         color = Ink, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
-                    RoundButton(Icons.Plus, "Add a control", tint = Amber) {
+                    RoundButton(Icons.UndoStep, "Undo", tint = if (history.canUndo()) Ink else InkFaint, onArt = true) { goTo(history.undo()) }
+                    Spacer(Modifier.width(4.dp))
+                    RoundButton(Icons.RedoStep, "Redo", tint = if (history.canRedo()) Ink else InkFaint, onArt = true) { goTo(history.redo()) }
+                    Spacer(Modifier.width(8.dp))
+                    RoundButton(Icons.Plus, "Add a control", tint = Amber, onArt = true) {
                         view.addElement()
                         selected = view.selectedElement
-                        version++
+                        commit()
                     }
                     if (element != null) {
                         Spacer(Modifier.width(6.dp))
-                        RoundButton(Icons.Sliders, "Set up this control") { setting = true }
+                        RoundButton(Icons.Copy, "Copy this control", onArt = true) {
+                            view.duplicateElement()
+                            selected = view.selectedElement
+                            commit()
+                        }
                         Spacer(Modifier.width(6.dp))
-                        RoundButton(Icons.Trash, "Delete this control", tint = Danger) { delete() }
+                        RoundButton(Icons.Sliders, "Set up this control", onArt = true) { setting = true }
+                        Spacer(Modifier.width(6.dp))
+                        RoundButton(Icons.Trash, "Delete this control", tint = Danger, onArt = true) { delete() }
                     }
+                    Spacer(Modifier.width(6.dp))
+                    RoundButton(Icons.More, "The whole layout", onArt = true) { layoutMenu = true }
                 }
                 if (!barAtBottom) hint()
             }
@@ -246,7 +326,58 @@ private fun Editor(profile: ControlsProfile, close: () -> Unit) {
             // kept while it slides away, after the selection is gone
             val shown = remember { mutableStateOf(element) }
             if (element != null) shown.value = element
-            shown.value?.let { key(it) { Panel(view, it, panelWidth, version, ::changed, ::delete) { setting = false } } }
+            DisposableEffect(Unit) { onDispose { place("card", null) } }
+            shown.value?.let {
+                key(it) {
+                    Box(Modifier.onGloballyPositioned { c -> place("card", c.boundsInRoot().let { r -> android.graphics.Rect(r.left.toInt(), r.top.toInt(), r.right.toInt(), r.bottom.toInt()) }) }) {
+                        Panel(view, it, panelWidth, version, ::changed, ::delete) { setting = false }
+                    }
+                }
+            }
+        }
+    }
+
+    if (layoutMenu) LayoutDialog(
+        view, history.canUndo(), { layoutMenu = false },
+        mirror = {
+            view.mirrorLayout()
+            commit()
+        },
+        revert = { goTo(history.revertToStart()) },
+    )
+}
+
+/** What is done to all the controls at once, and how they look. */
+@Composable
+private fun LayoutDialog(view: InputControlsView, changedSinceOpen: Boolean, close: () -> Unit, mirror: () -> Unit, revert: () -> Unit) {
+    val context = LocalContext.current
+    var opacity by remember { mutableFloatStateOf(view.overlayOpacity) }
+    GlassDialog("Whole layout", close) {
+        SettingsGroup(null) {
+            SettingRow("Turn left and right around", detail = "For the other hand", icon = Icons.Mirror, onClick = {
+                mirror()
+                close()
+            })
+            if (changedSinceOpen) SettingRow("Back to how it was", detail = "Undoes everything since you opened this", icon = Icons.UndoStep, onClick = {
+                revert()
+                close()
+            })
+        }
+        SettingsGroup("How they look") {
+            Row(Modifier.padding(horizontal = 16.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("Strength", color = Ink, style = MaterialTheme.typography.bodyLarge)
+                GlassSlider(
+                    opacity, {
+                        opacity = (it * 20).roundToInt() / 20f
+                        view.setOverlayOpacity(opacity)
+                        view.invalidate()
+                    }, Modifier.weight(1f).padding(horizontal = 12.dp), range = 0.1f..1f,
+                    onDone = {
+                        androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).edit().putFloat("overlay_opacity", opacity).apply()
+                    },
+                )
+                Text("${(opacity * 100).roundToInt()} %", color = InkFaint, style = MaterialTheme.typography.bodyMedium)
+            }
         }
     }
 }
@@ -260,16 +391,17 @@ private fun Panel(view: InputControlsView, element: ControlElement, width: Dp, v
     var size by remember { mutableFloatStateOf(element.scale) }
     val type = element.type
 
-    val shape = RoundedCornerShape(26.dp)
     Column(
-        Modifier.padding(8.dp).width(width - 16.dp).clip(shape).background(PanelBack).border(1.dp, CardEdge, shape)
+        Modifier.padding(8.dp).width(width - 16.dp).madeira(26.dp, MENU_BACKING)
             .pointerInput(Unit) { detectTapGestures {} },
     ) {
+    // on the glass its rows draw no panes of their own, as in the in-game menu
+    CompositionLocalProvider(LocalBare provides true) {
     Row(Modifier.padding(start = 20.dp, end = 10.dp, top = 10.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(typeName(type), Modifier.weight(1f), color = Ink, style = MaterialTheme.typography.titleMedium)
-        RoundButton(Icons.Trash, "Delete this control", size = 36.dp, tint = Danger, onClick = delete)
+        RoundButton(Icons.Trash, "Delete this control", size = 36.dp, tint = Danger, onArt = true, onClick = delete)
         Spacer(Modifier.width(8.dp))
-        RoundButton(Icons.Close, "Close", size = 36.dp, onClick = close)
+        RoundButton(Icons.Close, "Close", size = 36.dp, onArt = true, onClick = close)
     }
     val scroll = rememberScrollState()
     Column(
@@ -289,6 +421,19 @@ private fun Panel(view: InputControlsView, element: ControlElement, width: Dp, v
                 )
                 Text("${(size * 100).roundToInt()} %", color = InkFaint, style = MaterialTheme.typography.bodyMedium)
             }
+        }
+        SettingsGroup(null) {
+            SettingRow("Nudge", detail = "One step of the grid", trailing = {
+                Row {
+                    RoundButton(Icons.Left, "Left", size = 34.dp, onArt = true) { view.nudgeElement(-1, 0); changed() }
+                    Spacer(Modifier.width(6.dp))
+                    RoundButton(Icons.Up, "Up", size = 34.dp, onArt = true) { view.nudgeElement(0, -1); changed() }
+                    Spacer(Modifier.width(6.dp))
+                    RoundButton(Icons.Down, "Down", size = 34.dp, onArt = true) { view.nudgeElement(0, 1); changed() }
+                    Spacer(Modifier.width(6.dp))
+                    RoundButton(Icons.Right, "Right", size = 34.dp, onArt = true) { view.nudgeElement(1, 0); changed() }
+                }
+            })
         }
         if (type == ControlElement.Type.BUTTON) {
             Segmented(shapes.map { it.second }, shapes.indexOfFirst { it.first == element.shape }, Modifier.fillMaxWidth()) {
@@ -313,14 +458,14 @@ private fun Panel(view: InputControlsView, element: ControlElement, width: Dp, v
                 SettingRow("Which", value = rangeName(element.range), onClick = { ranges = true })
                 SettingRow("Shown at once", value = element.bindingCount.toString(), trailing = {
                     Row {
-                        RoundButton(Icons.Minus, "One fewer", size = 34.dp) {
+                        RoundButton(Icons.Minus, "One fewer", size = 34.dp, onArt = true) {
                             if (element.bindingCount > 3) {
                                 element.bindingCount = element.bindingCount - 1
                                 changed()
                             }
                         }
                         Spacer(Modifier.width(8.dp))
-                        RoundButton(Icons.Plus, "One more", size = 34.dp) {
+                        RoundButton(Icons.Plus, "One more", size = 34.dp, onArt = true) {
                             if (element.bindingCount < 8) {
                                 element.bindingCount = element.bindingCount + 1
                                 changed()
@@ -338,6 +483,7 @@ private fun Panel(view: InputControlsView, element: ControlElement, width: Dp, v
                 listOf("Up", "Right", "Down", "Left").forEachIndexed { at, way -> BindingRow(way, element.getBindingAt(at)) { binding = at to way } }
             }
         }
+    }
     }
     }
 

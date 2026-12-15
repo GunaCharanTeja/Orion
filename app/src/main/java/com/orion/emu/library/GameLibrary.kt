@@ -162,6 +162,7 @@ class GameLibrary(context: Context) {
 
     private val app = context.applicationContext
     val store = LibraryStore(File(app.filesDir, "library"))
+    val collections = GameCollections(File(app.filesDir, "collections.json"))
     private val prefs = PreferenceManager.getDefaultSharedPreferences(app)
     private val containerLock = Mutex()
 
@@ -194,6 +195,11 @@ class GameLibrary(context: Context) {
     var viewTag: String?
         get() = prefs.getString("view_tag", null)
         set(value) = prefs.edit().putString("view_tag", value).apply()
+
+    /** The collection the library is narrowed to (its id), or null for every game. */
+    var viewCollection: String?
+        get() = prefs.getString("view_collection", null)
+        set(value) = prefs.edit().putString("view_collection", value).apply()
 
     var wideCards: Boolean
         get() = prefs.getBoolean(KEY_WIDE, false)
@@ -688,6 +694,7 @@ class GameLibrary(context: Context) {
         if (folder != null) File(folder, game.name + ".lnk").delete()
         game.shortcut.delete()
         store.delete(game.id)
+        collections.forget(game.id)
     }
 
     suspend fun move(game: Game, choice: ContainerChoice) {
@@ -1361,6 +1368,7 @@ class GameLibrary(context: Context) {
             if (moveGamesTo != null) move(game, ContainerChoice.Existing(moveGamesTo))
             else withContext(Dispatchers.IO) {
                 store.delete(game.id)
+                collections.forget(game.id)
                 Outside(app).forget(game.id)
             }
         }
