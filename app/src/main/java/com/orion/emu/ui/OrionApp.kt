@@ -333,7 +333,7 @@ private fun UpdateDialogs(model: LibraryViewModel, host: Host) {
         }
         GlassDialog("Orion ${news.name}", close, actions = { ButtonRow { AccentButton("Got it", onClick = close) } }) {
             Text("Orion was updated. What's new:", Modifier.padding(horizontal = 6.dp), color = InkSoft)
-            if (news.changes.isNotBlank()) Text(news.changes, Modifier.padding(horizontal = 6.dp, vertical = 8.dp), color = Ink)
+            if (news.changes.isNotBlank()) Changelog(news.changes, Modifier.padding(horizontal = 6.dp, vertical = 12.dp))
         }
     } else if (offered == null && model.systemPending.isNotEmpty() && !model.systemLater && !model.autoUpdate) {
         val busy = model.systemUpdating
@@ -365,7 +365,9 @@ private fun UpdateDialogs(model: LibraryViewModel, host: Host) {
                 AccentButton(if (busy) "Please wait" else "Update now", enabled = !busy) { model.installUpdate(host.activity) }
             }
         }) {
-            Text(offered.changes.ifBlank { "A newer Orion is available." }, Modifier.padding(horizontal = 6.dp), color = InkSoft)
+            Text("Download ${com.orion.emu.core.StringUtils.formatBytes(offered.asset.size)}", Modifier.padding(horizontal = 6.dp), color = InkSoft)
+            if (offered.changes.isBlank()) Text("A newer Orion is available.", Modifier.padding(horizontal = 6.dp, vertical = 8.dp), color = InkSoft)
+            else Changelog(offered.changes, Modifier.padding(horizontal = 6.dp, vertical = 12.dp))
             model.updateStatus?.let { Text(it, Modifier.padding(horizontal = 6.dp, vertical = 8.dp), color = Amber) }
         }
     }

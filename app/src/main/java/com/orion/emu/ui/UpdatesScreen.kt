@@ -119,11 +119,18 @@ fun UpdatesScreen(model: LibraryViewModel, host: Host) {
                     )
                     SettingRow(
                         if (offered != null) "Orion ${offered.name} is ready" else "Check for updates",
-                        detail = model.updateStatus ?: offered?.changes?.ifBlank { null } ?: lookedAt(model.lastLook),
+                        detail = model.updateStatus ?: offered?.let { "Download ${StringUtils.formatBytes(it.asset.size)}" } ?: lookedAt(model.lastLook),
                         icon = Icons.Download,
                         onClick = if (model.updating) null else ({ if (offered != null) model.installUpdate(host.activity) else model.checkForUpdate(forced = true) }),
                         value = if (offered != null) "Install" else null,
                     )
+                }
+            }
+            model.update?.takeIf { it.changes.isNotBlank() }?.let { offered ->
+                item {
+                    SettingsGroup("What's new in ${offered.name}", wide) {
+                        Changelog(offered.changes, Modifier.padding(horizontal = 18.dp, vertical = 14.dp))
+                    }
                 }
             }
             item {
