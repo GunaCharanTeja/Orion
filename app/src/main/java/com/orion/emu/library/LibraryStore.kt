@@ -43,6 +43,8 @@ class LibraryStore(private val root: File) {
         val added: Long = 0,
         val lastPlayed: Long = 0,
         val favourite: Boolean = false,
+        /** The user's own labels, for filtering the library. */
+        val tags: List<String> = emptyList(),
         val trailerRule: Int = 0,
         /** The user chose the trailer, or chose to have none: it is not replaced on its own. */
         val trailerOwn: Boolean = false,
@@ -66,6 +68,7 @@ class LibraryStore(private val root: File) {
             trailer = text("trailer"), clip = text("clip"),
             artState = ArtState.entries.firstOrNull { it.name == j.optString("art") } ?: ArtState.NONE,
             added = j.optLong("added"), lastPlayed = j.optLong("lastPlayed"), favourite = j.optBoolean("favourite"),
+            tags = j.optJSONArray("tags")?.let { a -> (0 until a.length()).map { a.optString(it) }.filter { it.isNotBlank() } }.orEmpty(),
             trailerRule = j.optInt("trailerRule"), trailerOwn = j.optBoolean("trailerOwn"), heroRule = j.optInt("heroRule"), cameFrom = text("cameFrom"),
         )
     }
@@ -78,7 +81,7 @@ class LibraryStore(private val root: File) {
             "program" to info.program, "title" to info.title, "source" to info.source, "sourceId" to info.sourceId,
             "steamId" to info.steamId, "year" to info.year, "details" to info.details, "trailer" to info.trailer,
             "clip" to info.clip, "art" to info.artState.name, "added" to info.added, "lastPlayed" to info.lastPlayed,
-            "favourite" to info.favourite, "trailerRule" to info.trailerRule, "trailerOwn" to info.trailerOwn, "heroRule" to info.heroRule, "cameFrom" to info.cameFrom,
+            "favourite" to info.favourite, "tags" to info.tags.takeIf { it.isNotEmpty() }?.let { org.json.JSONArray(it) }, "trailerRule" to info.trailerRule, "trailerOwn" to info.trailerOwn, "heroRule" to info.heroRule, "cameFrom" to info.cameFrom,
         ).forEach { (key, value) -> if (value != null) j.put(key, value) }
         val folder = dir(id).apply { mkdirs() }
         val part = File(folder, "info.json.part")

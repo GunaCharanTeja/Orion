@@ -65,12 +65,14 @@ public abstract class DXMLPolicy {
         return GraphicsDriverConfig.toGraphicsDriverConfig(config);
     }
 
-    /** Returns the graphics driver config with the System driver and passthrough forced on. */
+    /** Returns the graphics driver config with the System driver, Orion's own wrapper and passthrough forced on. */
     public static String enforce(String graphicsDriverConfig) {
         if (graphicsDriverConfig == null || graphicsDriverConfig.isEmpty()) return graphicsDriverConfig;
         HashMap<String, String> config = GraphicsDriverConfig.parseGraphicsDriverConfig(graphicsDriverConfig);
         config.put("version", DRIVER_VERSION);
         config.put("passthrough", "1");
+        // the other wrappers know nothing of passthrough: DXML only runs on Orion's own
+        config.put(com.orion.emu.library.VulkanWrappers.KEY, com.orion.emu.library.VulkanWrappers.ORION);
         return GraphicsDriverConfig.toGraphicsDriverConfig(config);
     }
 }

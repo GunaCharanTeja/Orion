@@ -78,12 +78,13 @@ fun LibraryScreen(model: LibraryViewModel, host: Host, landscape: Boolean, paddi
     var arranging by rememberSaveable { mutableStateOf(false) }
     var showing by rememberSaveable { mutableStateOf(false) }
     var sorting by rememberSaveable { mutableStateOf(false) }
+    var tagging by rememberSaveable { mutableStateOf(false) }
     val all = model.games
     val epicDownloads by com.orion.emu.epic.EpicDownloads.state.collectAsState()
     val gogDownloads by com.orion.emu.gog.GogDownloads.state.collectAsState()
     val steamDownloads by SteamDownloads.state.collectAsState()
-    val shown = remember(all, model.shelf, term, searching, model.show, model.sort, model.installedFirst) {
-        val list = LibraryView.arrange(all.orEmpty().filter { !searching || it.name.contains(term.trim(), ignoreCase = true) }, model.show, model.sort, model.installedFirst)
+    val shown = remember(all, model.shelf, term, searching, model.show, model.sort, model.installedFirst, model.tag) {
+        val list = LibraryView.arrange(all.orEmpty().filter { !searching || it.name.contains(term.trim(), ignoreCase = true) }, model.show, model.sort, model.installedFirst, model.tag)
         when (model.shelf) {
             1 -> list.filter { it.info.lastPlayed > 0 }.sortedByDescending { it.info.lastPlayed }
             2 -> list.filter { it.info.favourite }
@@ -92,8 +93,8 @@ fun LibraryScreen(model: LibraryViewModel, host: Host, landscape: Boolean, paddi
     }
     // a cover screen has no room for the card above the list
     val smallest = LocalScreenful.current.tiny
-    val featured = remember(all, model.shelf, searching, smallest, model.show) {
-        if (model.shelf == 0 && !searching && !smallest && model.show == LibraryShow.ALL) all.orEmpty().filter { it.info.lastPlayed > 0 }.maxByOrNull { it.info.lastPlayed } else null
+    val featured = remember(all, model.shelf, searching, smallest, model.show, model.tag) {
+        if (model.shelf == 0 && !searching && !smallest && model.show == LibraryShow.ALL && model.tag == null) all.orEmpty().filter { it.info.lastPlayed > 0 }.maxByOrNull { it.info.lastPlayed } else null
     }
     val grid = rememberLazyGridState()
     val screen = LocalScreenful.current
@@ -149,6 +150,7 @@ fun LibraryScreen(model: LibraryViewModel, host: Host, landscape: Boolean, paddi
     if (arranging) GlassDialog("Sort and filter", { arranging = false }) {
         SettingRow("Show", value = model.show.title, icon = Icons.Eye, onClick = { arranging = false; showing = true })
         SettingRow("Sort by", value = model.sort.title, icon = Icons.Levels, onClick = { arranging = false; sorting = true })
+        SettingRow("Tag", value = model.tag ?: "Any", detail = "Games you labelled yourself (a game's page, the menu, Tags)", icon = Icons.Check, onClick = { arranging = false; tagging = true })
         SettingRow(
             "Installed games first", detail = "Games on the phone come before the ones to install", icon = Icons.Check,
             onClick = { model.chooseInstalledFirst(!model.installedFirst) }, trailing = { Toggle(model.installedFirst) { model.chooseInstalledFirst(it) } },
@@ -163,6 +165,14 @@ fun LibraryScreen(model: LibraryViewModel, host: Host, landscape: Boolean, paddi
         showing = false
         toTop()
     }
+    if (tagging) {
+        val tags = remember(all) { LibraryView.allTags(all.orEmpty()) }
+        ChoiceDialog("Tag", listOf<String?>(null).plus(tags).map { it to (it ?: "Any tag") }, model.tag, { tagging = false }) {
+            model.chooseTag(it)
+            tagging = false
+            toTop()
+        }
+    }
     if (sorting) ChoiceDialog("Sort by", LibrarySort.entries.map { it to it.title }, model.sort, { sorting = false }) {
         model.chooseSort(it)
         sorting = false
@@ -172,7 +182,7 @@ fun LibraryScreen(model: LibraryViewModel, host: Host, landscape: Boolean, paddi
     PinnedPage(
         padding, scrolled = { grid.canScrollBackward },
         header = {
-            val tally = all?.let { if ((searching && term.isNotBlank()) || model.show != LibraryShow.ALL) "${shown.size} of ${it.size}" else it.size.toString() }
+            val tally = all?.let { if ((searching && term.isNotBlank()) || model.show != LibraryShow.ALL || model.tag != null) "${shown.size} of ${it.size}" else it.size.toString() }
             ScreenTitle("Library", tally = tally.takeUnless { screen.tiny }) {
                 if (oneLine) Segmented(SHELVES, model.shelf, Modifier.width(340.dp), choose)
                 RoundButton(if (searching) Icons.Close else Icons.Search, "Search", onClick = {
@@ -189,6 +199,12 @@ fun LibraryScreen(model: LibraryViewModel, host: Host, landscape: Boolean, paddi
             if (model.show != LibraryShow.ALL) GlassButton("Showing ${model.show.title}", Modifier.align(Alignment.Start).padding(bottom = 4.dp), icon = Icons.Close) {
                 model.chooseShow(LibraryShow.ALL)
                 toTop()
+            }
+            model.tag?.let { tag ->
+                GlassButton("Tagged $tag", Modifier.align(Alignment.Start).padding(bottom = 4.dp), icon = Icons.Close) {
+                    model.chooseTag(null)
+                    toTop()
+                }
             }
             if (!oneLine) Segmented(SHELVES, model.shelf, Modifier.align(Alignment.Start).widthIn(max = 420.dp).fillMaxWidth(), choose)
         },
@@ -210,8 +226,9 @@ fun LibraryScreen(model: LibraryViewModel, host: Host, landscape: Boolean, paddi
         if (all != null && shown.isEmpty()) item(key = "empty", span = { GridItemSpan(maxLineSpan) }) {
             if (all.isEmpty()) Empty("No games yet", "Pick a program on your phone and Orion finds its name and cover.", "Add a game") { model.open(Screen.Add) }
             else Empty(
-                if (searching) "Nothing matches" else if (model.shelf == 1) "Nothing played yet" else if (model.show != LibraryShow.ALL) "Nothing here" else "No favourites yet",
+                if (searching) "Nothing matches" else if (model.shelf == 1) "Nothing played yet" else if (model.show != LibraryShow.ALL || model.tag != null) "Nothing here" else "No favourites yet",
                 if (searching) "Try another name." else if (model.shelf == 1) "Games you start show up here."
+                else if (model.tag != null) "No game here has the tag \"${model.tag}\"."
                 else if (model.show != LibraryShow.ALL) "No game fits \"${model.show.title}\". Choose another filter, or sign in to a store in Settings."
                 else "Tap the star on a game's page.",
             )

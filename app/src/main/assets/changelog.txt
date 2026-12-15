@@ -1,3 +1,12 @@
+## 1.0.0-beta.3
+- Choose the Vulkan wrapper per game: Orion's own, GameNative's, FristOneRR's or leegao's, with advanced switches for each; DXML only runs on Orion's wrapper
+- Save backups: import a backup, save a copy as a file, and every backup is kept in both Orion's storage and the phone's storage by default
+- On-screen controls are drawn inside the game's render pass (much cheaper), held touches are released, button opacity works below 55%, mouse speed slider and lower mouse latency
+- In-game Power page: live draw, battery time left, Battery/Balanced/Max targets and a time to play for
+- Library tags to organise games; Esync and NT sync switches in the variables tab; faux123 PanVK 2.0.0 in the driver list
+- Steam: finished installs always get their card, and a game's chosen language is kept
+- Fixed three crashes from beta.2-hotfix reports and the setup screen flashing at start
+
 ## 1.0.0-beta.2-hotfix
 - Enabled SteamGridDB artwork and game search in GitHub release builds
 - Fixed USB OTG vs SD card storage detection and tab labels so external storages never wrap or truncate

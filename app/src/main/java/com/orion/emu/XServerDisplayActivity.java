@@ -98,6 +98,8 @@ import com.orion.emu.math.XForm;
 import com.orion.emu.midi.MidiHandler;
 import com.orion.emu.midi.MidiManager;
 import com.orion.emu.services.NotificationService;
+import com.orion.emu.ingame.PowerGoal;
+import com.orion.emu.widget.ControlsOverlay;
 import com.orion.emu.widget.InputControlsView;
 import com.orion.emu.widget.TouchpadView;
 import com.orion.emu.widget.XServerView;
@@ -289,6 +291,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
 	    }
 
         cursorLock = preferences.getBoolean("cursor_lock", true);
+        mouseSpeed = preferences.getFloat("mouse_speed", 1f);
 
         // Check for Dark Mode
         isDarkMode = preferences.getBoolean("dark_mode", false);
@@ -681,8 +684,12 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
     }
 
     // Inside XServerDisplayActivity class
+    /** What the mouse moves are scaled by, and the fractions of a step that were left over. */
+    private float mouseSpeed = 1f, mouseCarryX, mouseCarryY;
+
     private void handleCapturedPointer(MotionEvent event) {
         boolean handled = false;
+        if (inputControlsView != null) inputControlsView.onExternalInput();
 
         int actionButton = event.getActionButton();
         switch (event.getAction()) {
@@ -726,11 +733,20 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
                 break;
             case MotionEvent.ACTION_MOVE:
             case MotionEvent.ACTION_HOVER_MOVE:
-                float[] transformedPoint = XForm.transformPoint(xform, event.getX(), event.getY());
+                // a fast mouse delivers several moves in one event: the ones before the last are in its history, and all count
+                float moveX = event.getX(), moveY = event.getY();
+                for (int h = 0, n = event.getHistorySize(); h < n; h++) {
+                    moveX += event.getHistoricalX(h);
+                    moveY += event.getHistoricalY(h);
+                }
+                float[] transformedPoint = XForm.transformPoint(xform, moveX * mouseSpeed + mouseCarryX, moveY * mouseSpeed + mouseCarryY);
+                int stepX = (int) transformedPoint[0], stepY = (int) transformedPoint[1];
+                mouseCarryX = transformedPoint[0] - stepX;
+                mouseCarryY = transformedPoint[1] - stepY;
                 if (xServer.isRelativeMouseMovement())
-                    xServer.getWinHandler().mouseEvent(MouseEventFlags.MOVE, (int)transformedPoint[0], (int)transformedPoint[1], 0);
+                    xServer.getWinHandler().mouseMoveRelative(stepX, stepY);
                 else
-                    xServer.injectPointerMoveDelta((int)transformedPoint[0], (int)transformedPoint[1]);
+                    xServer.injectPointerMoveDelta(stepX, stepY);
                 handled = true;
                 break;
             case MotionEvent.ACTION_SCROLL:
@@ -831,6 +847,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
     public void onPause() {
         super.onPause();
         menuChord.forget();
+        if (inputControlsView != null) inputControlsView.releaseTouches();
 
         if (performanceBooster != null) performanceBooster.stop();
 
@@ -1016,6 +1033,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
 
     @Override
     protected void onDestroy() {
+        if (powerGoal != null) powerGoal.stop();
         unregisterStorageWatch();
         if (performanceBooster != null) performanceBooster.stop();
         super.onDestroy();
@@ -1115,7 +1133,8 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
         ControlsProfile current = inputControlsView.getProfile();
         return new Controls(profiles, current != null ? current.id : null, inputControlsView.isShowTouchscreenControls(),
                 preferences.getBoolean("touchscreen_timeout_enabled", false), preferences.getBoolean("touchscreen_haptics_enabled", false),
-                inputControlsView.isDynamicJoysticks(), !xServer.isMouseDisabled(), xServer.isRelativeMouseMovement());
+                inputControlsView.isDynamicJoysticks(), !xServer.isMouseDisabled(), xServer.isRelativeMouseMovement(), menuByController(),
+                preferences.getBoolean("hide_touch_with_external_input", true), mouseSpeed);
     }
 
     @Override
@@ -1135,6 +1154,24 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
     public void setAutoHide(boolean on) {
         preferences.edit().putBoolean("touchscreen_timeout_enabled", on).apply();
         startTouchscreenTimeout();
+    }
+
+    @Override
+    public void setHideTouchOnExternal(boolean on) {
+        preferences.edit().putBoolean("hide_touch_with_external_input", on).apply();
+        if (!on) inputControlsView.setSuppressed(false);
+    }
+
+    @Override
+    public void setMouseSpeed(float speed) {
+        mouseSpeed = speed;
+        mouseCarryX = mouseCarryY = 0;
+        preferences.edit().putFloat("mouse_speed", speed).apply();
+    }
+
+    @Override
+    public void setMenuByController(boolean on) {
+        preferences.edit().putBoolean("menu_by_controller", on).apply();
     }
 
     @Override
@@ -1224,6 +1261,9 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
                     fpsLimitChoice = Integer.parseInt(frames[1]);
                 }
             } catch (NumberFormatException ignored) {}
+            try {
+                powerPreset = Integer.parseInt(shortcut.getExtra("orionPower"));
+            } catch (NumberFormatException ignored) {}
         }
         showColor();
         xServer.setFpsLimit(fpsLimit);
@@ -1254,6 +1294,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
         if (shortcut == null) return;
         shortcut.putExtra("orionColor", colorPreset + ":" + colorStrength);
         shortcut.putExtra("orionFps", fpsLimit + ":" + fpsLimitChoice);
+        shortcut.putExtra("orionPower", String.valueOf(powerPreset));
         shortcut.putExtra("orionFg", (frameGen.getEnabled() ? "1" : "0") + ":" + frameGen.getMode() + ":" + frameGen.getMultiplier() + ":" + frameGen.getTarget() + ":" + (frameGen.getQuality() ? "1" : "0"));
         shortcut.saveData();
     }
@@ -1287,8 +1328,30 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
         return fpsLimit;
     }
 
+    private com.orion.emu.library.VulkanWrappers.Wrapper vulkanWrapper;
+    private PowerGoal powerGoal;
+    private int powerPreset = -1;
+
+    @Override
+    public PowerGoal getPower() {
+        if (powerGoal == null) powerGoal = new PowerGoal(this, new PowerGoal.Host() {
+            @Override public void hold(int framesPerSecond) { xServer.setFpsLimit(framesPerSecond < 0 ? fpsLimit : framesPerSecond); }
+            @Override public int getLimit() { return fpsLimit; }
+            @Override public void setLimit(int framesPerSecond) { keepFpsLimit(framesPerSecond); }
+            @Override public int getPreset() { return powerPreset; }
+            @Override public void setPreset(int preset) { powerPreset = preset; keepLook(); }
+        });
+        return powerGoal;
+    }
+
     @Override
     public void setFpsLimit(int framesPerSecond) {
+        if (powerGoal != null) powerGoal.playerChoseLimit();      // a limit the player chose stands over the goal's steps
+        powerPreset = -1;
+        keepFpsLimit(framesPerSecond);
+    }
+
+    private void keepFpsLimit(int framesPerSecond) {
         fpsLimit = framesPerSecond;
         if (framesPerSecond > 0) fpsLimitChoice = framesPerSecond;
         xServer.setFpsLimit(fpsLimit);
@@ -1744,6 +1807,8 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
         inputControlsView.setTouchpadView(touchpadView);
         inputControlsView.setXServer(xServer);
         inputControlsView.setVisibility(View.GONE);
+        // the controls are shown by the renderer, over the game, in the pass that draws it: as a layer of the window they cost the game GPU time
+        inputControlsView.setOverlay(new ControlsOverlay(inputControlsView, xServerView));
         rootView.addView(inputControlsView);
 
 
@@ -1920,6 +1985,15 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
             }
         }
 
+        // the wrapper of this container goes in the shared system if another one is there
+        vulkanWrapper = com.orion.emu.library.VulkanWrappers.of(graphicsDriverConfig, DXMLPolicy.isDxml(dxwrapper));
+        Log.i("GraphicsDriverExtraction", "Vulkan wrapper: " + vulkanWrapper.getId());
+        try {
+            com.orion.emu.library.VulkanWrappers.apply(this, rootDir, vulkanWrapper);
+        } catch (java.io.IOException e) {
+            Log.e("GraphicsDriverExtraction", "Could not set up the " + vulkanWrapper.getTitle() + " wrapper", e);
+        }
+
         if (!"System".equals(adrenoToolsDriverId)) {
             AdrenotoolsManager adrenotoolsManager = new AdrenotoolsManager(this);
             adrenotoolsManager.setDriverById(envVars, imageFs, adrenoToolsDriverId);
@@ -1996,12 +2070,16 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
             }
         }
 
-        envVars.put("WRAPPER_USE_BCN_CACHE", bcnConfig.get("bcnEmulationCache"));    }
+        envVars.put("WRAPPER_USE_BCN_CACHE", bcnConfig.get("bcnEmulationCache"));
+        com.orion.emu.library.VulkanWrappers.adapt(vulkanWrapper, graphicsDriverConfig, envVars, bcnEmulation, bcnLayerOn);
+    }
 
     @Override
     public boolean dispatchGenericMotionEvent(MotionEvent event) {
         // while the menu is up, sticks and wheels move through it
         if (layer != null && layer.getMenuOpen()) return super.dispatchGenericMotionEvent(event);
+
+        if (inputControlsView != null && event.isFromSource(android.view.InputDevice.SOURCE_MOUSE)) inputControlsView.onExternalInput();
 
         boolean handledByWinHandler = false;
         boolean handledByTouchpadView = false;
@@ -2037,20 +2115,49 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
 
     private final com.orion.emu.ingame.MenuChord menuChord = new com.orion.emu.ingame.MenuChord(() -> {
         if (layer.getMenuOpen()) layer.closeMenu();
-        else onBackPressed();
+        else if (menuByController()) onBackPressed();
     });
+
+    /** Whether a controller's buttons may open the in-game menu; closing it, and the touch and phone ways in, are not affected. */
+    private boolean menuByController() {
+        return preferences.getBoolean("menu_by_controller", true);
+    }
+
+    /** A keyboard that is plugged or paired, not the phone's own on-screen one. */
+    private static boolean isPhysicalKeyboard(KeyEvent event) {
+        android.view.InputDevice device = event.getDevice();
+        return device != null && !device.isVirtual() && device.getKeyboardType() == android.view.InputDevice.KEYBOARD_TYPE_ALPHABETIC;
+    }
+
+    /** Whether a key comes from a game controller, whatever the system makes of the device (some count as virtual or as keyboards). */
+    private static boolean isPadKey(KeyEvent event) {
+        int source = event.getSource();
+        return (source & android.view.InputDevice.SOURCE_GAMEPAD) == android.view.InputDevice.SOURCE_GAMEPAD
+                || (source & android.view.InputDevice.SOURCE_JOYSTICK) == android.view.InputDevice.SOURCE_JOYSTICK
+                || ExternalController.isGameController(event.getDevice());
+    }
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
 
-        menuChord.watch(event);
+        boolean fromPad = isPadKey(event);
+        boolean menuUp = layer.getMenuOpen();
+        if (inputControlsView != null && event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0 && (fromPad || isPhysicalKeyboard(event)))
+            inputControlsView.onExternalInput();
+        if (!fromPad || menuUp || menuByController()) menuChord.watch(event);
+
+        // Android makes a Back of an unused controller button (B, mostly) and of Esc: that is the game's to use, never a wish for the menu
+        if (event.getKeyCode() == KeyEvent.KEYCODE_BACK && (event.getFlags() & KeyEvent.FLAG_FALLBACK) != 0) return true;
 
         // Handle the PlayStation or Xbox Home button and Controller Back button to open the drawer
-        boolean isBackFromController = event.getKeyCode() == KeyEvent.KEYCODE_BACK && (event.getFlags() & KeyEvent.FLAG_FALLBACK) == 0;
+        boolean isBackFromController = event.getKeyCode() == KeyEvent.KEYCODE_BACK;
         if (event.getAction() == KeyEvent.ACTION_DOWN) {
             if (event.getKeyCode() == KeyEvent.KEYCODE_BUTTON_MODE || event.getKeyCode() == KeyEvent.KEYCODE_HOME || isBackFromController) {
-                onBackPressed();
-                return true;
+                if (!fromPad || menuUp || menuByController()) {
+                    Log.i("GameMenu", "menu asked by " + KeyEvent.keyCodeToString(event.getKeyCode()) + ", source 0x" + Integer.toHexString(event.getSource()));
+                    onBackPressed();
+                    return true;
+                }
             }
         }
 

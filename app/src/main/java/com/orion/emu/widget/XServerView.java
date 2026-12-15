@@ -261,6 +261,15 @@ public class XServerView extends SurfaceView implements SurfaceHolder.Callback, 
     @FastNative
     public native void nativeSetMagnifierZoom(float magnifierZoom);
 
+    /** The bitmap the touch controls are drawn into (null: none); the renderer shows it over the picture. */
+    public native void nativeSetControlsBitmap(android.graphics.Bitmap bitmap);
+    /** The rows [top, bottom) of that bitmap changed. */
+    public native void nativeUpdateControls(int top, int bottom);
+    @FastNative
+    public native void nativeShowControls(boolean shown);
+    @FastNative
+    public native void nativeNudgeControls();
+
     /** A colour preset as the 20 numbers of ColorPresets.values; null shows the picture as it is. */
     public native void nativeSetColorGrade(float[] values);
 

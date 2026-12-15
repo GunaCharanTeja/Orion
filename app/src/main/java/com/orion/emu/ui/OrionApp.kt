@@ -206,6 +206,8 @@ fun OrionApp(model: LibraryViewModel, host: Host) {
             }
         }
 
+        Snowfall(model.snowfall, Modifier.fillMaxSize())
+
         AnimatedVisibility(
             model.stack.last() == Screen.Home,
             Modifier.align(if (landscape) Alignment.CenterStart else Alignment.BottomCenter),

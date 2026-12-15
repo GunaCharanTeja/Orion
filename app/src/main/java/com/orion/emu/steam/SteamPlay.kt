@@ -21,15 +21,16 @@ class SteamPlay(context: Context) {
     private val app = context.applicationContext
     private val library = SteamLibrary(app)
 
-    /** Gives an installed game its card, once. */
-    suspend fun addToLibrary(games: GameLibrary, steam: SteamApp) {
-        if (games.games().any { it.steamApp == steam.id }) return
-        val folder = steam.installFolder() ?: return
-        val launch = steam.defaultLaunch() ?: return
-        val relative = SteamData.relativeFile(launch.executable) ?: return
-        val program = onDisk(library.folder(folder), relative)
+    /** Gives an installed game its card, once. False when there is no program to start, so that the caller can say so. */
+    suspend fun addToLibrary(games: GameLibrary, steam: SteamApp): Boolean {
+        if (games.games().any { it.steamApp == steam.id }) return true
+        val folder = steam.installFolder() ?: return false
+        val root = library.folder(folder)
+        val relative = steam.defaultLaunch()?.let { SteamData.relativeFile(it.executable) } ?: SteamData.guessProgram(root) ?: return false
+        val program = onDisk(root, relative)
         val dos = "${SteamClientFiles.WINDOWS_ROOT}\\steamapps\\common\\$folder\\${program.second.replace('/', '\\')}"
         games.addSteam(program.first, dos, steam.name, steam.id, ContainerChoice.Automatic, com.orion.emu.library.Store.pendingId(com.orion.emu.library.Store.STEAM, steam.id.toString()))
+        return true
     }
 
     /** The file a Windows path names, whatever the case of its letters, and that path as the files spell it. */

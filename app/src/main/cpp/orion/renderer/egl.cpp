@@ -2,6 +2,7 @@
 #include "../cpu_map.h"
 
 #include <cstdio>
+#include <android/bitmap.h>
 
 #define LOG_TAG "EGLRenderer"
 #define printf(...) __android_log_print(ANDROID_LOG_DEBUG, LOG_TAG, __VA_ARGS__)
@@ -299,6 +300,7 @@ EGLBoolean EGLRenderer::drawFrame() {
         renderCursor();
     
     drawShader->disable();
+    renderControls();
         
     if (!magnifierEnabled && !fullscreen) {
         glDisable(GL_SCISSOR_TEST);
@@ -495,6 +497,7 @@ void EGLRenderer::presentScene(GLuint texture, int sceneWidth, int sceneHeight) 
     if (cursorVisible)
         renderCursor();
     drawShader->disable();
+    renderControls();
     if (!magnifierEnabled && !fullscreen)
         glDisable(GL_SCISSOR_TEST);
 }
@@ -1314,6 +1317,9 @@ void EGLRenderer::destroyEGLSurface() {
 
 void EGLRenderer::destroyEGLContext() {
     frameGen.destroy();
+    controlsTexture = 0;            // the objects go with the context
+    controlsTexWidth = controlsTexHeight = 0;
+    controlsShader = nullptr;
     if (display != EGL_NO_DISPLAY && context != EGL_NO_CONTEXT)
         eglDestroyContext(display, context);
     context = EGL_NO_CONTEXT;
@@ -1357,4 +1363,151 @@ void EGLRenderer::setColorGrade(const float *values) {
         });
     }
     requestRenderer();
+}
+
+
+void EGLRenderer::setControlsBitmap(JNIEnv *jenv, jobject bitmap) {
+    {
+        std::lock_guard<std::mutex> lock(controlsLock);
+        if (controlsBitmap != nullptr)
+            jenv->DeleteGlobalRef(controlsBitmap);
+        controlsBitmap = bitmap != nullptr ? jenv->NewGlobalRef(bitmap) : nullptr;
+        std::vector<uint8_t>().swap(controlsRows);
+        controlsTop = controlsBottom = 0;
+        controlsWidth = controlsHeight = 0;
+    }
+    controlsWaiting = false;
+    requestRenderer(false);
+}
+
+// On the app's thread, right after it drew into the bitmap: the changed rows are copied out, so the render thread never reads a half-drawn picture.
+void EGLRenderer::stageControls(JNIEnv *jenv, int top, int bottom) {
+    bool soon;
+    {
+        std::lock_guard<std::mutex> lock(controlsLock);
+        if (controlsBitmap == nullptr)
+            return;
+        AndroidBitmapInfo info;
+        void *pixels = nullptr;
+        if (AndroidBitmap_getInfo(jenv, controlsBitmap, &info) != ANDROID_BITMAP_RESULT_SUCCESS || info.format != ANDROID_BITMAP_FORMAT_RGBA_8888 ||
+            AndroidBitmap_lockPixels(jenv, controlsBitmap, &pixels) != ANDROID_BITMAP_RESULT_SUCCESS)
+            return;
+        const int width = (int) info.width, height = (int) info.height;
+        if (width != controlsWidth || height != controlsHeight) {
+            // a new size: the texture is made again and filled from the whole bitmap
+            controlsWidth = width;
+            controlsHeight = height;
+            std::vector<uint8_t>().swap(controlsRows);
+            controlsTop = controlsBottom = 0;
+        } else {
+            top = std::clamp(top, 0, height);
+            bottom = std::clamp(bottom, top, height);
+            if (bottom > top) {
+                if (controlsBottom > controlsTop) {
+                    top = std::min(top, controlsTop);
+                    bottom = std::max(bottom, controlsBottom);
+                }
+                const size_t rowBytes = (size_t) width * 4;
+                controlsRows.resize((size_t) (bottom - top) * rowBytes);
+                for (int y = top; y < bottom; y++)
+                    memcpy(controlsRows.data() + (size_t) (y - top) * rowBytes, static_cast<const uint8_t *>(pixels) + (size_t) y * info.stride, rowBytes);
+                controlsTop = top;
+                controlsBottom = bottom;
+            }
+        }
+        AndroidBitmap_unlockPixels(jenv, controlsBitmap);
+        controlsWaiting = true;
+        const int64_t now = std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+        soon = now - lastFrameNs.load() < 30000000;      // a frame is on its way anyway: the game is drawing
+    }
+    if (!soon)
+        requestRenderer(false);
+}
+
+void EGLRenderer::showControls(bool shown) {
+    controlsShown = shown;
+    requestRenderer(false);
+}
+
+void EGLRenderer::nudgeControls() {
+    if (controlsWaiting.load())
+        requestRenderer(false);
+}
+
+// On the render thread, with the context current, after the picture and the cursor. Over the whole display, whatever view the picture has.
+void EGLRenderer::renderControls() {
+    lastFrameNs = std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+    if (!controlsShown.load())
+        return;
+    if (controlsShader == nullptr)
+        controlsShader = new OverlayShader();
+    if (!controlsShader->isValid())
+        return;
+
+    std::vector<uint8_t> rows;
+    int top = 0, bottom = 0, width = 0, height = 0;
+    {
+        std::lock_guard<std::mutex> lock(controlsLock);
+        if (controlsBitmap == nullptr || controlsWidth <= 0 || controlsHeight <= 0)
+            return;
+        width = controlsWidth;
+        height = controlsHeight;
+        bool whole = false;
+        if (controlsTexture == 0) {
+            glGenTextures(1, &controlsTexture);
+            glBindTexture(GL_TEXTURE_2D, controlsTexture);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+            controlsTexWidth = controlsTexHeight = 0;
+        }
+        glBindTexture(GL_TEXTURE_2D, controlsTexture);
+        if (controlsTexWidth != width || controlsTexHeight != height) {
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+            controlsTexWidth = width;
+            controlsTexHeight = height;
+            whole = true;
+        }
+        if (whole) {
+            // first time, a new size or a new context: everything, from the bitmap itself
+            AndroidBitmapInfo info;
+            void *pixels = nullptr;
+            if (AndroidBitmap_getInfo(env, controlsBitmap, &info) == ANDROID_BITMAP_RESULT_SUCCESS && AndroidBitmap_lockPixels(env, controlsBitmap, &pixels) == ANDROID_BITMAP_RESULT_SUCCESS) {
+                if (info.stride == (uint32_t) width * 4)
+                    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, width, height, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
+                else
+                    for (int y = 0; y < height; y++)
+                        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, y, width, 1, GL_RGBA, GL_UNSIGNED_BYTE, static_cast<const uint8_t *>(pixels) + (size_t) y * info.stride);
+                AndroidBitmap_unlockPixels(env, controlsBitmap);
+            }
+            std::vector<uint8_t>().swap(controlsRows);
+            controlsTop = controlsBottom = 0;
+        } else if (controlsBottom > controlsTop) {
+            rows.swap(controlsRows);
+            top = controlsTop;
+            bottom = controlsBottom;
+            controlsTop = controlsBottom = 0;
+        }
+        controlsWaiting = false;
+    }
+    if (bottom > top)
+        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, top, width, bottom - top, GL_RGBA, GL_UNSIGNED_BYTE, rows.data());
+
+    const GLboolean scissor = glIsEnabled(GL_SCISSOR_TEST);
+    glDisable(GL_SCISSOR_TEST);
+    glViewport(0, 0, surfaceWidth, surfaceHeight);
+    glEnable(GL_BLEND);
+    glBlendFuncSeparate(GL_ONE, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);       // the bitmap's colours are premultiplied
+    controlsShader->use();
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, controlsTexture);
+    glUniform1i(controlsShader->getUniformLoc("texture"), 0);
+    glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+    glBindTexture(GL_TEXTURE_2D, 0);
+    controlsShader->disable();
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    if (scissor)
+        glEnable(GL_SCISSOR_TEST);
+    applySurfaceViewport();
 }

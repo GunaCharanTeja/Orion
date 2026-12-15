@@ -76,12 +76,15 @@ data class SaveView(
     val found: List<Pair<Found, String>>,
     val backups: List<Backup>,
     val bases: SaveBases?,
+    /** Whether a second copy goes to the phone's storage, the folder chosen for it (null is the usual one) and where it goes now (null: not allowed yet). */
+    val phoneCopy: Boolean,
     val phoneFolder: String?,
+    val phoneRoot: String?,
     val played: Boolean,
 )
 
 /** One game's save backups and what is being done with them; one thing at a time. */
-class SaveModel(private val backups: SaveBackups, private val scope: CoroutineScope, private val game: () -> Game?) {
+class SaveModel(private val backups: SaveBackups, private val scope: CoroutineScope, private val resolver: android.content.ContentResolver, private val game: () -> Game?) {
     var view by mutableStateOf<SaveView?>(null)
         private set
     var doing by mutableStateOf<String?>(null)
@@ -95,7 +98,22 @@ class SaveModel(private val backups: SaveBackups, private val scope: CoroutineSc
 
     fun backUp() = run("Backing up…") { game ->
         val made = backups.backUp(game, BackupKind.MANUAL)
-        "Backed up ${files(made.manifest.files)}"
+        val said = "Backed up ${files(made.manifest.files)}"
+        when {
+            made.onPhone -> "$said to Orion's storage and the phone's storage"
+            made.phoneProblem != null -> "$said to Orion's storage. The second copy on the phone's storage was not made: ${made.phoneProblem}"
+            else -> "$said to Orion's storage"
+        }
+    }
+
+    fun import(source: android.net.Uri) = run("Importing…") { game ->
+        val made = resolver.openInputStream(source)?.use { backups.import(game, it) } ?: throw java.io.IOException("That file could not be opened.")
+        "Imported a backup of ${files(made.manifest.files)}. Tap it below to put it back."
+    }
+
+    fun export(backup: Backup, to: android.net.Uri) = run("Saving the file…") {
+        resolver.openOutputStream(to)?.use { backups.export(backup, it) } ?: throw java.io.IOException("That file could not be written.")
+        "Saved the backup to the file you chose"
     }
 
     fun restore(backup: Backup, exactly: Boolean) = run("Restoring…") { game ->
@@ -118,7 +136,8 @@ class SaveModel(private val backups: SaveBackups, private val scope: CoroutineSc
 
     fun automatic(on: Boolean) = change { _, choice -> choice.copy(automatic = on) }
 
-    fun keepIn(folder: String?) = change { _, choice ->
+    fun keepIn(copy: Boolean, folder: String?) = change { _, choice ->
+        backups.phoneCopy = copy
         backups.phoneFolder = folder
         choice
     }
@@ -157,6 +176,8 @@ class SaveModel(private val backups: SaveBackups, private val scope: CoroutineSc
     }
 
     private fun see(game: Game): SaveView {
+        // each place gets the backups the other has, which brings them back after a reinstall
+        runCatching { backups.sync(game) }
         val choice = backups.choice(game)
         val bases = backups.bases(game)
         val places = choice.places.map { place ->
@@ -164,7 +185,7 @@ class SaveModel(private val backups: SaveBackups, private val scope: CoroutineSc
             PlaceNow(place, where(place), if (file == null) Tally(0, 0, 0) else SaveArchive.measure(file))
         }
         return SaveView(
-            choice, places, backups.found(game).map { it to where(it.place) }, backups.list(game), bases, backups.phoneFolder,
+            choice, places, backups.found(game).map { it to where(it.place) }, backups.list(game), bases, backups.phoneCopy, backups.phoneFolder, backups.phoneRoot()?.path,
             game.info.lastPlayed > 0,
         )
     }
@@ -229,24 +250,49 @@ fun SaveBackupsScreen(model: LibraryViewModel, host: Host, id: String) {
             }
         }
         Asking.Folder -> ChoiceDialog(
-            "Keep backups in", listOf(false to "Orion's storage", true to "A folder on the phone"), view?.phoneFolder != null, close,
-            detail = { if (it) "Stays when Orion is removed; you can copy or sync it" else "Private to Orion, and removed with it" },
-        ) { onPhone ->
-            if (!onPhone) {
-                close()
-                saves.keepIn(null)
-            } else if (!model.fileAccess) {
-                close()
-                host.requestFileAccess()
-            } else asking = Asking.PhoneFolder
+            "Where to keep backups",
+            listOf(0 to "Orion's storage and the phone's storage", 1 to "Orion's storage only", 2 to "Orion's storage and a folder I choose"),
+            when {
+                view?.phoneCopy != true -> 1
+                view.phoneFolder != null -> 2
+                else -> 0
+            },
+            close,
+            detail = {
+                when (it) {
+                    0 -> "Recommended. The second copy, in Orion › Save backups on the phone, stays when Orion is removed"
+                    1 -> "Backups are lost if Orion is removed"
+                    else -> "The second copy goes to a folder you choose; you can copy or sync it"
+                }
+            },
+        ) { mode ->
+            when {
+                mode == 1 -> {
+                    close()
+                    saves.keepIn(false, null)
+                }
+                mode == 0 -> {
+                    close()
+                    saves.keepIn(true, null)
+                    if (!model.fileAccess) host.requestFileAccess()
+                }
+                !model.fileAccess -> {
+                    close()
+                    host.requestFileAccess()
+                }
+                else -> asking = Asking.PhoneFolder
+            }
         }
         Asking.PhoneFolder -> FolderDialog(view?.phoneFolder, close) {
             close()
-            saves.keepIn(it)
+            saves.keepIn(true, it)
         }
         is Asking.About -> BackupDialog(open.backup, close, restore = { exactly ->
             close()
             saves.restore(open.backup, exactly)
+        }, export = {
+            close()
+            host.createFile("${model.game(id)?.name.orEmpty().ifBlank { "Orion" }} saves ${open.backup.file.nameWithoutExtension}.zip") { saves.export(open.backup, it) }
         }, delete = {
             close()
             saves.delete(open.backup)
@@ -275,7 +321,7 @@ fun SaveBackupsScreen(model: LibraryViewModel, host: Host, id: String) {
                     Spacer(Modifier.height(14.dp))
                     Buttons(
                         canBackUp = idle && view?.choice?.places?.isNotEmpty() == true, canAdd = idle && view?.bases != null,
-                        backUp = { saves.backUp() }, add = { asking = Asking.Picking },
+                        backUp = { saves.backUp() }, add = { asking = Asking.Picking }, import = { host.pickFile { saves.import(it) } },
                     )
                 }
             }
@@ -307,7 +353,7 @@ fun SaveBackupsScreen(model: LibraryViewModel, host: Host, id: String) {
                 }
             }
             if (view.found.isNotEmpty()) item {
-                SettingsGroup("Written since the last start", wide) {
+                SettingsGroup("Files the game just wrote: tap one to back it up", wide) {
                     view.found.forEach { (found, where) ->
                         val add = { view.bases?.file(found.place)?.let { saves.add(listOf(it)) } ?: Unit }
                         SettingRow(
@@ -319,8 +365,8 @@ fun SaveBackupsScreen(model: LibraryViewModel, host: Host, id: String) {
                 }
             } else if (view.places.isEmpty()) item {
                 Text(
-                    if (!view.played) "Play the game once and Orion lists here what it wrote. You can also pick folders and files yourself."
-                    else "Nothing new was seen since the last start. Pick the folders and files yourself, or play and save, then come back.",
+                    if (!view.played) "How this works:\n1. Play the game and save once. Orion lists here the files it wrote.\n2. Tap + next to them, then Back up now.\n3. New phone or reinstalled Orion? Use Import a backup, then tap the backup to put it back."
+                    else "Nothing new was seen since the last start. Tap Choose what to back up and pick the game's save folders, or play, save, and come back. Have a backup file already? Import a backup.",
                     wide.padding(horizontal = 16.dp), color = InkSoft, style = MaterialTheme.typography.bodyMedium.copy(shadow = Halo),
                 )
             }
@@ -332,7 +378,17 @@ fun SaveBackupsScreen(model: LibraryViewModel, host: Host, id: String) {
                         trailing = { Toggle(view.choice.automatic) { saves.automatic(it) } },
                     )
                     SettingRow(
-                        "Keep backups in", value = view.phoneFolder?.let(SaveModel::phonePath) ?: "Orion's storage",
+                        "Keep backups in",
+                        value = when {
+                            !view.phoneCopy -> "Orion only"
+                            view.phoneFolder != null -> "Orion and a folder"
+                            else -> "Orion and phone"
+                        },
+                        detail = when {
+                            !view.phoneCopy -> "Backups are lost if Orion is removed. Tap to keep a second copy on the phone's storage too"
+                            view.phoneRoot == null -> "Tap to allow Orion to use the phone's storage for the second copy"
+                            else -> "A second copy is kept in ${SaveModel.phonePath(view.phoneRoot)}"
+                        },
                         onClick = { asking = Asking.Folder },
                     )
                 }
@@ -343,10 +399,11 @@ fun SaveBackupsScreen(model: LibraryViewModel, host: Host, id: String) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Buttons(canBackUp: Boolean, canAdd: Boolean, backUp: () -> Unit, add: () -> Unit) {
+private fun Buttons(canBackUp: Boolean, canAdd: Boolean, backUp: () -> Unit, add: () -> Unit, import: () -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         AccentButton("Back up now", enabled = canBackUp, onClick = backUp)
-        GlassButton("Add folders or files", Modifier.height(44.dp), enabled = canAdd, onClick = add)
+        GlassButton("Import a backup", Modifier.height(44.dp), enabled = canAdd, onClick = import)
+        GlassButton("Choose what to back up", Modifier.height(44.dp), enabled = canAdd, onClick = add)
     }
 }
 
@@ -359,7 +416,7 @@ private fun headline(view: SaveView?) = when {
 /** What the card says under its headline when nothing has just been done. */
 private fun hint(view: SaveView?) = when {
     view == null -> ""
-    view.choice.places.isEmpty() -> "Add where this game keeps its saves"
+    view.choice.places.isEmpty() -> "Choose the folders where this game keeps its saves, or import a backup you made before"
     view.choice.places.size == 1 -> "1 place is copied"
     else -> "${view.choice.places.size} places are copied"
 }
@@ -378,7 +435,7 @@ private fun moment(time: Long): String =
     DateUtils.formatDateTime(LocalContext.current, time, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_ABBREV_MONTH)
 
 @Composable
-private fun BackupDialog(backup: Backup, close: () -> Unit, restore: (Boolean) -> Unit, delete: () -> Unit) {
+private fun BackupDialog(backup: Backup, close: () -> Unit, restore: (Boolean) -> Unit, export: () -> Unit, delete: () -> Unit) {
     var sure by remember { mutableStateOf(false) }
     var exactly by remember { mutableStateOf(false) }
     GlassDialog(
@@ -398,6 +455,7 @@ private fun BackupDialog(backup: Backup, close: () -> Unit, restore: (Boolean) -
             "Restore puts these files back where they came from, over the ones there now. What is there now is backed up first.",
             Modifier.padding(horizontal = 8.dp, vertical = 8.dp), color = InkSoft, style = MaterialTheme.typography.bodyMedium,
         )
+        SettingRow("Save a copy as a file", detail = "To keep it elsewhere or take it to another phone; Import puts it back", onClick = export, icon = Icons.Download)
         if (backup.manifest.held.any { it.folder }) SettingRow(
             "Remove newer files", detail = if (exactly) "The folders end up exactly as they were" else "Files added since stay where they are",
             onClick = { exactly = !exactly }, trailing = { Toggle(exactly) { exactly = it } },

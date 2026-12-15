@@ -36,7 +36,7 @@ object OptionalPacks {
             name.startsWith("wowbox64-") -> "WoWBox64 ${name.removePrefix("wowbox64-")}"
             name.startsWith("box64-") -> "Box64 ${name.removePrefix("box64-")}"
             id.startsWith("wincomponents/") -> "the ${name} component"
-            else -> name
+            else -> VulkanWrappers.title(id) ?: name
         }
     }
 
@@ -48,7 +48,7 @@ object OptionalPacks {
         values.distinct().mapNotNull { value ->
             val id = idOf(value) ?: return@mapNotNull Choice(value, value)
             if (Packs.exists(context, id)) return@mapNotNull Choice(value, value)
-            val pack = manifest?.packs?.firstOrNull { it.id == id } ?: return@mapNotNull null
+            val pack = manifest?.packs?.firstOrNull { it.id == id } ?: VulkanWrappers.pack(id) ?: return@mapNotNull null
             Choice(value, "$value · ${size(pack.asset.size)} download")
         }
 
@@ -58,10 +58,9 @@ object OptionalPacks {
      */
     @JvmOverloads
     fun missing(context: Context, shortcut: Shortcut, manifest: Manifest? = ManifestStore.cached(context)): List<Pack> {
-        if (manifest == null) return emptyList()
         return neededBy(context, shortcut).distinct()
             .filter { !Packs.exists(context, it) }
-            .mapNotNull { id -> manifest.packs.firstOrNull { it.id == id } }
+            .mapNotNull { id -> manifest?.packs?.firstOrNull { it.id == id } ?: VulkanWrappers.pack(id) }
     }
 
     /** The ids of the packs that starting [shortcut] unpacks, apart from the ones that every container has. */
@@ -84,6 +83,11 @@ object OptionalPacks {
             if (draw.isNotEmpty() && !draw.contains("none") && !draw.startsWith("d7vk-")) ids += id("ddrawrapper", draw)
         }
 
+        if (!DXMLPolicy.isDxml(wrapper)) {
+            val driver = com.orion.emu.core.GraphicsDriverConfig.parseGraphicsDriverConfig(shortcut.getExtra("graphicsDriverConfig", container.graphicsDriverConfig))
+            VulkanWrappers.byId(driver[VulkanWrappers.KEY]).pack?.let { ids += it }
+        }
+
         val box = shortcut.getExtra("box64Version", container.box64Version)
         if (box.isNotEmpty() && contents.getProfileByEntryName((if (arm64ec) "wowbox64-" else "box64-") + box) == null) ids += box64(box, arm64ec)
 
@@ -103,6 +107,10 @@ object OptionalPacks {
         if (!ImageFs.find(app).isValid) return
         val packs = missing(app, shortcut)
         if (packs.isEmpty()) return
+        if (!Connection.possible(app)) {
+            val names = packs.joinToString(" and ") { "${title(it.id)} (${size(it.asset.size)})" }
+            throw IOException("$names must be downloaded before this game can start, and the phone has no internet connection. Connect to the internet and try again, or choose another version in the game's settings.")
+        }
         val index = PackIndex(File(Packs.folder(app), "index.json"))
         for (pack in packs) {
             val what = title(pack.id)

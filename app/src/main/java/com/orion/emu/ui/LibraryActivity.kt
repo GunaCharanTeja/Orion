@@ -42,6 +42,8 @@ interface Host {
     /** A video file; the address handed on stays readable after a restart. */
     fun pickVideo(onPicked: (Uri) -> Unit)
     fun pickFile(onPicked: (Uri) -> Unit)
+    /** A new file, named [name], that the player puts where they like. */
+    fun createFile(name: String, onPicked: (Uri) -> Unit)
     /** A folder Orion may write into, also after a restart. */
     fun pickFolder(onPicked: (Uri) -> Unit)
 }
@@ -259,6 +261,16 @@ class LibraryActivity : ComponentActivity(), Host {
     override fun pickFolder(onPicked: (Uri) -> Unit) {
         whenPicked = onPicked
         folder.launch(null)
+    }
+
+    private val created = registerForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+        if (uri != null) whenPicked?.invoke(uri)
+        whenPicked = null
+    }
+
+    override fun createFile(name: String, onPicked: (Uri) -> Unit) {
+        whenPicked = onPicked
+        created.launch(name)
     }
 
     override fun pickFile(onPicked: (Uri) -> Unit) {

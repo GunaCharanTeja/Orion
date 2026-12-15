@@ -40,7 +40,21 @@ object LibraryView {
         LibraryShow.LOCAL -> storeRank(game) == 3
     }
 
-    fun arrange(games: List<Game>, show: LibraryShow, sort: LibrarySort, installedFirst: Boolean): List<Game> {
+    /** Tags as typed, separated by commas: trimmed, short, no repeats (case aside), at most [MAX_TAGS]. */
+    fun parseTags(text: String): List<String> =
+        text.split(',', ';', '\n').map { it.trim().take(MAX_TAG_LENGTH) }.filter { it.isNotEmpty() }
+            .distinctBy { it.lowercase() }.take(MAX_TAGS)
+
+    /** Every tag any game has, once each, in alphabetical order. */
+    fun allTags(games: List<Game>): List<String> =
+        games.flatMap { it.info.tags }.distinctBy { it.lowercase() }.sortedWith(String.CASE_INSENSITIVE_ORDER)
+
+    fun hasTag(game: Game, tag: String?): Boolean = tag == null || game.info.tags.any { it.equals(tag, ignoreCase = true) }
+
+    const val MAX_TAGS = 12
+    const val MAX_TAG_LENGTH = 24
+
+    fun arrange(games: List<Game>, show: LibraryShow, sort: LibrarySort, installedFirst: Boolean, tag: String? = null): List<Game> {
         val name = compareBy<Game, String>(String.CASE_INSENSITIVE_ORDER) { it.name }
         val order: Comparator<Game> = when (sort) {
             LibrarySort.NAME -> name
@@ -50,6 +64,6 @@ object LibraryView {
             LibrarySort.STORE -> compareBy<Game> { storeRank(it) }.then(name)
         }
         val first = if (installedFirst) compareBy<Game> { it.pending != null }.then(order) else order
-        return games.filter { matches(it, show) }.sortedWith(first)
+        return games.filter { matches(it, show) && hasTag(it, tag) }.sortedWith(first)
     }
 }

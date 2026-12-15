@@ -6,6 +6,8 @@ import com.orion.emu.library.wineName
 import android.text.format.Formatter
 import androidx.compose.runtime.mutableIntStateOf
 import com.orion.emu.library.Footprint
+import com.orion.emu.library.OptionalPacks
+import com.orion.emu.library.VulkanWrappers
 import com.orion.emu.library.Outside
 import com.orion.emu.library.DxvkOverlay
 import com.orion.emu.container.Container
@@ -125,6 +127,7 @@ private object O {
     val dxvkHud = dx("dxvkHud", "")
 
     fun gfx(part: String, fallback: String = "") = Option("graphicsDriverConfig", part, fallback)
+    val vkWrapper = gfx("wrapper", VulkanWrappers.ORION)
     val driver = gfx("version", Setup.SYSTEM_DRIVER)
     val vulkan = gfx("vulkanVersion", "1.3")
     val shownCard = gfx("gpuName", "Device")
@@ -171,6 +174,12 @@ private object O {
     val relative = Option("relativeMouse", fallback = "1")
     val joysticks = Option("dynamicJoysticks", fallback = "0")
     val variables = Option("envVars")
+    private fun env(name: String, fallback: String) = Option("envVars", name, fallback)
+    /** Wine's ways of waiting, each a 0 or 1 in the game's variables; esync is on unless it is turned off. */
+    val esync = env("WINEESYNC", "1")
+    val winEntSync = env("WINENTSYNC", "0")
+    val wineUseNtSync = env("WINE_USE_NTSYNC", "0")
+    val protonUseNtSync = env("PROTON_USE_NTSYNC", "0")
 }
 
 private class Loaded(val setup: Setup, val choices: SetupChoices, val engine: GameEngine?)
@@ -446,17 +455,20 @@ private fun SetupEditor.Direct3DSection(model: LibraryViewModel) {
     val wrapper = this[O.wrapper]
     val dxml = wrapper == Setup.DXML
     val dxvk = wrapper.contains("dxvk")
+    val otherWrapper = VulkanWrappers.byId(this[O.vkWrapper]).id != VulkanWrappers.ORION
     SettingsGroup("Translation") {
         Pick(
             "Direct3D", O.wrapper, values("dxvk+vkd3d" to "DXVK + VKD3D", Setup.DXML to "DXML", "wined3d" to "WineD3D"),
             notes = mapOf(
                 "dxvk+vkd3d" to "Direct3D 8 to 12",
-                Setup.DXML to "Early experimental (Direct3D 8–11, Mali only)",
+                Setup.DXML to if (otherWrapper) "Needs Orion's wrapper; change it under Driver" else "Early experimental (Direct3D 8–11, Mali only)",
                 "wined3d" to "Wine's own; for very old games",
             ),
             icon = Icons.Cube,
             onPick = { picked ->
-                if (picked == Setup.DXML && this@Direct3DSection[O.wrapper] != Setup.DXML) {
+                if (picked == Setup.DXML && otherWrapper) {
+                    dialog = { DxmlNeedsOrionWrapperDialog(VulkanWrappers.byId(this@Direct3DSection[O.vkWrapper]).title, ::close) }
+                } else if (picked == Setup.DXML && this@Direct3DSection[O.wrapper] != Setup.DXML) {
                     dialog = {
                         DxmlNoticeDialog(onDismiss = ::close) {
                             set(O.wrapper, Setup.DXML)
@@ -534,16 +546,32 @@ private fun SetupEditor.Direct3DSection(model: LibraryViewModel) {
 @Composable
 private fun SetupEditor.DriverSection() {
     val dxml = this[O.wrapper] == Setup.DXML
+    val wrapper = if (dxml) VulkanWrappers.ORION_WRAPPER else VulkanWrappers.byId(this[O.vkWrapper])
+    val reads = wrapper.features
     SettingsGroup("Vulkan") {
-        if (dxml) SettingRow("Driver", detail = "DXML talks to the phone's own driver directly", value = Setup.SYSTEM_DRIVER, trailing = {}, icon = Icons.Card)
-        else Pick("Driver", O.driver, choices.drivers, icon = Icons.Card)
+        if (dxml) {
+            SettingRow("Wrapper", detail = "DXML only runs on Orion's own wrapper, with passthrough on", value = VulkanWrappers.ORION_WRAPPER.title, trailing = {}, icon = Icons.Layers)
+            SettingRow("Driver", detail = "DXML talks to the phone's own driver directly", value = Setup.SYSTEM_DRIVER, trailing = {}, icon = Icons.Card)
+        } else {
+            Pick("Wrapper", O.vkWrapper, this@DriverSection.choices.wrappers, detail = wrapper.about, icon = Icons.Layers)
+            if (wrapper.id != VulkanWrappers.ORION) SettingRow(
+                "Not made by Orion", detail = "Orion has not tested it on every phone. If a game stops at once, go back to Orion's wrapper.", trailing = {}, icon = Icons.Shield,
+            )
+            if (wrapper.id in this@DriverSection.choices.wrappersToFetch) SettingRow(
+                "Needs a download",
+                detail = if (this@DriverSection.choices.offline) "The phone has no internet now. Connect before you play: the wrapper is fetched when the game starts."
+                else "${OptionalPacks.size(wrapper.asset!!.size)}, fetched when the game starts.",
+                trailing = {}, icon = if (this@DriverSection.choices.offline) Icons.Offline else Icons.Download,
+            )
+            Pick("Driver", O.driver, choices.drivers, icon = Icons.Card)
+        }
         Pick("Vulkan version games see", O.vulkan, values("1.1" to "1.1", "1.2" to "1.2", "1.3" to "1.3"), icon = Icons.Hash)
-        PickFromMany(
+        if (VulkanWrappers.Feature.CARD in reads) PickFromMany(
             "Graphics card games see", O.shownCard,
             listOf(Choice("Device", "The phone's own")) + this@DriverSection.choices.cards.map { Choice(it, it) },
             icon = Icons.Badge,
         )
-        Pick(
+        if (VulkanWrappers.Feature.MEMORY in reads) Pick(
             "Video memory limit", O.memory, listOf(Choice("0", "None")) + listOf("512", "1024", "2048", "4096", "8192", "12288", "16384").map { Choice(it, "$it MB") },
             detail = "For a game that asks for more than the phone has",
             icon = Icons.Memory,
@@ -556,11 +584,18 @@ private fun SetupEditor.DriverSection() {
             icon = Icons.Present,
         )
         Switch("Wait for every frame", O.syncFrame, "Steadier on some games, slower", icon = Icons.Sync)
-        Switch("Don't wait for the screen", O.noPresentWait, "Turns the driver's present wait off", icon = Icons.Skip)
+        if (VulkanWrappers.Feature.PRESENT_WAIT in reads) Switch("Don't wait for the screen", O.noPresentWait, "Turns the driver's present wait off", icon = Icons.Skip)
     }
     SettingsGroup("Compatibility") {
-        Pick("Shared picture memory", O.resource, values("auto" to "Automatic", "dmabuf" to "DMA-BUF", "ahb" to "Android buffer", "opaque" to "Opaque"), icon = Icons.Link)
+        if (VulkanWrappers.Feature.SHARED_MEMORY in reads) Pick("Shared picture memory", O.resource, values("auto" to "Automatic", "dmabuf" to "DMA-BUF", "ahb" to "Android buffer", "opaque" to "Opaque"), icon = Icons.Link)
         HiddenExtensions(O.hidden, if (dxml) Setup.SYSTEM_DRIVER else this@DriverSection[O.driver])
+    }
+    for ((advanced, extras) in wrapper.extras.partition { !it.advanced }.toList().withIndex().map { (i, list) -> (i == 1) to list }) {
+        if (extras.isNotEmpty()) SettingsGroup(if (advanced) "The ${wrapper.title} wrapper, advanced" else "The ${wrapper.title} wrapper") {
+            for (extra in extras) Pick(
+                extra.title, O.gfx(extra.key, extra.default), extra.values.map { Choice(it.value, it.label) }, detail = extra.detail, icon = Icons.Sliders,
+            )
+        }
     }
 }
 
@@ -735,6 +770,18 @@ private fun SetupEditor.DriveSection() {
 @Composable
 private fun SetupEditor.VariableSection() {
     val own = Parts.read("envVars", this[O.variables])
+    val node = java.io.File("/dev/ntsync")
+    val ntsync = when {
+        node.canRead() && node.canWrite() -> "Wine's own NT synchronisation, which this phone's kernel offers"
+        node.exists() -> "This phone's kernel has /dev/ntsync but does not let apps use it"
+        else -> "Needs /dev/ntsync, which this phone's kernel does not have"
+    }
+    SettingsGroup("Waiting between threads") {
+        Switch("Esync", O.esync, "On by default; sets WINEESYNC", icon = Icons.Sync)
+        Switch("NT sync", O.winEntSync, "$ntsync; sets WINENTSYNC", icon = Icons.Sync)
+        Switch("NT sync for Wine", O.wineUseNtSync, "Sets WINE_USE_NTSYNC", icon = Icons.Sync)
+        Switch("NT sync for Proton", O.protonUseNtSync, "Sets PROTON_USE_NTSYNC", icon = Icons.Sync)
+    }
     if (setup.isGame) {
         val inherited = Parts.read("envVars", setup.containerVariables)
         if (inherited.isNotEmpty()) SettingsGroup("From the container") {

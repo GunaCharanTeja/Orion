@@ -2,6 +2,7 @@ package com.orion.emu.ui
 
 import android.view.KeyEvent
 import com.orion.emu.library.GamePlace
+import com.orion.emu.library.LibraryView
 import com.orion.emu.library.DriveC
 import com.orion.emu.library.StorageVolumes
 import android.content.Context
@@ -79,6 +80,7 @@ import androidx.compose.ui.unit.dp
 import com.orion.emu.library.ContainerChoice
 import com.orion.emu.library.Game
 import com.orion.emu.library.GameSettings
+import com.orion.emu.library.VulkanWrappers
 import com.orion.emu.library.LibraryStore
 import com.orion.emu.library.VideoLink
 import kotlinx.coroutines.Dispatchers
@@ -86,7 +88,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.io.File
 
-private enum class Sheet { NONE, MENU, CONTAINER, RESOLUTION, LIMIT, WRAPPER, DXML_NOTICE, CONTROLS, ARGUMENTS, SEARCH, RENAME, REMOVE, DELETE, TRAILER, FORGET, DXML_OVERLAY, DXVK_OVERLAY, DRIVE }
+private enum class Sheet { NONE, MENU, CONTAINER, RESOLUTION, LIMIT, WRAPPER, DXML_NOTICE, DXML_NEEDS_ORION, CONTROLS, ARGUMENTS, SEARCH, RENAME, REMOVE, DELETE, TRAILER, FORGET, DXML_OVERLAY, DXVK_OVERLAY, DRIVE, TAGS }
 
 /** The parts of a game's page that are read from files. */
 class PageFacts(val settings: GameSettings?, val achievements: String?, val offline: SteamOffline.State?, val backups: Int?, val place: GamePlace) {
@@ -386,7 +388,8 @@ private fun BackupsRow(model: LibraryViewModel, game: Game) {
         value = withContext(Dispatchers.IO) { backupCount(context, game) }
     }
     SettingRow(
-        "Save backups", value = count?.takeIf { it > 0 }?.let { if (it == 1) "1 backup" else "$it backups" },
+        "Save backups", detail = "Back up, restore or import this game's saves",
+        value = count?.takeIf { it > 0 }?.let { if (it == 1) "1 backup" else "$it backups" },
         onClick = { model.open(Screen.SaveBackups(game.id)) }, icon = Icons.Save,
     )
 }
@@ -580,6 +583,7 @@ private fun Sheets(model: LibraryViewModel, host: Host, game: Game, settings: Ga
             }, icon = Icons.Picture)
             SettingRow("Wrong or missing art?", detail = "Search for the right game", onClick = { onSheet(Sheet.SEARCH) }, icon = Icons.Find)
             SettingRow("Change trailer", onClick = { onSheet(Sheet.TRAILER) }, icon = Icons.Film)
+            SettingRow("Tags", value = game.info.tags.joinToString(", ").ifEmpty { "None" }, detail = "Your own labels, to filter the library by", onClick = { onSheet(Sheet.TAGS) }, icon = Icons.Check)
             if (game.pending == null) {
                 SettingRow("Rename", onClick = { onSheet(Sheet.RENAME) }, icon = Icons.Pencil)
                 SettingRow("Move to another container", onClick = { onSheet(Sheet.CONTAINER) }, icon = Icons.Move)
@@ -638,9 +642,11 @@ private fun Sheets(model: LibraryViewModel, host: Host, game: Game, settings: Ga
             listOf("dxvk+vkd3d" to "DXVK + VKD3D", "dxml" to "DXML (Experimental, Mali DX9–11)", "wined3d" to "WineD3D"),
             settings?.wrapper, close,
         ) { picked ->
-            if (picked == "dxml" && settings?.wrapper != "dxml") onSheet(Sheet.DXML_NOTICE)
+            if (picked == "dxml" && settings?.vulkanWrapper != VulkanWrappers.ORION && settings?.wrapper != "dxml") onSheet(Sheet.DXML_NEEDS_ORION)
+            else if (picked == "dxml" && settings?.wrapper != "dxml") onSheet(Sheet.DXML_NOTICE)
             else save { it.copy(wrapper = picked) }
         }
+        Sheet.DXML_NEEDS_ORION -> DxmlNeedsOrionWrapperDialog(VulkanWrappers.byId(settings?.vulkanWrapper ?: VulkanWrappers.ORION).title, close)
         Sheet.DXML_NOTICE -> DxmlNoticeDialog(onDismiss = close) { save { it.copy(wrapper = "dxml") } }
         Sheet.CONTROLS -> {
             val profiles = remember { model.library.controlProfiles() }
@@ -660,6 +666,10 @@ private fun Sheets(model: LibraryViewModel, host: Host, game: Game, settings: Ga
         Sheet.SEARCH -> ArtSearch(model.library::finder, game.info.title ?: game.name, close) {
             close()
             model.applyMatch(game, it)
+        }
+        Sheet.TAGS -> TextDialog("Tags", game.info.tags.joinToString(", "), "Co-op, Finished, With friends", "Save", close, allowEmpty = true) {
+            close()
+            model.setTags(game, LibraryView.parseTags(it))
         }
         Sheet.RENAME -> TextDialog("Rename", game.name, "Name", "Rename", close) {
             close()

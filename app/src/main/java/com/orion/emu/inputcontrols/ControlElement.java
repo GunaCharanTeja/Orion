@@ -75,6 +75,7 @@ public class ControlElement {
     private float scale = 1.0f;
     // Dynamic joysticks: a stick centres under the first touch and returns to its home spot on release
     private boolean dynamicActive;
+    private float anchorX, anchorY; // where the finger came down on a floating stick
     private short homeX, homeY;
     private short x;
     private short y;
@@ -407,6 +408,9 @@ public class ControlElement {
     private final RectF glassInner = new RectF();
     private final Bitmap[] glassCache = new Bitmap[2];  // normal, pressed
     private String glassCacheKey;
+    private String shapeLabel;      // the label the three flags below were worked out for
+    private boolean labelWide, labelPill, labelSmall;
+    private boolean glassSoft;      // what the cache holds: bitmaps for a software canvas, or on the GPU
 
     private static int glassWhite(float alpha) {
         return ColorUtils.setAlphaComponent(Color.WHITE, (int) Math.min(255, Math.max(0, alpha)));
@@ -426,6 +430,12 @@ public class ControlElement {
 
     private void drawGlass(Canvas canvas, Paint paint, boolean pressed, float alpha, Binding b0, String label) {
         boolean button = type == Type.BUTTON;
+        // a software canvas (the controls' own surface) cannot draw a bitmap that lives on the GPU
+        boolean soft = !canvas.isHardwareAccelerated();
+        if (soft != glassSoft) {
+            glassSoft = soft;
+            recycleGlassCache();
+        }
 
         Rect box = getBoundingBox();
         float cx = box.centerX(), cy = box.centerY();
@@ -438,18 +448,24 @@ public class ControlElement {
 
         if (button) {
             int tint = 0;
-            if (b0 == Binding.GAMEPAD_BUTTON_A || label.equals("A")) tint = GLASS_FACE_TINTS[0];
-            else if (b0 == Binding.GAMEPAD_BUTTON_B || label.equals("B")) tint = GLASS_FACE_TINTS[1];
-            else if (b0 == Binding.GAMEPAD_BUTTON_X || label.equals("X")) tint = GLASS_FACE_TINTS[2];
-            else if (b0 == Binding.GAMEPAD_BUTTON_Y || label.equals("Y")) tint = GLASS_FACE_TINTS[3];
+            // by what the button presses, not by its letter: a keyboard A is not the pad's green one
+            if (b0 == Binding.GAMEPAD_BUTTON_A) tint = GLASS_FACE_TINTS[0];
+            else if (b0 == Binding.GAMEPAD_BUTTON_B) tint = GLASS_FACE_TINTS[1];
+            else if (b0 == Binding.GAMEPAD_BUTTON_X) tint = GLASS_FACE_TINTS[2];
+            else if (b0 == Binding.GAMEPAD_BUTTON_Y) tint = GLASS_FACE_TINTS[3];
 
             // Madeira's shapes by what the button is: shoulders wide (1.6 x 0.74), Start/Select small pills (1.2 x 0.5),
             // stick clicks small circles (0.8), the rest round; each fitted inside the control's own box. A button
             // that is none of these and drawn wide in the profile (a Space key) keeps its box with rounded corners.
-            String upper = label;
-            boolean wide = WIDE_LABEL.matcher(upper).matches();
-            boolean pill = PILL_LABEL.matcher(upper).matches() || b0 == Binding.GAMEPAD_BUTTON_START || b0 == Binding.GAMEPAD_BUTTON_SELECT;
-            boolean small = SMALL_LABEL.matcher(upper).matches() || b0 == Binding.GAMEPAD_BUTTON_L3 || b0 == Binding.GAMEPAD_BUTTON_R3;
+            if (!label.equals(shapeLabel)) {
+                shapeLabel = label;
+                labelWide = WIDE_LABEL.matcher(label).matches();
+                labelPill = PILL_LABEL.matcher(label).matches();
+                labelSmall = SMALL_LABEL.matcher(label).matches();
+            }
+            boolean wide = labelWide;
+            boolean pill = labelPill || b0 == Binding.GAMEPAD_BUTTON_START || b0 == Binding.GAMEPAD_BUTTON_SELECT;
+            boolean small = labelSmall || b0 == Binding.GAMEPAD_BUTTON_L3 || b0 == Binding.GAMEPAD_BUTTON_R3;
             int bw = box.width(), bh = box.height();
             int w, h;
             float radius;
@@ -472,7 +488,7 @@ public class ControlElement {
                 recycleGlassCache();
             int state = pressed ? 1 : 0;
             if (glassCache[state] == null)
-                glassCache[state] = toGpu(makeGlass(w, h, radius, tint, pressed, alpha, text, pill));
+                glassCache[state] = keep(makeGlass(w, h, radius, tint, pressed, alpha, text, pill));
             drawGlassBitmap(canvas, glassCache[state], cx, cy);
             return;
         }
@@ -486,7 +502,7 @@ public class ControlElement {
             if (glassChanged(box.width(), box.height(), 0, 0, (int) alpha, selected, "trackpad"))
                 recycleGlassCache();
             if (glassCache[0] == null)
-                glassCache[0] = toGpu(makeGlass(box.width(), box.height(), box.height() * 0.18f, 0, false, alpha, null, false));
+                glassCache[0] = keep(makeGlass(box.width(), box.height(), box.height() * 0.18f, 0, false, alpha, null, false));
             drawGlassBitmap(canvas, glassCache[0], cx, cy);
             return;
         }
@@ -496,7 +512,7 @@ public class ControlElement {
             if (glassChanged(d, -1, 0, 0, (int) alpha, selected, "stick"))
                 recycleGlassCache();
             if (glassCache[0] == null)
-                glassCache[0] = toGpu(makeGlass(d, d, d * 0.5f, 0, false, alpha, null, false));
+                glassCache[0] = keep(makeGlass(d, d, d * 0.5f, 0, false, alpha, null, false));
             drawGlassBitmap(canvas, glassCache[0], cx, cy);
             boolean held = currentPointerId != -1;
             paint.setStyle(Paint.Style.FILL);
@@ -516,7 +532,7 @@ public class ControlElement {
             boolean down = states[i];
             int state = down ? 1 : 0;
             if (glassCache[state] == null)
-                glassCache[state] = toGpu(makeGlass(d, d, d * 0.5f, 0, down, alpha, null, false));
+                glassCache[state] = keep(makeGlass(d, d, d * 0.5f, 0, down, alpha, null, false));
             drawGlassBitmap(canvas, glassCache[state], px, py);
             // Madeira's filled triangle (arrowtriangle.*.fill), about 40 % of the button.
             canvas.save();
@@ -557,7 +573,7 @@ public class ControlElement {
             boolean down = scroller.getPressedKey() == index;
             int state = down ? 1 : 0;
             if (glassCache[state] == null)
-                glassCache[state] = toGpu(makeGlass(d, d, d * 0.5f, 0, down, alpha, null, false));
+                glassCache[state] = keep(makeGlass(d, d, d * 0.5f, 0, down, alpha, null, false));
             float kx = across ? start + step * 0.5f : box.centerX();
             float ky = across ? box.centerY() : start + step * 0.5f;
             canvas.save();
@@ -595,8 +611,10 @@ public class ControlElement {
         canvas.drawBitmap(bitmap, cx - bitmap.getWidth() * 0.5f, cy - bitmap.getHeight() * 0.5f, glassBitmapPaint);
     }
 
-    // A finished glass bitmap lives on the GPU as an immutable texture, so drawing it each frame copies nothing
-    private static Bitmap toGpu(Bitmap soft) {
+    // A finished glass bitmap lives on the GPU as an immutable texture, so drawing it each frame copies nothing; for a
+    // software canvas it stays as it is
+    private Bitmap keep(Bitmap soft) {
+        if (glassSoft) return soft;
         try {
             Bitmap hw = soft.copy(Bitmap.Config.HARDWARE, false);
             if (hw != null) { soft.recycle(); return hw; }
@@ -647,8 +665,8 @@ public class ControlElement {
             }
         }
 
-        // never fades below 'clearly there' (55 %) over the game
-        float alpha = Math.max(inputControlsView.getOverlayOpacity() * 255.0f, 255f * 0.55f);
+        // the whole look follows the player's opacity; only a tenth stays, so that a button is never lost
+        float alpha = Math.max(inputControlsView.getOverlayOpacity(), 0.1f) * 255.0f;
         drawGlass(canvas, inputControlsView.getPaint(), pressed, alpha, getBindingAt(0), type == Type.BUTTON ? getDisplayUpper() : "");
     }
 
@@ -689,34 +707,49 @@ public class ControlElement {
         return !toggleSwitch && (binding == Binding.GAMEPAD_BUTTON_L3 || binding == Binding.GAMEPAD_BUTTON_R3);
     }
 
-    // In dynamic mode a stick claims touches from its half of the screen, as long as no other control is under them
+    // In dynamic mode a stick claims touches from its half of the screen, wherever its whole circle fits clear of the
+    // other controls: a stick that stood on a button would press it as well and cover it
     private boolean claimsDynamicTouch(float x, float y) {
         if (type != Type.STICK || !inputControlsView.isDynamicJoysticks()) return false;
-        if (containsPoint(x, y)) return true;
         int w = inputControlsView.getWidth(), h = inputControlsView.getHeight();
-        if (w <= 0 || h <= 0 || y < h * 0.3f) return false;
-        boolean leftHalf = this.x < w * 0.5f;
-        if (leftHalf != (x < w * 0.5f)) return false;
-        // keep the middle band free so touch-cursor taps and relative-mouse drags still reach the game
-        if (x > w * 0.35f && x < w * 0.65f) return false;
-        return !inputControlsView.isPointOnOtherElement(this, x, y);
+        if (w <= 0 || h <= 0) return false;
+        if (!containsPoint(x, y)) {
+            if (y < h * 0.3f) return false;
+            boolean leftHalf = this.x < w * 0.5f;
+            if (leftHalf != (x < w * 0.5f)) return false;
+            // keep the middle band free so touch-cursor taps and relative-mouse drags still reach the game
+            if (x > w * 0.35f && x < w * 0.65f) return false;
+        }
+        return inputControlsView.floatingSpot(this, x, y, getBoundingBox().width() * 0.5f) != null;
     }
 
     private void startDynamic(float touchX, float touchY) {
-        Rect box = getBoundingBox();
-        float r = box.width() * 0.5f;
-        int w = inputControlsView.getWidth(), h = inputControlsView.getHeight();
+        float r = getBoundingBox().width() * 0.5f;
+        PointF spot = inputControlsView.floatingSpot(this, touchX, touchY, r);
         inputControlsView.invalidateElement(this);
         homeX = this.x;
         homeY = this.y;
-        setX((int)Mathf.clamp(touchX, r, Math.max(r, w - r)));
-        setY((int)Mathf.clamp(touchY, r, Math.max(r, h - r)));
+        // the circle stands clear of the other controls, but the stick's neutral point is where the finger came down
+        anchorX = touchX;
+        anchorY = touchY;
+        setX((int)(spot != null ? spot.x : touchX));
+        setY((int)(spot != null ? spot.y : touchY));
         currentPosition = null;
         dynamicActive = true;
     }
 
     public boolean handleTouchDown(int pointerId, float x, float y) {
-        if (currentPointerId == -1 && (containsPoint(x, y) || claimsDynamicTouch(x, y))) {
+        boolean floating = type == Type.STICK && inputControlsView.isDynamicJoysticks();
+        return claimTouch(pointerId, x, y, !floating && containsPoint(x, y));
+    }
+
+    /** A touch that landed on no other control: a stick in dynamic mode may take it and move under the finger. */
+    public boolean handleDynamicTouchDown(int pointerId, float x, float y) {
+        return claimTouch(pointerId, x, y, claimsDynamicTouch(x, y));
+    }
+
+    private boolean claimTouch(int pointerId, float x, float y, boolean hit) {
+        if (currentPointerId == -1 && hit) {
             currentPointerId = pointerId;
             if (type == Type.STICK && inputControlsView.isDynamicJoysticks() && !dynamicActive) startDynamic(x, y);
             if (type == Type.BUTTON) {
@@ -759,12 +792,11 @@ public class ControlElement {
                 currentPosition.set(x, y);
             }
             else {
-                float localX = x - boundingBox.left;
-                float localY = y - boundingBox.top;
-                float offsetX = localX - radius;
-                float offsetY = localY - radius;
+                // a floating stick measures from where the finger came down, a fixed one from the middle of its circle
+                float offsetX = dynamicActive ? x - anchorX : x - boundingBox.left - radius;
+                float offsetY = dynamicActive ? y - anchorY : y - boundingBox.top - radius;
 
-                float distance = Mathf.lengthSq(radius - localX, radius - localY);
+                float distance = Mathf.lengthSq(offsetX, offsetY);
                 if (distance > radius * radius) {
                     float angle = (float)Math.atan2(offsetY, offsetX);
                     offsetX = (float)(Math.cos(angle) * radius);
@@ -923,6 +955,11 @@ public class ControlElement {
             return true;
         }
         else return false;
+    }
+
+    /** Lets go of the finger this control is held by, if any: for a release that will never arrive. */
+    public boolean cancelTouch() {
+        return currentPointerId != -1 && handleTouchUp(currentPointerId);
     }
 
     public boolean handleTouchUp(int pointerId) {

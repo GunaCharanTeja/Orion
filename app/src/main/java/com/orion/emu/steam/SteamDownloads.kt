@@ -352,8 +352,8 @@ object SteamDownloads {
         val folderName = requireNotNull(app.installFolder()) { "Steam names no folder for this game" }
         // the DLC asked for, and what is installed already stays
         val extra = (wanted.dlc ?: emptySet()) + record?.dlc.orEmpty()
-        // the language asked for, else the one the game is in, else the player's; a game without it comes in English
-        val language = app.depotLanguage(wanted.language ?: record?.language ?: SteamLanguages.preferred(context))
+        // the language asked for, else the one the game is in, else the player's; a game that does not offer it comes in English
+        val language = app.gameLanguage(wanted.language ?: record?.language ?: SteamLanguages.preferred(context))
         val depots = app.depots(language, extra).filter { it.manifest != 0L }
         require(depots.isNotEmpty()) { "Steam lists nothing to download for Windows in this version" }
         val folder = library.place(folderName, wanted.base)
@@ -404,9 +404,11 @@ object SteamDownloads {
                 shared = borrowed.map { it.first.id to it.first.fromApp!! }, customFiles = custom, language = language, branch = app.branch,
             ),
         )
-        SteamPlay(context).addToLibrary(GameLibrary(context), app)
+        val carded = SteamPlay(context).addToLibrary(GameLibrary(context), app)
 
         return when {
+            !carded -> "Installed, but Orion found no program to start in the game's folder. Add it with Add game."
+
             wanted.verify && result.repairedFiles == 0 -> "Verified: all ${result.checkedFiles} files are correct"
             wanted.verify -> "Verified: ${result.repairedFiles} of ${result.checkedFiles} files put right (${size(result.fetchedBytes)})"
             record != null && !record.branch.equals(app.branch, true) -> "Now on " + versionName(app.branch)

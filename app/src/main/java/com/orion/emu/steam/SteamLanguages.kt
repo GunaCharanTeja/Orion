@@ -45,7 +45,7 @@ object SteamLanguages {
 
     fun choose(context: Context, key: String?) = preferences(context).edit().apply { if (key == null) remove("language") else putString("language", key) }.apply()
 
-    /** The language a new download is asked for: the choice, else the phone's. A game that lacks it falls back to English (`SteamApp.depotLanguage`). */
+    /** The language a new download is asked for: the choice, else the phone's. A game that does not offer it falls back to English (`SteamApp.gameLanguage`). */
     fun preferred(context: Context): String = chosen(context) ?: ofLocale(Locale.getDefault())
 
     /** The languages a game offers, in Steam's order; English is always among them. */

@@ -13,8 +13,10 @@ import org.json.JSONObject
  */
 object AppliedPacks {
     /** The packs that are unpacked at a game's start, in the order they go in. */
+    const val WRAPPER = "graphics_driver/wrapper.tzst"
+
     @JvmField
-    val AT_START = listOf("graphics_driver/wrapper.tzst", "layers.tzst", "graphics_driver/extra_libs.tzst", "graphics_driver/bcn_layer.tzst")
+    val AT_START = listOf(WRAPPER, "layers.tzst", "graphics_driver/extra_libs.tzst", "graphics_driver/bcn_layer.tzst")
 
     private fun record(root: File) = File(root, ".orion/applied-packs.json")
 
@@ -43,6 +45,8 @@ object AppliedPacks {
     /** Notes that the pack as it is now has been unpacked. */
     @JvmStatic
     fun mark(context: Context, root: File, id: String) {
+        // Orion's own wrapper replaces whichever other one was unpacked over it
+        if (id == WRAPPER) VulkanWrappers.forget(root)
         val all = read(root) + (id to held(context, id))
         val file = record(root)
         file.parentFile?.mkdirs()

@@ -16,6 +16,8 @@
 #include <chrono>
 #include <map>
 #include <mutex>
+#include <vector>
+#include <cstring>
 
 #include "auto_filter.hpp"
 #include "shader.hpp"
@@ -124,7 +126,22 @@ class EGLRenderer {
         void collectRenderableWindows(Window *window, int x, int y);
         void prepareDisplayTransform();                 // the magnifier / fitted view as tmpXForm2, and the scissor
         void applySurfaceViewport();
-        void selectShaders();                           // the plain or colour-graded program for this frame
+        void selectShaders();
+
+        // --- the touch controls. The app draws them into a bitmap; they are shown over the picture in the same pass that shows the game. As a layer
+        // of their own (a surface over the game) they cost the game a quarter of its speed on a Mali: every change of the layer made the compositor
+        // take a frame of its own from the same GPU.
+        std::mutex controlsLock;
+        jobject controlsBitmap = nullptr;               // global reference: the whole picture of the controls, as the app draws it
+        std::vector<uint8_t> controlsRows;              // the rows [controlsTop, controlsBottom) as the app last drew them, on their way to the texture
+        int controlsTop = 0, controlsBottom = 0;
+        int controlsWidth = 0, controlsHeight = 0;
+        std::atomic_bool controlsShown{false};
+        std::atomic<int64_t> lastFrameNs{0};            // when the last frame was drawn: a game that is drawing takes the controls along by itself
+        GLuint controlsTexture = 0;
+        int controlsTexWidth = 0, controlsTexHeight = 0;
+        OverlayShader *controlsShader = nullptr;
+        void renderControls();                           // the plain or colour-graded program for this frame
         int contextMajor = 2;
 
         // --- frame generation (frame_gen.hpp): the scene of each real frame is drawn into a shared buffer, frames between two real ones are
@@ -195,6 +212,12 @@ class EGLRenderer {
         void resume();
         void updateWindowPosition(Window *window);
         void queueEvent(std::function<void()> func);
+        // the touch controls (any thread): the bitmap they are drawn into (null: none), the rows of it that changed, whether they are shown
+        void setControlsBitmap(JNIEnv *jenv, jobject bitmap);
+        void stageControls(JNIEnv *jenv, int top, int bottom);
+        void showControls(bool shown);
+        void nudgeControls();                           // draws them now if they changed and no frame has come
+        std::atomic_bool controlsWaiting{false};        // rows staged that no frame has shown yet
         void requestRenderer(bool sceneChanged = true);     // false for a pointer move: nothing in the picture changed
         void destroyTexture(GLTexture *texture);
         void destroySurface();

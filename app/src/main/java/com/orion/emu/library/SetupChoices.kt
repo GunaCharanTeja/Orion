@@ -11,6 +11,7 @@ import com.orion.emu.core.DefaultVersion
 import com.orion.emu.core.FileUtils
 import com.orion.emu.core.GPUInformation
 import com.orion.emu.core.KeyValueSet
+import com.orion.emu.core.Packs
 import com.orion.emu.core.StringUtils
 import com.orion.emu.fexcore.FEXCorePresetManager
 import com.orion.emu.inputcontrols.InputControlsManager
@@ -61,6 +62,14 @@ class SetupChoices(context: Context, val arm64ec: Boolean) {
     val fexcorePresets: List<Choice> = FEXCorePresetManager.getPresets(app).map { Choice(it.id, it.name) }
 
     val box64Presets: List<Choice> = Box64PresetManager.getPresets("box64", app).map { Choice(it.id, it.name) }
+
+    /** The Vulkan wrappers, the ones that are not on the phone marked with the size of their download. */
+    val wrappers: List<Choice> = OptionalPacks.offer(app, VulkanWrappers.all.map { it.id }, { VulkanWrappers.byId(it).pack })
+        .map { Choice(it.value, VulkanWrappers.byId(it.value).title + it.label.removePrefix(it.value)) }
+
+    /** The wrappers that are not on the phone yet, and whether there is no way to get them now. */
+    val wrappersToFetch: Set<String> = VulkanWrappers.all.filter { it.pack != null && !Packs.exists(app, it.pack) }.map { it.id }.toSet()
+    val offline: Boolean = !Connection.possible(app)
 
     val drivers: List<Choice> = (listOf(DefaultVersion.WRAPPER) + BundledTurnip.fitting(app) + AdrenotoolsManager(app).enumarateInstalledDrivers())
         .distinct().map { Choice(it, BundledTurnip.title(it)) }

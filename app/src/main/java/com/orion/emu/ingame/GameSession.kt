@@ -13,6 +13,12 @@ data class Controls(
     val floatingSticks: Boolean,
     val touchMouse: Boolean,
     val relativeMouse: Boolean,
+    /** Whether a controller's buttons (Start and Select held, Home, Back) open this menu. */
+    val menuByController: Boolean = true,
+    /** Whether the touch buttons step aside while a controller, keyboard or mouse is used. */
+    val hideTouchOnExternal: Boolean = true,
+    /** What a captured mouse's movement is multiplied by. */
+    val mouseSpeed: Float = 1f,
 )
 
 /** Frame generation. [mode]: 0 automatic (as many as the display can show, up to [multiplier]), 1 fixed multiplier, 2 target frame rate. */
@@ -57,6 +63,9 @@ interface GameSession {
     fun setButtonsShown(shown: Boolean)
     fun setAutoHide(on: Boolean)
     fun setHaptics(on: Boolean)
+    fun setMenuByController(on: Boolean)
+    fun setHideTouchOnExternal(on: Boolean)
+    fun setMouseSpeed(speed: Float)
     fun setFloatingSticks(on: Boolean)
     fun setTouchMouse(on: Boolean)
     fun setRelativeMouse(on: Boolean)
@@ -77,6 +86,8 @@ interface GameSession {
     /** The limit the switch goes back to: the last one chosen. */
     val fpsLimitChoice: Int
     fun chooseFpsLimit(framesPerSecond: Int)
+    /** What the battery gives, the power preset and the time to play for. */
+    val power: PowerGoal
 
     /** Frame generation, changed live and remembered with the game. Only the in-game menu changes it. */
     var frameGen: FrameGenSettings

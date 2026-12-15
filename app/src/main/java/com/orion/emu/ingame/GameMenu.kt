@@ -120,7 +120,7 @@ import kotlinx.coroutines.delay
 
 /** A page that has a [parent] goes back to it, the others to the main page. */
 enum class Page(val title: String, val parent: Page? = null) {
-    MAIN(""), CONTROLS("Input controls"), HUD("Orion HUD"), SCREEN("Display"), COLOUR("Colour", SCREEN), FRAMES("Frame rate", SCREEN), FRAMEGEN("Frame generation", SCREEN), TASKS("Task Manager"), FRIENDS("Friends"), LOGS("Logs")
+    MAIN(""), CONTROLS("Input controls"), HUD("Orion HUD"), SCREEN("Display"), COLOUR("Colour", SCREEN), FRAMES("Frame rate", SCREEN), POWER("Power", SCREEN), FRAMEGEN("Frame generation", SCREEN), TASKS("Task Manager"), FRIENDS("Friends"), LOGS("Logs")
 }
 
 /** What the menu asks of the layer that holds it. */
@@ -193,6 +193,7 @@ fun GameMenu(session: GameSession, page: Page, hud: HudSettings, actions: MenuAc
                     Page.SCREEN -> ScreenPage(session, actions)
                     Page.COLOUR -> ColourPage(session)
                     Page.FRAMES -> FramesPage(session)
+                    Page.POWER -> PowerPage(session)
                     Page.FRAMEGEN -> FrameGenPage(session)
                     Page.TASKS -> TasksPage(session, actions)
                     Page.FRIENDS -> session.friends?.let { FriendsPage(it) }
@@ -248,7 +249,7 @@ private fun Modifier.madeira(radius: Dp, backing: Float): Modifier = drawWithCac
 /** The face of a touch button: exactly what the on-screen controls are drawn with. */
 private fun Modifier.touchButton(tint: Int): Modifier = drawWithCache {
     val margin = (size.minDimension * 0.12f).toInt()
-    val bitmap = Bitmap.createBitmap(size.width.toInt() + margin * 2, size.height.toInt() + margin * 2, Bitmap.Config.ARGB_8888)
+    val bitmap = Bitmap.createBitmap((size.width.toInt() + margin * 2).coerceAtLeast(1), (size.height.toInt() + margin * 2).coerceAtLeast(1), Bitmap.Config.ARGB_8888)
     val face = RectF(margin.toFloat(), margin.toFloat(), margin + size.width, margin + size.height)
     GlassPainter.paint(android.graphics.Canvas(bitmap), face, face.height() / 2, tint, 235f, false, false)
     val image = bitmap.asImageBitmap()
@@ -395,6 +396,19 @@ private fun ControlsPage(session: GameSession, actions: MenuActions) {
         SwitchRow("Touch moves the mouse", Icons.Pointer, controls.touchMouse) { then { session.setTouchMouse(it) } }
         SwitchRow("Relative mouse", Icons.Mouse, controls.relativeMouse, detail = "For games that turn the camera with the mouse") { then { session.setRelativeMouse(it) } }
     }
+    SettingsGroup("Controller, keyboard and mouse") {
+        SwitchRow(
+            "Hide touch buttons while these are used", Icons.EyeOff, controls.hideTouchOnExternal,
+            detail = "Nothing is drawn or kept up to date for them; touching the screen brings them back.",
+        ) { then { session.setHideTouchOnExternal(it) } }
+        LabelledSlider("Mouse speed", "${(controls.mouseSpeed * 100).roundToInt()} %", controls.mouseSpeed, 0.25f..3f) {
+            session.setMouseSpeed((it * 20).roundToInt() / 20f)
+        }
+        SwitchRow(
+            "Open this menu from the controller", Icons.Pad, controls.menuByController,
+            detail = "Start and Select held together, the Home button and Back. Off leaves every button to the game.",
+        ) { then { session.setMenuByController(it) } }
+    }
 }
 
 @Composable
@@ -481,6 +495,7 @@ private fun ScreenPage(session: GameSession, actions: MenuActions) {
     SettingsGroup(null) {
         SettingRow("Colour", Modifier.padReturn(Page.COLOUR.name), icon = Icons.Palette, value = preset?.let { "${it.label} ${session.colorStrength} %" } ?: "Off", onClick = { open(Page.COLOUR) })
         SettingRow("Frame rate", Modifier.padReturn(Page.FRAMES.name), icon = Icons.Timer, value = if (session.fpsLimit > 0) "${session.fpsLimit} FPS" else "No limit", onClick = { open(Page.FRAMES) })
+        SettingRow("Power", Modifier.padReturn(Page.POWER.name), icon = Icons.Sun, value = session.power.state().let { st -> if (st.goalMinutes > 0) "Play for ${duration(st.goalMinutes)}" else PowerPlan.NAMES.getOrNull(st.preset) }, onClick = { open(Page.POWER) })
         SettingRow("Frame generation", Modifier.padReturn(Page.FRAMEGEN.name), icon = Icons.Bolt, value = session.frameGen.let { if (it.enabled) "On" else "Off" }, onClick = { open(Page.FRAMEGEN) })
     }
     Label("Magnifier")
@@ -587,6 +602,60 @@ private fun FramesPage(session: GameSession) {
         FRAME_CHOICES.forEach { Pick("$it", choice == it, Modifier.weight(1f)) { choose(it) } }
     }
 }
+
+@Composable
+private fun PowerPage(session: GameSession) {
+    val power = session.power
+    var state by remember { mutableStateOf(power.state()) }
+    DisposableEffect(Unit) {
+        power.watch(true)
+        onDispose { power.watch(false) }
+    }
+    LaunchedEffect(Unit) {
+        while (true) {
+            state = power.state()
+            delay(1_000)
+        }
+    }
+    val watts = state.watts
+    SettingsGroup(null) {
+        SettingRow("Power now", icon = Icons.Bolt, value = when {
+            state.charging -> "Charging"
+            watts != null -> "%.1f W".format(Locale.US, watts)
+            else -> "Measuring"
+        }, trailing = {})
+        state.sessionWatts?.let { SettingRow("This session", icon = Icons.Timer, value = "%.1f W on average".format(Locale.US, it), trailing = {}) }
+        state.minutesLeft?.let { SettingRow("Battery lasts", icon = Icons.Sun, value = "about ${duration(it)} at this draw", detail = state.percent?.let { p -> "$p % left" }, trailing = {}) }
+    }
+    Label("Battery target")
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        PowerPlan.NAMES.forEachIndexed { index, name ->
+            Pick(name, state.preset == index, Modifier.weight(1f)) {
+                power.pick(index)
+                state = power.state()
+            }
+        }
+    }
+    val goals = PowerPlan.GOALS
+    val at = goals.indexOf(state.goalMinutes).coerceAtLeast(0)
+    LabelledSlider("Play for", if (at == 0) "Off" else duration(goals[at]), at / (goals.size - 1f), 0f..1f) {
+        val picked = goals[(it * (goals.size - 1)).roundToInt()]
+        if (picked != state.goalMinutes) {
+            power.setGoal(picked)
+            state = power.state()
+        }
+    }
+    Text("The target sets the frame rate limit, as Frame rate does, and keeps it for this game: Battery 20 FPS, Balanced 30, Max none. With a time to play for, the limit moves inside the target's range: Battery 20 to 30, Balanced 20 to 40, Max 20 to 60 and the game's own rate.", color = InkSoft, style = MaterialTheme.typography.bodySmall)
+    if (state.goalMinutes > 0) {
+        val line = if (state.cap > 0 && state.note.startsWith("Holding")) "${state.note} another ${duration(state.goalLeftMinutes)}" else state.note
+        Text(line.ifEmpty { "Measuring the draw" }, color = InkSoft, style = MaterialTheme.typography.bodySmall)
+        Text("Every 20 seconds the draw is compared with what the battery can give for the time left, and the frame rate limit moves one step. A limit you choose yourself stops it.", color = InkSoft, style = MaterialTheme.typography.bodySmall)
+    } else {
+        Text("Pick a time and Orion lowers the frame rate limit, inside the target's range, as far as it takes for the battery to last that long.", color = InkSoft, style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+private fun duration(minutes: Int): String = if (minutes < 60) "$minutes min" else if (minutes % 60 == 0) "${minutes / 60} h" else "${minutes / 60} h ${minutes % 60} min"
 
 @Composable
 private fun TasksPage(session: GameSession, actions: MenuActions) {

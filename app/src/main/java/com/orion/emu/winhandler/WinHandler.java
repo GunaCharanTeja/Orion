@@ -261,9 +261,58 @@ public class WinHandler {
         });
     }
 
+    /** Relative mouse movement still waiting in the queue; moves that arrive meanwhile join it. Guarded by [actions]. */
+    private MoveAction pendingMove;
+
+    private final class MoveAction implements Runnable {
+        int dx, dy;
+        boolean started;
+
+        MoveAction(int dx, int dy) {
+            this.dx = dx;
+            this.dy = dy;
+        }
+
+        @Override
+        public void run() {
+            sendData.rewind();
+            sendData.put(RequestCodes.MOUSE_EVENT);
+            sendData.putInt(10);
+            sendData.putInt(MouseEventFlags.MOVE);
+            sendData.putShort((short) Math.max(Short.MIN_VALUE, Math.min(Short.MAX_VALUE, dx)));
+            sendData.putShort((short) Math.max(Short.MIN_VALUE, Math.min(Short.MAX_VALUE, dy)));
+            sendData.putShort((short) 0);
+            sendData.put((byte) 1); // cursor pos feedback
+            sendPacket(CLIENT_PORT);
+        }
+    }
+
+    /**
+     * Moves the mouse by a distance. A fast mouse asks for more moves than the phone has time to send one by one:
+     * the ones that pile up while a packet is on its way travel as a single, longer move.
+     */
+    public void mouseMoveRelative(int dx, int dy) {
+        if (!initReceived || (dx == 0 && dy == 0))
+            return;
+        synchronized (actions) {
+            if (pendingMove != null && !pendingMove.started) {
+                pendingMove.dx += dx;
+                pendingMove.dy += dy;
+                return;
+            }
+            pendingMove = new MoveAction(dx, dy);
+            actions.add(pendingMove);
+            actions.notify();
+        }
+    }
+
     public void mouseEvent(int flags, int dx, int dy, int wheelDelta) {
         if (!initReceived)
             return;
+        // what comes after a click or a wheel turn must not join a move that is queued before it
+        synchronized (actions) {
+            pendingMove = null;
+        }
         addAction(() -> {
             sendData.rewind();
             sendData.put(RequestCodes.MOUSE_EVENT);
@@ -332,14 +381,19 @@ public class WinHandler {
     private void startSendThread() {
         Executors.newSingleThreadExecutor().execute(() -> {
             while (running) {
+                Runnable next;
                 synchronized (actions) {
-                    while (initReceived && !actions.isEmpty())
-                        actions.poll().run();
-                    try {
-                        actions.wait();
-                    } catch (InterruptedException e) {
+                    while (running && !(initReceived && !actions.isEmpty())) {
+                        try {
+                            actions.wait();
+                        } catch (InterruptedException e) {
+                        }
                     }
+                    next = running ? actions.poll() : null;
+                    if (next instanceof MoveAction) ((MoveAction) next).started = true;
                 }
+                // sent without the lock: the thread that queues the next input never waits for a packet to leave
+                if (next != null) next.run();
             }
         });
     }

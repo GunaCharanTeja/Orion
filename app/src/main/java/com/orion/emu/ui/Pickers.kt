@@ -51,6 +51,21 @@ fun wrapperName(id: String): String = when (id) {
 }
 
 /** Shown before switching to DXML so players know it is early experimental work. */
+/** Shown instead of switching to DXML while another Vulkan wrapper is chosen: nothing is changed behind the player's back. */
+@Composable
+fun DxmlNeedsOrionWrapperDialog(wrapperTitle: String, onDismiss: () -> Unit) {
+    GlassDialog("DXML needs Orion's wrapper", onDismiss, actions = { ButtonRow { AccentButton("OK", onClick = onDismiss) } }) {
+        Text(
+            "This game uses the $wrapperTitle wrapper. DXML only runs on Orion's own wrapper, with passthrough on, so it cannot be chosen now.",
+            Modifier.padding(horizontal = 6.dp, vertical = 5.dp), color = Ink,
+        )
+        Text(
+            "To use DXML, first choose Orion's wrapper under Driver > Wrapper.",
+            Modifier.padding(horizontal = 6.dp, vertical = 5.dp), color = InkSoft,
+        )
+    }
+}
+
 @Composable
 fun DxmlNoticeDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
     GlassDialog(

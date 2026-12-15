@@ -140,6 +140,8 @@ sealed interface ContainerChoice {
 data class GameSettings(
     val resolution: String,
     val wrapper: String,
+    /** The Vulkan wrapper chosen for the game (see [VulkanWrappers]); DXML only runs on Orion's. */
+    val vulkanWrapper: String,
     /** Orion's own overlay. */
     val overlay: Boolean,
     /** DXML's overlay: "off", "glass" or "dark". */
@@ -167,6 +169,11 @@ class GameLibrary(context: Context) {
         get() = prefs.getBoolean(KEY_ONLINE, true)
         set(value) = prefs.edit().putBoolean(KEY_ONLINE, value).apply()
 
+    /** Snow drifting over the screens. */
+    var snowfall: Boolean
+        get() = prefs.getBoolean(KEY_SNOW, true)
+        set(value) = prefs.edit().putBoolean(KEY_SNOW, value).apply()
+
     /** 0: never, 1: on unmetered networks, 2: always. */
     var trailers: Int
         get() = prefs.getInt(KEY_TRAILERS, 1)
@@ -182,6 +189,11 @@ class GameLibrary(context: Context) {
     var installedFirst: Boolean
         get() = prefs.getBoolean("view_installed_first", true)
         set(value) = prefs.edit().putBoolean("view_installed_first", value).apply()
+
+    /** The tag the library is narrowed to, or null for every game. */
+    var viewTag: String?
+        get() = prefs.getString("view_tag", null)
+        set(value) = prefs.edit().putString("view_tag", value).apply()
 
     var wideCards: Boolean
         get() = prefs.getBoolean(KEY_WIDE, false)
@@ -649,6 +661,10 @@ class GameLibrary(context: Context) {
         store.update(id) { it.copy(favourite = favourite) }
     }
 
+    fun setTags(id: String, tags: List<String>) {
+        store.update(id) { it.copy(tags = tags) }
+    }
+
     fun rename(game: Game, title: String) {
         val shortcut = shortcutOf(game) ?: return
         val wanted = DosPaths.fileName(title)
@@ -792,6 +808,9 @@ class GameLibrary(context: Context) {
         return GameSettings(
             resolution = shortcut.getExtra("screenSize", container.screenSize),
             wrapper = wrapper,
+            vulkanWrapper = VulkanWrappers.of(
+                com.orion.emu.core.GraphicsDriverConfig.parseGraphicsDriverConfig(shortcut.getExtra("graphicsDriverConfig", container.graphicsDriverConfig)), false,
+            ).id,
             overlay = shortcut.getExtra("orionOverlay").ifEmpty { overlayByDefault(container) } == "1",
             dxmlOverlay = if (config.getBoolean("dxmlHud", false)) config.get("dxmlHudTheme", "glass") else "off",
             dxvkOverlay = config.get("dxvkHud"),
@@ -1371,6 +1390,7 @@ class GameLibrary(context: Context) {
         const val DEFAULT_MARK = "orionDefault"
         const val KEY_ONLINE = "orion_online_art"
         const val KEY_TRAILERS = "orion_trailers"
+        const val KEY_SNOW = "orion_snowfall"
         const val KEY_WIDE = "orion_wide_cards"
         const val KEY_RETURN = "orion_return_to_game"
         const val KEY_RETURN_SETUP = "orion_return_to_setup"

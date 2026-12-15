@@ -112,6 +112,8 @@ data class Setup(
         var driver = next["graphicsDriverConfig"].orEmpty()
         if (driver.isNotEmpty()) {
             if (dxml) driver = Parts.put("graphicsDriverConfig", driver, "version", SYSTEM_DRIVER)
+            // Orion's wrapper is the one with no entry; DXML takes any other choice away
+            if (dxml) driver = Parts.put("graphicsDriverConfig", driver, VulkanWrappers.KEY, null)
             next["graphicsDriverConfig"] = Parts.put("graphicsDriverConfig", driver, "passthrough", if (dxml) "1" else "0")
         }
         var wrapper = next["dxwrapperConfig"].orEmpty()

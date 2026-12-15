@@ -504,6 +504,27 @@ Java_com_orion_emu_widget_XServerView_nativeSetColorGrade(JNIEnv *env, jobject t
     env->ReleaseFloatArrayElements(values, numbers, JNI_ABORT);
 }
 
+// The touch controls, drawn by the app into a bitmap and shown over the picture by the renderer (see EGLRenderer::renderControls).
+extern "C" JNIEXPORT void JNICALL
+Java_com_orion_emu_widget_XServerView_nativeSetControlsBitmap(JNIEnv *env, jobject thiz, jobject bitmap) {
+    renderer.setControlsBitmap(env, bitmap);
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_orion_emu_widget_XServerView_nativeUpdateControls(JNIEnv *env, jobject thiz, jint top, jint bottom) {
+    renderer.stageControls(env, top, bottom);
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_orion_emu_widget_XServerView_nativeShowControls(JNIEnv *env, jobject thiz, jboolean shown) {
+    renderer.showControls(shown);
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_orion_emu_widget_XServerView_nativeNudgeControls(JNIEnv *env, jobject thiz) {
+    renderer.nudgeControls();
+}
+
 // A made-up game that presents at [fps] (0 stops it), for trying frame generation without one. Debug builds only call this.
 extern "C" JNIEXPORT void JNICALL
 Java_com_orion_emu_widget_XServerView_nativeSetTestSource(JNIEnv *env, jobject thiz, jint fps, jint pattern) {

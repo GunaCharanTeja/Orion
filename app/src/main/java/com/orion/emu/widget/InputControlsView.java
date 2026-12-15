@@ -43,7 +43,7 @@ import java.util.Timer;
 import java.util.TimerTask;
 
 public class InputControlsView extends View {
-    public static final float DEFAULT_OVERLAY_OPACITY = 0.4f;
+    public static final float DEFAULT_OVERLAY_OPACITY = 0.55f;
     public static final byte MOUSE_WHEEL_DELTA = 120;
     private boolean editMode = false;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -60,7 +60,9 @@ public class InputControlsView extends View {
     private TouchpadView touchpadView;
     private XServer xServer;
     private Timer mouseMoveTimer;
+    private final Object timerLock = new Object();
     private final PointF mouseMoveOffset = new PointF();
+    private boolean suppressed;
     private static final float KEY_PRESS_THRESHOLD = 0.25f;
     private static final float KEY_RELEASE_THRESHOLD = 0.15f;
     private final Map<Binding, Boolean> keyStates = new HashMap<>();
@@ -72,6 +74,52 @@ public class InputControlsView extends View {
     private SharedPreferences preferences;
     private ControlElement stickElement;
     private boolean focusOnStick = false;
+    private ControlsOverlay overlay;
+
+    /** The overlay that shows the controls over the game in place of this view; see {@link ControlsOverlay}. */
+    public void setOverlay(ControlsOverlay overlay) {
+        this.overlay = overlay;
+    }
+
+    /** Whether the overlay, and not this view, draws the controls just now; the editor always draws them here. */
+    private boolean drawsInOverlay() {
+        return overlay != null && !editMode && overlay.isReady();
+    }
+
+    /** Shown by the overlay when this view is on screen, and by the view itself when it is being edited. */
+    private void updateOverlay() {
+        if (overlay != null) overlay.setShown(getVisibility() == VISIBLE && !editMode);
+    }
+
+    @Override
+    public void invalidate() {
+        if (drawsInOverlay()) overlay.request(null);
+        else super.invalidate();
+    }
+
+    @Override
+    protected void onVisibilityChanged(View changedView, int visibility) {
+        super.onVisibilityChanged(changedView, visibility);
+        if (changedView == this) updateOverlay();
+        // a finger still on a hidden control would hold it for ever: its release goes to a view that is gone
+        if (visibility != VISIBLE) releaseTouches();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasWindowFocus) {
+        super.onWindowFocusChanged(hasWindowFocus);
+        if (!hasWindowFocus) releaseTouches();
+    }
+
+    /**
+     * Lets go of every control a finger is on. For when the finger's release will not arrive here: the touch was
+     * cancelled, a menu or another window took the screen, or the controls were hidden or changed under the finger.
+     * Left held, a button stays pressed in the game and the control ignores every later touch.
+     */
+    public synchronized void releaseTouches() {
+        if (profile == null) return;
+        for (ControlElement element : profile.getElements()) if (element.cancelTouch()) invalidateElement(element);
+    }
 
     public boolean isFocusedOnStick() {
         return focusOnStick;
@@ -119,6 +167,8 @@ public class InputControlsView extends View {
 
     public void setEditMode(boolean editMode) {
         this.editMode = editMode;
+        updateOverlay();
+        super.invalidate();
     }
 
     public void setOverlayOpacity(float overlayOpacity) {
@@ -133,8 +183,27 @@ public class InputControlsView extends View {
         return snappingSize;
     }
 
+    /**
+     * Keeps the buttons out of the way while a controller, keyboard or mouse plays: nothing is drawn or redrawn, and
+     * touches go to the screen beneath. A touch of the screen brings them back.
+     */
+    public void setSuppressed(boolean on) {
+        if (suppressed == on) return;
+        suppressed = on;
+        if (on) releaseTouches();
+        invalidate();
+    }
+
+    /** Told of a key or a mouse movement that did not come from the screen. */
+    public void onExternalInput() {
+        if (suppressed || editMode || profile == null || getVisibility() != VISIBLE) return;
+        if (preferences == null || !preferences.getBoolean("hide_touch_with_external_input", true)) return;
+        setSuppressed(true);
+    }
+
     @Override
     protected synchronized void onDraw(Canvas canvas) {
+        if (suppressed) return;
         int width, height;
         if (stickElement != null && isFocusedOnStick()) {
             Rect boundingBox = stickElement.getBoundingBox();
@@ -152,7 +221,18 @@ public class InputControlsView extends View {
 
         snappingSize = width / 100;
         readyToDraw = true;
+        if (drawsInOverlay()) {
+            overlay.request(null);
+            return;
+        }
 
+        drawControls(canvas);
+        super.onDraw(canvas);
+    }
+
+    /** Draws everything the view shows, on its own canvas or on the overlay's. */
+    synchronized void drawControls(Canvas canvas) {
+        if (suppressed || !readyToDraw) return;
         if (editMode) drawGrid(canvas);
 
         if (stickElement != null) stickElement.draw(canvas);
@@ -167,7 +247,6 @@ public class InputControlsView extends View {
         }
         if (editMode) drawCursor(canvas);
         if (editMode && selectedElement != null) drawSelection(canvas, selectedElement);
-        super.onDraw(canvas);
     }
 
     private final Paint selectionPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -204,7 +283,8 @@ public class InputControlsView extends View {
         if (element.getType() == ControlElement.Type.TRACKPAD) return; // draws nothing that changes while it is used
         Rect r = element.getBoundingBox();
         int pad = (int) (r.width() * 0.35f) + 8;
-        postInvalidateOnAnimation(r.left - pad, r.top - pad, r.right + pad, r.bottom + pad);
+        if (drawsInOverlay()) overlay.request(new Rect(r.left - pad, r.top - pad, r.right + pad, r.bottom + pad));
+        else postInvalidateOnAnimation(r.left - pad, r.top - pad, r.right + pad, r.bottom + pad);
     }
 
     public void resetStickPosition() {
@@ -322,6 +402,7 @@ public class InputControlsView extends View {
     }
 
     public synchronized void setProfile(ControlsProfile profile) {
+        releaseTouches();
         if (profile != null) {
             this.profile = profile;
             deselectAllElements();
@@ -361,6 +442,7 @@ public class InputControlsView extends View {
      * because something else takes the input.
      */
     public void releaseHeld() {
+        releaseTouches();
         mouseMoveOffset.set(0, 0);
         WinHandler winHandler = xServer != null ? xServer.getWinHandler() : null;
         synchronized (keyStates) {
@@ -375,6 +457,9 @@ public class InputControlsView extends View {
         }
         pointerStates.clear();
         if (profile == null) return;
+        // what the touch controls had pressed or pushed is let go too, whatever they believe themselves to hold
+        profile.getGamepadState().clear();
+        if (winHandler != null) winHandler.sendGamepadState();
         for (ExternalController controller : profile.boundControllers()) {
             controller.state.clear();
             controller.remappedState.clear();
@@ -384,7 +469,12 @@ public class InputControlsView extends View {
 
     @Override
     protected void onDetachedFromWindow() {
-        if (mouseMoveTimer != null) mouseMoveTimer.cancel();
+        releaseTouches();
+        if (overlay != null) overlay.release();
+        synchronized (timerLock) {
+            if (mouseMoveTimer != null) mouseMoveTimer.cancel();
+            mouseMoveTimer = null;
+        }
         synchronized(keyStates) {
             for (Map.Entry<Binding, Boolean> entry : keyStates.entrySet()) {
                 if (entry.getValue()) xServer.injectKeyRelease(entry.getKey().keycode);
@@ -396,10 +486,12 @@ public class InputControlsView extends View {
 
     private void createMouseMoveTimer() {
         final WinHandler winHandler = xServer != null ? xServer.getWinHandler() : null;
+        synchronized (timerLock) {
         if (mouseMoveTimer == null && profile != null && winHandler != null) {
             final float cursorSpeed = profile.getCursorSpeed();
-            mouseMoveTimer = new Timer();
-            mouseMoveTimer.schedule(new TimerTask() {
+            final Timer timer = new Timer();
+            mouseMoveTimer = timer;
+            timer.schedule(new TimerTask() {
                 private float velocityX = 0;
                 private float velocityY = 0;
                 private static final float ACCELERATION = 0.2f;
@@ -418,14 +510,24 @@ public class InputControlsView extends View {
                             int dx = Math.round((velocityX / magnitude) * factor);
                             int dy = Math.round((velocityY / magnitude) * factor);
                             if (dx != 0 || dy != 0) {
-                                if (xServer.isRelativeMouseMovement()) winHandler.mouseEvent(MouseEventFlags.MOVE, dx, dy, 0);
+                                if (xServer.isRelativeMouseMovement()) winHandler.mouseMoveRelative(dx, dy);
                                 else xServer.injectPointerMoveDelta(dx, dy);
                             }
                         }
                     }
 
+                    // nothing moves the mouse any more: stop waking sixty times a second until a stick asks again
+                    if (velocityX == 0 && velocityY == 0) {
+                        synchronized (timerLock) {
+                            if (mouseMoveOffset.x == 0 && mouseMoveOffset.y == 0) {
+                                timer.cancel();
+                                if (mouseMoveTimer == timer) mouseMoveTimer = null;
+                            }
+                        }
+                    }
                 }
             }, 0, 1000 / 60);
+        }
         }
     }
 
@@ -523,14 +625,59 @@ public class InputControlsView extends View {
         return preferences != null && preferences.getBoolean("dynamic_joysticks", false);
     }
 
-    public boolean isPointOnOtherElement(ControlElement self, float x, float y) {
-        if (profile != null) for (ControlElement element : profile.getElements())
-            if (element != self && element.containsPoint(x, y)) return true;
-        return false;
+    /**
+     * Where a floating stick of [radius] can stand for a finger that came down at the touch point: as near to it as
+     * possible, with the whole circle clear of every other control (a trackpad lies under everything, so it does not
+     * count) and on the screen. Null when that would put the circle too far from the finger, so that the touch is left to
+     * the game, and never a stick drawn over a button.
+     */
+    public PointF floatingSpot(ControlElement self, float touchX, float touchY, float radius) {
+        if (profile == null || getWidth() <= 0 || getHeight() <= 0) return null;
+        float need = radius + 4 * getResources().getDisplayMetrics().density;
+        float cx = Mathf.clamp(touchX, radius, Math.max(radius, getWidth() - radius));
+        float cy = Mathf.clamp(touchY, radius, Math.max(radius, getHeight() - radius));
+        for (int pass = 0; pass < 8; pass++) {
+            boolean moved = false;
+            for (ControlElement element : profile.getElements()) {
+                if (element == self || element.getType() == ControlElement.Type.TRACKPAD) continue;
+                Rect box = element.getBoundingBox();
+                float dx = cx - Mathf.clamp(cx, box.left, box.right), dy = cy - Mathf.clamp(cy, box.top, box.bottom);
+                float distance = (float)Math.hypot(dx, dy);
+                if (distance >= need) continue;
+                if (distance > 0.001f) {
+                    cx += dx / distance * (need - distance);
+                    cy += dy / distance * (need - distance);
+                }
+                else {
+                    // the centre is inside the control: leave by the nearest side
+                    float left = cx - box.left, right = box.right - cx, top = cy - box.top, bottom = box.bottom - cy;
+                    float least = Math.min(Math.min(left, right), Math.min(top, bottom));
+                    if (least == left) cx = box.left - need;
+                    else if (least == right) cx = box.right + need;
+                    else if (least == top) cy = box.top - need;
+                    else cy = box.bottom + need;
+                }
+                moved = true;
+            }
+            cx = Mathf.clamp(cx, radius, Math.max(radius, getWidth() - radius));
+            cy = Mathf.clamp(cy, radius, Math.max(radius, getHeight() - radius));
+            if (!moved) break;
+        }
+        for (ControlElement element : profile.getElements()) {
+            if (element == self || element.getType() == ControlElement.Type.TRACKPAD) continue;
+            Rect box = element.getBoundingBox();
+            if (Math.hypot(cx - Mathf.clamp(cx, box.left, box.right), cy - Mathf.clamp(cy, box.top, box.bottom)) < radius) return null;
+        }
+        return Math.hypot(cx - touchX, cy - touchY) > radius * 0.6f ? null : new PointF(cx, cy);
     }
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
+        if (suppressed && event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+            // a finger on the screen brings the buttons back; a mouse click is left to the screen beneath
+            if (!event.isFromSource(android.view.InputDevice.SOURCE_TOUCHSCREEN)) return false;
+            setSuppressed(false);
+        }
         resetTouchscreenTimeout();
         if (editMode && readyToDraw) {
             float x = event.getX(), y = event.getY();
@@ -566,16 +713,22 @@ public class InputControlsView extends View {
                 case MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
                     float x = event.getX(actionIndex), y = event.getY(actionIndex);
                     touchpadView.setPointerButtonLeftEnabled(true);
+                    boolean onControl = false;
                     for (ControlElement element : profile.getElements()) {
                         if (element.handleTouchDown(pointerId, x, y)) {
                             handled = true;
-                            invalidateElement(element);
-                            if (preferences.getBoolean("touchscreen_haptics_enabled", true)) {
-                                Vibrator v = (Vibrator)getContext().getSystemService(Context.VIBRATOR_SERVICE);
-                                if (v != null && v.hasVibrator()) v.vibrate(VibrationEffect.createOneShot(50, VibrationEffect.DEFAULT_AMPLITUDE));
-                            }
+                            onControl |= element.getType() != ControlElement.Type.TRACKPAD;
+                            touched(element);
                         }
                         if (element.getBindingAt(0) == Binding.MOUSE_LEFT_BUTTON) touchpadView.setPointerButtonLeftEnabled(false);
+                    }
+                    // a floating stick appears only where no button is: one finger never presses two controls
+                    if (!onControl) for (ControlElement element : profile.getElements()) {
+                        if (element.handleDynamicTouchDown(pointerId, x, y)) {
+                            handled = true;
+                            touched(element);
+                            break;
+                        }
                     }
                     if (!handled) touchpadView.onTouchEvent(event);
                 }
@@ -586,13 +739,26 @@ public class InputControlsView extends View {
                         if (!handled) touchpadView.onTouchEvent(event);
                     }
                 }
-                case MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP, MotionEvent.ACTION_CANCEL -> {
+                case MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
                     for (ControlElement element : profile.getElements()) if (element.handleTouchUp(pointerId)) { handled = true; invalidateElement(element); }
                     if (!handled) touchpadView.onTouchEvent(event);
+                }
+                // a cancelled touch ends every finger at once, not only the one the event names
+                case MotionEvent.ACTION_CANCEL -> {
+                    releaseTouches();
+                    touchpadView.onTouchEvent(event);
                 }
             }
         }
         return true;
+    }
+
+    private void touched(ControlElement element) {
+        invalidateElement(element);
+        if (preferences.getBoolean("touchscreen_haptics_enabled", true)) {
+            Vibrator v = (Vibrator)getContext().getSystemService(Context.VIBRATOR_SERVICE);
+            if (v != null && v.hasVibrator()) v.vibrate(VibrationEffect.createOneShot(50, VibrationEffect.DEFAULT_AMPLITUDE));
+        }
     }
 
     private void resetTouchscreenTimeout() {
@@ -606,6 +772,7 @@ public class InputControlsView extends View {
         if (profile != null && event.getRepeatCount() == 0) {
             ExternalController controller = profile.getController(event.getDeviceId());
             if (controller != null) {
+                onExternalInput();
                 ExternalControllerBinding cb = controller.getControllerBinding(event.getKeyCode());
                 if (cb != null) {
                     handleInputEvent(controller, cb.getBinding(), event.getAction() == KeyEvent.ACTION_DOWN);

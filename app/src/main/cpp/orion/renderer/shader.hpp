@@ -134,6 +134,33 @@ class DrawableShader : public Shader {
         DrawableShader(bool graded = false);
 };
 
+// The touch controls over the picture: a bitmap of premultiplied colour laid on the whole display.
+class OverlayShader : public Shader {
+    private:
+        static constexpr const char *overlay_vert = R"GLSL(
+            attribute vec2 position;
+            varying vec2 vUV;
+
+            void main() {
+                vUV = position;
+                gl_Position = vec4(2.0 * position.x - 1.0, 1.0 - 2.0 * position.y, 0.0, 1.0);
+            }
+        )GLSL";
+
+        static constexpr const char *overlay_frag = R"GLSL(
+            precision mediump float;
+            uniform sampler2D texture;
+            varying vec2 vUV;
+
+            void main() {
+                gl_FragColor = texture2D(texture, vUV);
+            }
+        )GLSL";
+
+    public:
+        OverlayShader();
+};
+
 // The sharp upscaler for the picture that is shown larger than it is (the X screen is shown scaled to the phone's display): Snapdragon Game Super Resolution 1, mobile variant
 // (Copyright (c) 2025, Qualcomm Innovation Center, Inc., SPDX-License-Identifier: BSD-3-Clause, https://github.com/SnapdragonStudios/snapdragon-gsr), changed for this renderer:
 // the picture is the window texture, drawn with the same quad and transform as DrawableShader, and the filter is skipped where the picture is not enlarged.

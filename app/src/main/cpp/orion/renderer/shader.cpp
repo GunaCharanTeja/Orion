@@ -74,6 +74,11 @@ DrawableShader::DrawableShader(bool graded) : Shader(drawable_vert, withGrade(dr
         locateGrade();
 }
 
+OverlayShader::OverlayShader() : Shader(overlay_vert, overlay_frag) {
+    attributeLocations["position"] = glGetAttribLocation(programId, "position");
+    uniformLocations["texture"] = glGetUniformLocation(programId, "texture");
+}
+
 GsrShader::GsrShader(bool graded) : Shader(gsr_vert, withGrade(gsr_frag, graded).c_str()) {
     attributeLocations["position"] = glGetAttribLocation(programId, "position");
     uniformLocations["viewSize"] = glGetUniformLocation(programId, "viewSize");

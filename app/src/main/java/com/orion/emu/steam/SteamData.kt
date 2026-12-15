@@ -98,8 +98,16 @@ data class SteamApp(
         )
     }
 
-    /** The language of the downloaded packs: the wanted one when the app has it, else English. */
+    /** The language of the downloaded packs: the wanted one when the app has a pack for it, else English. Only picks files. */
     fun depotLanguage(wanted: String): String = if (depots.any { it.language.equals(wanted, true) }) wanted else "english"
+
+    /**
+     * The language the game is told to run in: the wanted one when the game lists it or has a pack for it, else English.
+     * Most games hold every language in their common files and pick one by what the client tells them, so this is not
+     * the language of the packs: asking for French must stay French when no file of the game is French.
+     */
+    fun gameLanguage(wanted: String): String =
+        if (languages.any { it.equals(wanted, true) } || depots.any { it.language.equals(wanted, true) }) wanted.lowercase() else "english"
 
     /**
      * The depots a Windows install takes: for Windows, for 64-bit (32-bit where an app only has those), common or in the
@@ -130,10 +138,12 @@ data class SteamApp(
 
     /** The launch entries a Windows player can pick, Steam's own order. */
     fun windowsLaunches(): List<SteamLaunch> {
-        val fits = launches.filter { l ->
-            (l.os.isBlank() || l.os.contains("windows", true)) && (l.betaKey.isEmpty() || l.betaKey.equals(branch, true)) && l.requiredDlc.isEmpty() &&
+        fun fitting(dlcOk: (SteamLaunch) -> Boolean) = launches.filter { l ->
+            (l.os.isBlank() || l.os.contains("windows", true)) && (l.betaKey.isEmpty() || l.betaKey.equals(branch, true)) && dlcOk(l) &&
                 l.type.lowercase() !in NOT_FOR_PLAYING && SteamData.relativeFile(l.executable) != null
         }
+        // a game whose every entry asks for some DLC still has a program to start: the card must not stay empty
+        val fits = fitting { it.requiredDlc.isEmpty() }.ifEmpty { fitting { true } }
         val narrow = fits.filter { it.arch != "32" }
         return narrow.ifEmpty { fits }
     }
@@ -256,6 +266,26 @@ object SteamData {
     fun folderName(raw: String): String? = raw.trim().takeIf {
         it.isNotEmpty() && it.length <= 128 && it != "." && it != ".." && !it.endsWith(".") &&
             it.none { c -> c.code < 32 || c in "\\/:*?\"<>|" }
+    }
+
+    /**
+     * The game's own program, for a game whose Steam entries name none that exists: the largest .exe within three folders
+     * that is no installer, uninstaller, redistributable or helper. Forward slashes, relative to [root].
+     */
+    fun guessProgram(root: java.io.File): String? {
+        val notTheGame = Regex("unins|setup|install|redist|dxwebsetup|dotnet|crash|report|cleanup|updater|touchup|helper", RegexOption.IGNORE_CASE)
+        var best: Pair<String, Long>? = null
+        fun walk(dir: java.io.File, prefix: String, depth: Int) {
+            for (file in dir.listFiles().orEmpty()) {
+                if (file.isDirectory) {
+                    if (depth < 3 && !file.name.startsWith(".")) walk(file, prefix + file.name + "/", depth + 1)
+                } else if (file.extension.equals("exe", true) && !notTheGame.containsMatchIn(file.name) && file.length() > (best?.second ?: -1L)) {
+                    best = prefix + file.name to file.length()
+                }
+            }
+        }
+        walk(root, "", 1)
+        return best?.first
     }
 
     /** A file inside a game's folder, with forward slashes, or null for a path that would leave it. */

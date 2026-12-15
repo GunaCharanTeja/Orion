@@ -2,6 +2,7 @@ package com.orion.emu.ui
 
 import com.orion.emu.library.LibrarySort
 import com.orion.emu.library.LibraryShow
+import com.orion.emu.library.LibraryView
 import com.orion.emu.library.Store
 import com.orion.emu.library.OwnedGame
 import kotlinx.coroutines.sync.withPermit
@@ -128,6 +129,10 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
     private suspend fun followSetup() {
         SystemSetup.state.collect { setup ->
             if (setup == null) return@collect
+            // Every start begins by checking. With the system already in place that check is not worth a full screen: it shows only if
+            // the check finds something to fetch or install (then the stage changes), or when the player asked for a reinstall.
+            if (setup.stage == SetupState.Stage.CHECKING && !setup.reinstall && install == null &&
+                withContext(Dispatchers.IO) { library.systemReady() }) return@collect
             val shown = Install(
                 setup.first, running = setup.running, failed = setup.stage == SetupState.Stage.FAILED, percent = setup.percent,
                 label = setup.label, problem = setup.problem, asking = setup.stage == SetupState.Stage.ASKING,
@@ -500,6 +505,15 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
 
     val library = GameLibrary(application)
 
+    /** Snow over the screens; the setting is kept in the library's preferences. */
+    var snowfall by mutableStateOf(library.snowfall)
+        private set
+
+    fun showSnowfall(on: Boolean) {
+        snowfall = on
+        library.snowfall = on
+    }
+
     var games by mutableStateOf<List<Game>?>(null)
         private set
 
@@ -569,11 +583,14 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         private set
     var sort by mutableStateOf(library.viewSort)
         private set
+    var tag by mutableStateOf(library.viewTag)
+        private set
     var installedFirst by mutableStateOf(library.installedFirst)
         private set
 
     fun chooseShow(value: LibraryShow) { show = value; library.viewShow = value }
     fun chooseSort(value: LibrarySort) { sort = value; library.viewSort = value }
+    fun chooseTag(value: String?) { tag = value; library.viewTag = value }
     fun chooseInstalledFirst(value: Boolean) { installedFirst = value; library.installedFirst = value }
     var browsing by mutableStateOf<File?>(null)
 
@@ -987,7 +1004,11 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
 
     private suspend fun reload() {
         try {
-            val (system, installed, boxes) = withContext(Dispatchers.IO) { Triple(library.systemReady(), library.games(), library.containers()) }
+            val (system, installed, boxes) = withContext(Dispatchers.IO) {
+                val ready = library.systemReady()
+                if (ready) runCatching { giveSteamCards() }
+                Triple(ready, library.games(), library.containers())
+            }
             // the games the accounts own and the phone does not hold sit among the others, with the same pictures and page
             val waiting = if (!system) emptyList() else withContext(Dispatchers.IO) {
                 val all = runCatching { ownedGames(installed) }.getOrDefault(emptyList())
@@ -1019,6 +1040,16 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
     }
 
     /** The games Epic and GOG list for the signed-in accounts (as last read), less those already on the phone. */
+    /** A Steam game that finished installing without a card (its program was not found then) gets one, or it would be nowhere. */
+    private suspend fun giveSteamCards() {
+        val app = getApplication<android.app.Application>()
+        val steam = SteamLibrary(app)
+        val busy = SteamDownloads.state.value.filterValues { it.unfinished }.keys
+        val missing = steam.installed().keys - library.games().mapNotNull { it.steamApp }.toSet() - busy
+        if (missing.isEmpty()) return
+        for (game in steam.cached().filter { it.id in missing }) runCatching { SteamPlay(app).addToLibrary(library, game) }
+    }
+
     private fun ownedGames(installed: List<Game>): List<OwnedGame> {
         val app = getApplication<android.app.Application>()
         val epicInstalls = com.orion.emu.epic.EpicDownloads.installs(app).value
@@ -1261,6 +1292,12 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
 
     fun favourite(game: Game) = task(null) { io { library.setFavourite(game.id, !game.info.favourite) } }
 
+    fun setTags(game: Game, tags: List<String>) = task(null) {
+        io { library.setTags(game.id, tags) }
+        // a filter on a tag nothing has any more would show an empty library with no way to see why
+        if (tag != null && game.info.tags.any { it.equals(tag, true) } && tags.none { it.equals(tag, true) } && games.orEmpty().none { it.id != game.id && LibraryView.hasTag(it, tag) }) chooseTag(null)
+    }
+
     fun rename(game: Game, title: String) = task(null) {
         io {
             library.rename(game, title)
@@ -1276,7 +1313,7 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
 
     /** A game's save backups; kept here so that leaving the page does not stop a copy half way. */
     fun saves(id: String): SaveModel = saveModels.getOrPut(id) {
-        SaveModel(com.orion.emu.saves.SaveBackups(getApplication()), viewModelScope) { library.games().firstOrNull { it.id == id } }
+        SaveModel(com.orion.emu.saves.SaveBackups(getApplication()), viewModelScope, getApplication<android.app.Application>().contentResolver) { library.games().firstOrNull { it.id == id } }
     }
 
     /** A game's cloud saves; kept here so that leaving the page does not stop a transfer half way. */

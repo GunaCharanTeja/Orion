@@ -82,7 +82,7 @@ enum class DriverSource(
                     if (!url.startsWith("https://github.com/") || !takes(file)) continue
                     found += offer(
                         file.removeSuffix(".zip").removeSuffix(".adpkg").removeSuffix("-adrenotools").removeSuffix("-Android")
-                            .replace("panvk_faux123_", "PanVK faux123 ").replace("turnip_faux123_", "Turnip faux123 "),
+                            .replace("panvk_faux123_universal_", "PanVK faux123 ").replace("panvk_faux123_", "PanVK faux123 ").replace("turnip_faux123_", "Turnip faux123 "),
                         url, asset.optLong("size"), asset.optString("updated_at").take(10), entry.optBoolean("prerelease"), chip,
                     )
                 }
@@ -97,8 +97,8 @@ enum class DriverSource(
         PANVK_FAMILIES -> file.startsWith("PanVK-") && file.endsWith("-Android.zip")
         BANNERS_TURNIP -> file.startsWith("Turnip-") && !file.endsWith("-Linux.zip") && !file.endsWith("-Wayland.zip")
         WINNATIVE -> file.startsWith("WN-Turnip-")
-        // one package for all the chips it names; the first releases were for single handhelds
-        PANVK_FAUX123 -> file.startsWith("panvk_faux123_v") && file.endsWith(".adpkg.zip")
+        // one package for all the chips it names (named "..._universal_v2.0.0" from 2.0.0 on); the first releases were for single handhelds
+        PANVK_FAUX123 -> (file.startsWith("panvk_faux123_v") || file.startsWith("panvk_faux123_universal_v")) && file.endsWith(".adpkg.zip")
         TURNIP_FAUX123 -> file.startsWith("turnip_faux123_") && file.endsWith(".adpkg.zip")
         LISTED, STEVENMXZ, WHITEBELYASH, WEABCHAN, PANVK_FRISTONERR -> true
     }

@@ -367,7 +367,7 @@ internal fun GameDialog(
     val dlcs = remember(shown) { shown.dlcs() }
     val have = record?.dlc.orEmpty()
     val languages = remember(game) { SteamLanguages.offered(game.languages) }
-    val languageNow = shown.depotLanguage(record?.language ?: language ?: steam.preferredLanguage())
+    val languageNow = shown.gameLanguage(record?.language ?: language ?: steam.preferredLanguage())
     val context = androidx.compose.ui.platform.LocalContext.current
 
     fun openCard() {

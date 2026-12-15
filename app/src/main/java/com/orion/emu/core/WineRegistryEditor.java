@@ -209,6 +209,8 @@ public class WineRegistryEditor implements Closeable {
             if (createKeyIfNotExist) {
                 keyLocation = createKey(key);
             } else return;
+            // creating the key failed (disk full or unreadable file): nothing to write into
+            if (keyLocation == null) return;
         }
 
         Location valueLocation = getValueLocation(keyLocation, name);

@@ -149,6 +149,9 @@ fun SettingsScreen(model: LibraryViewModel, host: Host, landscape: Boolean, padd
                     },
                     value = if (waiting > 0) "$waiting new" else null,
                 )
+                SettingRow("Snowfall", detail = "Snow drifting over the screens; off when the phone saves battery", trailing = {
+                    Toggle(model.snowfall) { model.showSnowfall(it) }
+                }, icon = Icons.Sun)
                 SettingRow("Orion in the sky", detail = "Where it stands now, and a whole day of it", icon = Icons.Constellation, onClick = { sky = true })
                 SettingRow("Credits and licences", detail = "Built on Winlator; game detection adapted from DroidDeck", onClick = { credits = true }, icon = Icons.Heart)
             }
