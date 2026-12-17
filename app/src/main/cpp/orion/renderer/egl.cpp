@@ -951,7 +951,7 @@ void EGLRenderer::renderDrawable(Drawable *drawable, int x, int y, bool isWindow
     if (drawable->glTexture) {
         XForm::set(tmpXForm1, x, y, drawable->width, drawable->height);
         XForm::multiply(tmpXForm1, tmpXForm1, tmpXForm2);
-        renderDrawable(drawable->glTexture.get(), 6, tmpXForm1, isWindow, !drawable->isDirectContent && drawable->format == AHARDWAREBUFFER_FORMAT_R8G8B8A8_UNORM, drawable->width, drawable->height);
+        renderDrawable(drawable->glTexture.get(), 6, tmpXForm1, isWindow, drawable->isDirectContent ? drawable->swapRB : drawable->format == AHARDWAREBUFFER_FORMAT_R8G8B8A8_UNORM, drawable->width, drawable->height);
     }
 }
 

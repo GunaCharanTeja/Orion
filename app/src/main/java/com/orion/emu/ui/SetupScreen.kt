@@ -91,6 +91,7 @@ private enum class Section(val title: String, val icon: ImageVector, val inGame:
     SOUND("Sound", Icons.Speaker),
     PROCESSOR("Processor", Icons.Cpu),
     WINE("Wine", Icons.Wine),
+    LOGS("Logs", Icons.Terminal),
     DRIVES("Drives", Icons.Disk, inGame = false),
     VARIABLES("Variables", Icons.Braces),
 }
@@ -166,6 +167,8 @@ private object O {
     val mouseWarp = Option("mouseWarp", fallback = "disable")
     val desktop = Option("desktopTheme", fallback = "LIGHT,IMAGE,#0277bd")
     val drives = Option("drives")
+
+    fun log(part: String, fallback: String = "default") = Option("logConfig", part, fallback)
 
     val arguments = Option("execArgs")
     val tell = Option("tellResolution", fallback = "1")
@@ -282,6 +285,7 @@ private fun Page(model: LibraryViewModel, host: Host, editor: SetupEditor, engin
                             Section.SOUND -> editor.SoundSection(model, host)
                             Section.PROCESSOR -> editor.ProcessorSection()
                             Section.WINE -> editor.WineSection(model, host)
+                            Section.LOGS -> editor.LogSection()
                             Section.DRIVES -> editor.DriveSection()
                             Section.VARIABLES -> editor.VariableSection()
                         }
@@ -445,7 +449,7 @@ private fun SetupEditor.DisplaySection(model: LibraryViewModel) {
         Pick("Scaling", O.filter, values("linear" to "Smooth", "nearest" to "Sharp pixels"), icon = Icons.Pixels)
     }
     SettingsGroup("Compatibility") {
-        Pick("Colour order", O.surface, values("bgra8" to "BGRA", "rgba8" to "RGBA"), detail = "Red and blue swapped", icon = Icons.Drop)
+        Pick("Colour order", O.surface, values("bgra8" to "Automatic", "rgba8" to "RGBA"), detail = "Automatic is right for every wrapper; try RGBA only if red and blue look swapped", icon = Icons.Drop)
         Switch("Software display", O.software, "Shared memory instead of DRI3; for a picture that stays black or broken", icon = Icons.Cpu)
     }
 }
@@ -666,6 +670,72 @@ private fun SetupEditor.ProcessorSection() {
             Cores("Cores for 64-bit programs", O.cores, detail = "Unless a game sets its own", icon = Icons.Cpu)
             Cores("Cores for 32-bit programs", O.cores32, detail = "Unless a game sets its own", icon = Icons.Cpu)
         }
+    }
+}
+
+/** Levels the same way for DXVK, VKD3D-Proton and Wine's own errors; the names are the ones the programs read. */
+private val DXVK_LEVELS = values(
+    "default" to "As it is", "none" to "Nothing", "error" to "Errors", "warn" to "Warnings", "info" to "Information", "debug" to "Debug", "trace" to "Everything",
+)
+private val VKD3D_LEVELS = values(
+    "default" to "As it is", "none" to "Nothing", "err" to "Errors", "warn" to "Warnings", "fixme" to "Missing features", "info" to "Information", "trace" to "Everything",
+)
+
+@Composable
+private fun SetupEditor.LogSection() {
+    val off = this[O.log("off", "0")] == "1"
+    val wrapper = this[O.wrapper]
+    SettingsGroup("Logging") {
+        Switch(
+            "No logging at all", O.log("off", "0"), "Nothing is logged for this one: no log page, no files, nothing kept for a crash report, whatever else is set",
+            icon = Icons.Block,
+        )
+    }
+    if (off) return
+    SettingsGroup("Wine") {
+        Pick(
+            "Wine log", O.log("wine"), values("default" to "As in Settings", "off" to "Nothing", "errors" to "Errors only"),
+            detail = "What Wine itself prints; the channels are chosen in Settings, Troubleshooting", icon = Icons.Terminal,
+        )
+    }
+    if (wrapper == "dxvk+vkd3d") SettingsGroup("DXVK and VKD3D-Proton") {
+        Pick("DXVK log", O.log("dxvk"), DXVK_LEVELS, detail = "Direct3D 8 to 11", icon = Icons.Terminal)
+        Pick("VKD3D-Proton log", O.log("vkd3d"), VKD3D_LEVELS, detail = "Direct3D 12", icon = Icons.Terminal)
+        Pick("VKD3D-Proton shader log", O.log("vkd3dShader"), VKD3D_LEVELS, icon = Icons.Terminal)
+    }
+    if (wrapper == Setup.DXML) SettingsGroup("DXML") {
+        Pick(
+            "DXML log", O.log("dxml"), values("default" to "Off", "log" to "Calls and errors", "stats" to "Frame times", "both" to "Both"),
+            detail = "Calls and errors slow a game down a little", icon = Icons.Terminal,
+        )
+    }
+    SettingsGroup("Vulkan wrapper") {
+        Pick(
+            "Wrapper log", O.log("wrapper"),
+            values("default" to "Off", "error" to "Errors", "info" to "Information", "shader" to "Shaders too", "validation" to "Validation too", "bcn" to "BC textures too"),
+            detail = "Written by the wrapper itself; slows a game down", icon = Icons.Terminal,
+        )
+    }
+    SettingsGroup("Processor") {
+        Pick(
+            "FEXCore log", O.log("fex"), values("default" to "As it is", "off" to "Off", "on" to "On"),
+            detail = "For 64-bit games, and for 32-bit games that run with FEXCore", icon = Icons.Cpu,
+        )
+        Pick(
+            "Box64 log", O.log("box64"), values("default" to "As in Settings", "off" to "Off", "info" to "Information", "debug" to "Debug", "dump" to "Everything"),
+            detail = "For 64-bit programs on a Box64 Wine, and for 32-bit games that run with Box64", icon = Icons.Cpu,
+        )
+        Pick(
+            "Box64 dynamic recompiler log", O.log("box64Dynarec"), values("default" to "As it is", "off" to "Off", "info" to "Information", "debug" to "Debug", "verbose" to "Everything"),
+            icon = Icons.Cpu,
+        )
+        Switch("Show where Box64 crashes", O.log("box64Crash", "0"), "Writes the place and the calls that led to it", icon = Icons.Lines)
+    }
+    SettingsGroup("Files") {
+        Switch(
+            "Write logs to files", O.log("files", "0"), "DXVK, VKD3D-Proton, DXML and the wrapper write their own files in the Orion folder, under logs",
+            icon = Icons.Save,
+        )
     }
 }
 

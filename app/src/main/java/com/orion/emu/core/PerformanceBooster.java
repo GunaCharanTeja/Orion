@@ -143,15 +143,23 @@ public class PerformanceBooster {
         if (!running) return;
         running = false;
         if (handler != null) handler.removeCallbacksAndMessages(null);
+        // The tick may be inside reportActualWorkDuration right now: closing the session under it aborts the whole app
+        // in the system's performance-hint library (crash reports: "pure virtual function called", "vector out_of_range").
+        // So the thread is finished first, and the session closed only after that.
+        boolean tickFinished = true;
+        if (thread != null) {
+            thread.quitSafely();
+            try { thread.join(1000); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+            tickFinished = !thread.isAlive();
+            thread = null;
+        }
         if (session != null) {
-            try { session.close(); } catch (Throwable ignored) {}
+            if (tickFinished) {
+                try { session.close(); } catch (Throwable ignored) {}
+            }
             session = null;
         }
         setSpinners(new int[0]);
-        if (thread != null) {
-            thread.quitSafely();
-            thread = null;
-        }
         sessionTids = new int[0];
         previousTicks.clear();
         hintInUse = false;

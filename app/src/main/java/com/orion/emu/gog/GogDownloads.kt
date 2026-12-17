@@ -194,8 +194,8 @@ object GogDownloads {
         val wanted = extras ?: before?.extras.orEmpty()
         val plan = installer.plan(product, title, preferredLanguages(), language, { flag.get() }, wanted)
         val adding = extras != null && before?.finished == true
-        // a game that is there (an update, a repair, extra content, one that was begun) goes on in its own folder
-        val installed = if (verify || adding || before?.finished == false) before?.path?.let(::File)?.takeIf { it.isDirectory } else null
+        // a game that is there (an update, a repair, extra content, one that was begun, one whose card was removed) goes on in its own folder
+        val installed = if (before != null) before.path?.let(::File)?.takeIf { it.isDirectory } else null
         val target = installed ?: File(root(app), plan.folder)
         target.mkdirs()
         val room = StatFs(target.path).availableBytes

@@ -47,7 +47,7 @@ object Parts {
     }
 
     /** The stored values a game copies whole although it may want only one entry of them. */
-    val PARTED = setOf("eglConfig", "dxwrapperConfig", "graphicsDriverConfig", "bcnConfig", "wincomponents")
+    val PARTED = setOf("eglConfig", "dxwrapperConfig", "graphicsDriverConfig", "bcnConfig", "wincomponents", "logConfig")
 
     /** [text] with [part] set to [value], or without it for null. The other entries keep their order. */
     fun put(field: String, text: String, part: String, value: String?): String {

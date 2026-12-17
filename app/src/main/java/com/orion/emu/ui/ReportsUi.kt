@@ -21,7 +21,8 @@ import java.util.Date
 /** What a report holds and what it never does; one text for the question and for the page, and true to what [Reports] does. */
 private const val SENDS = "A report holds: what went wrong (an error's trace, or how a game's program ended), the last lines the " +
     "game and Orion printed, the Orion version, the phone's make, model, chip and Android version, and the names of the " +
-    "Wine, driver and translator versions in use."
+    "Wine, driver, wrapper and translator versions in use and which log options were on. Where you turned on log files " +
+    "for a game, the end of the files DXVK, VKD3D-Proton, DXML and the wrapper wrote are in it too."
 private const val NEVER = "It never holds: sign-ins or accounts, names, addresses, your files or saves, or your library. Where " +
     "something like that stood in a log line, it is cut out before the report is made. Nothing identifies you or your phone."
 

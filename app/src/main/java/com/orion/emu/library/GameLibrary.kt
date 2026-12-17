@@ -945,6 +945,7 @@ class GameLibrary(context: Context) {
         "startupSelection" to c.startupSelection.toString(),
         "wincomponents" to over("wincomponents", Container.DEFAULT_WINCOMPONENTS, c.winComponents),
         "blockNetwork" to c.getExtra("blockNetwork", "0"),
+        "logConfig" to c.getExtra("logConfig", ""),
         "envVars" to c.envVars,
         "drives" to c.drives,
         "desktopTheme" to c.desktopTheme,
@@ -995,6 +996,7 @@ class GameLibrary(context: Context) {
                 "startupSelection" -> c.startupSelection = value.toByte()
                 "wincomponents" -> c.winComponents = value
                 "blockNetwork" -> c.putExtra("blockNetwork", value)
+                "logConfig" -> c.putExtra("logConfig", value)
                 "envVars" -> c.envVars = value
                 "drives" -> c.drives = value
                 "desktopTheme" -> c.desktopTheme = value
@@ -1410,12 +1412,12 @@ class GameLibrary(context: Context) {
         const val KEY_BUNDLED_DRIVERS = "orion_drivers_turnip27"
         const val OLD_DXVK_HUD = "devinfo,fps,frametimes,gpuload,version,api"
         const val NOT_SET = "\u0000"
-        val COMBINED = setOf("eglConfig", "graphicsDriverConfig", "bcnConfig", "wincomponents")
+        val COMBINED = setOf("eglConfig", "graphicsDriverConfig", "bcnConfig", "wincomponents", "logConfig")
         val CONTAINER_ONLY = setOf("name", "cpuListWoW64", "drives", "desktopTheme", "mouseWarp", "wineVersion")
         val OVERRIDES = listOf(
             "screenSize", "dxwrapper", "dxwrapperConfig", "graphicsDriverConfig", "controlsProfile", "execArgs", "tellResolution",
             "fullscreenStretched", "eglConfig", "graphicsDriver", "bcnConfig", "audioDriver", "midiSoundFont", "emulator", "fexcoreVersion",
-            "fexcorePreset", "box64Version", "box64Preset", "cpuList", "lc_all", "startupSelection", "wincomponents", "blockNetwork",
+            "fexcorePreset", "box64Version", "box64Preset", "cpuList", "lc_all", "startupSelection", "wincomponents", "blockNetwork", "logConfig",
             "envVars", "simTouchScreen", "relativeMouse", "dynamicJoysticks", "orionOverlay",
         )
     }

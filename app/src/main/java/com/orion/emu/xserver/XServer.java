@@ -91,6 +91,14 @@ public class XServer {
         return this.surfaceFormat;
     }
 
+    /**
+     * Whether a buffer a wrapper hands over, declared RGBA, is read with red and blue swapped. Whatever wrapper fills it, the buffer's
+     * own format decides, as in Winlator Mali, so colours are right without a choice; the colour order RGBA in the settings turns it off.
+     */
+    public boolean isRgbaDirectContentBgr() {
+        return this.surfaceFormat != HardwareBuffer.RGBA_8888;
+    }
+
     /** True when the display uses shared memory and PutImage only: DRI3 and GLX are not offered to clients. */
     public boolean isSoftwareDisplay() {
         return this.softwareDisplay;

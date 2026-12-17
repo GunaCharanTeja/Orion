@@ -61,15 +61,20 @@ class GameLog(context: Context, executable: String) : Callback<String> {
         copy = emptyList()
     }
 
-    private companion object {
-        const val KEPT = 2_000
+    companion object {
+        private const val KEPT = 2_000
 
-        fun file(context: Context, executable: String): File {
+        /** The Orion folder's "logs", where this log and the logs of DXVK, VKD3D, DXML and the wrapper are written. */
+        @JvmStatic
+        fun folder(context: Context): File {
             val chosen = PreferenceManager.getDefaultSharedPreferences(context).getString("orion_path_uri", null)
             val root = if (chosen != null) File(FileUtils.getFilePathFromUri(context, Uri.parse(chosen))) else File(OrionPaths.DEFAULT_ORION_PATH)
-            val folder = File(root, "logs").also { it.mkdirs() }
+            return File(root, "logs").also { it.mkdirs() }
+        }
+
+        private fun file(context: Context, executable: String): File {
             val name = executable.substringBeforeLast('.').replace(Regex("\\s"), "_").lowercase()
-            return File(folder, name + "_" + DateFormat.format("yyyy-MM-dd_HH-mm-ss", Date()) + ".txt")
+            return File(folder(context), name + "_" + DateFormat.format("yyyy-MM-dd_HH-mm-ss", Date()) + ".txt")
         }
     }
 }

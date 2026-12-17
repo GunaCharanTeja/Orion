@@ -368,9 +368,14 @@ extern "C" JNIEXPORT void JNICALL
 Java_com_orion_emu_widget_XServerView_nativePointerMove(JNIEnv *env, jclass obj, jint posX, jint posY) {
     cursorManager.pointer.posX = posX;
     cursorManager.pointer.posY = posY;
-    
-    renderer.requestRenderer(false);
-}    
+
+    // A pointer that is not drawn (games that take the mouse hide it, and Wine reports where it is on every move) and
+    // that moves nothing else (the follow and zoom views) changes nothing in the picture: a frame for each move would
+    // only take the GPU from the game.
+    bool moves = renderer.screenOffsetYRelativeToCursor || (renderer.magnifierEnabled && renderer.magnifierZoom != 1.0f);
+    if (renderer.cursorVisible || moves)
+        renderer.requestRenderer(false);
+}
 
 
 extern "C" JNIEXPORT void JNICALL
@@ -614,7 +619,7 @@ Java_com_orion_emu_widget_XServerView_nativeStop(JNIEnv *env, jobject thiz) {
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_orion_emu_widget_XServerView_nativeAddDirectContent(JNIEnv *env, jobject thiz, jint windowId, jobject drawableObj) {
+Java_com_orion_emu_widget_XServerView_nativeAddDirectContent(JNIEnv *env, jobject thiz, jint windowId, jobject drawableObj, jboolean rgbaHoldsBgr) {
     auto window = windowManager.getWindow(windowId);
     if (!window)
         return;
@@ -635,6 +640,8 @@ Java_com_orion_emu_widget_XServerView_nativeAddDirectContent(JNIEnv *env, jobjec
     drawable->format = env->GetIntField(gpuImageObj, cache.gpuImageFormat);
 
     drawable->isDirectContent = true;
+    // As in Winlator Mali: whatever wrapper filled the buffer, one declared RGBA is read with red and blue swapped, so colours are right with any of them
+    drawable->swapRB = rgbaHoldsBgr && (drawable->format == AHARDWAREBUFFER_FORMAT_R8G8B8A8_UNORM || drawable->format == AHARDWAREBUFFER_FORMAT_R8G8B8X8_UNORM);
 
     env->DeleteLocalRef(gpuImageObj);
 

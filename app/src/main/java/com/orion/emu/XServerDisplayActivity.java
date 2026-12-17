@@ -192,6 +192,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
     private float refreshRate = 60.0f;
     private GameLog gameLog;
     private boolean crashReports;
+    private boolean noLogging;
     private volatile boolean closing;
     private volatile boolean exiting;
     private volatile boolean storageLost;
@@ -303,6 +304,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
 
         // Initialize the WinHandler after context is set up
         winHandler = new WinHandler(this);
+        winHandler.setPadListener((connected, name) -> layer.notice(connected ? "Controller connected" : "Controller disconnected", name));
 
         if (isOpenWithAndroidBrowser || isShareAndroidClipboard)
             wineRequestHandler = new WineRequestHandler(this);
@@ -448,27 +450,17 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
         imageFs.setWinePath(wineInfo.path);
 
         ProcessHelper.removeAllDebugCallbacks();
+        // the one switch for no logging: no log page, no log file, and nothing kept for a crash report
+        noLogging = com.orion.emu.core.LogConfig.of(container, shortcut).off();
+        if (noLogging) logsEnabled = false;
         if (logsEnabled) {
             ProcessHelper.addDebugCallback(gameLog = new GameLog(this, getExecutable()));
         }
         // what the game's programs print is kept in memory for a crash report, unless the player said no to reports
-        crashReports = com.orion.emu.library.Reports.INSTANCE.capturing(this);
+        crashReports = !noLogging && com.orion.emu.library.Reports.INSTANCE.capturing(this);
         com.orion.emu.library.Reports.INSTANCE.getRing().clear();
-        if (crashReports) {
-            ProcessHelper.addDebugCallback(com.orion.emu.library.Reports.INSTANCE.getRing());
-            java.util.Map<String, String> details = new java.util.LinkedHashMap<>();
-            details.put("game", getExecutable());
-            Integer steamApp = SteamPlay.appOf(shortcut);
-            details.put("store", steamApp != null ? "steam" : "other");
-            if (steamApp != null) details.put("id", String.valueOf(steamApp));
-            details.put("wine", container.getWineVersion());
-            details.put("driver", container.getGraphicsDriver());
-            details.put("dxwrapper", container.getDXWrapper());
-            details.put("emulator", container.getEmulator());
-            details.put("box64", container.getBox64Preset());
-            details.put("fex", container.getFEXCorePreset());
-            com.orion.emu.library.Reports.INSTANCE.setSession(details);
-        }
+        com.orion.emu.library.Reports.INSTANCE.setComponentLogs(null);
+        if (crashReports) ProcessHelper.addDebugCallback(com.orion.emu.library.Reports.INSTANCE.getRing());
         
         String displayConfig = container.getEGLConfig();
         String bcnConfig = container.getBCnConfig();
@@ -513,6 +505,33 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
         // DXML only runs on the system driver with the wrapper in passthrough mode.
         // Everything else (DXVK, VKD3D, WineD3D) runs with passthrough off.
         graphicsDriverConfig = DXMLPolicy.apply(dxwrapper, graphicsDriverConfig);
+
+        if (crashReports) {
+            // what a report says about the run: the game's own settings where it has them, else its container's
+            java.util.Map<String, String> details = new java.util.LinkedHashMap<>();
+            details.put("game", getExecutable());
+            Integer steamApp = SteamPlay.appOf(shortcut);
+            details.put("store", steamApp != null ? "steam" : "other");
+            if (steamApp != null) details.put("id", String.valueOf(steamApp));
+            details.put("wine", container.getWineVersion());
+            details.put("driver", graphicsDriver);
+            details.put("dxwrapper", dxwrapper);
+            details.put("emulator", emulator);
+            details.put("box64", shortcut != null ? shortcut.getExtra("box64Preset", container.getBox64Preset()) : container.getBox64Preset());
+            details.put("fex", shortcut != null ? shortcut.getExtra("fexcorePreset", container.getFEXCorePreset()) : container.getFEXCorePreset());
+            boolean dxmlRun = com.orion.emu.library.Setup.DXML.equals(dxwrapper);
+            details.put("wrapper", com.orion.emu.library.VulkanWrappers.of(com.orion.emu.library.Parts.INSTANCE.read("graphicsDriverConfig", graphicsDriverConfig), dxmlRun).getId());
+            KeyValueSet components = new KeyValueSet(dxwrapperConfig);
+            details.put(dxmlRun ? "dxml_version" : "dxvk_version", components.get(dxmlRun ? "dxmlVersion" : "version"));
+            if (!dxmlRun) details.put("vkd3d_version", components.get("vkd3dVersion"));
+            details.put("vulkan_driver", com.orion.emu.library.Parts.INSTANCE.read("graphicsDriverConfig", graphicsDriverConfig).get("version"));
+            com.orion.emu.core.LogConfig logConfig = com.orion.emu.core.LogConfig.of(container, shortcut);
+            details.put("log_options", logConfig.text());
+            // the files DXVK, VKD3D-Proton, DXML and the wrapper write for this run go along with the report
+            if (logConfig.files()) com.orion.emu.library.Reports.INSTANCE.setComponentLogs(
+                    new kotlin.Pair<>(com.orion.emu.ingame.GameLog.folder(this), System.currentTimeMillis() - 5000));
+            com.orion.emu.library.Reports.INSTANCE.setSession(details);
+        }
 
         this.graphicsDriverConfig = GraphicsDriverConfig.parseGraphicsDriverConfig(graphicsDriverConfig);
         this.dxwrapperConfig = DXVKConfig.parseConfig(dxwrapperConfig);
@@ -1729,7 +1748,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
             }
             if (storageLost) return;
             // a program that ended by itself and not because the player closed the game
-            com.orion.emu.library.Reports.INSTANCE.gameEnded(getApplicationContext(), status, System.currentTimeMillis() - gameStartedAt, closing);
+            com.orion.emu.library.Reports.INSTANCE.gameEnded(getApplicationContext(), status, System.currentTimeMillis() - gameStartedAt, closing || noLogging);
             exit();
         });
 
@@ -2073,7 +2092,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
         // while the menu is up, sticks and wheels move through it
         if (layer != null && layer.getMenuOpen()) return super.dispatchGenericMotionEvent(event);
 
-        if (inputControlsView != null && event.isFromSource(android.view.InputDevice.SOURCE_MOUSE)) inputControlsView.onExternalInput();
+        if (inputControlsView != null && (event.isFromSource(android.view.InputDevice.SOURCE_MOUSE) || isPadPushed(event))) inputControlsView.onExternalInput();
 
         boolean handledByWinHandler = false;
         boolean handledByTouchpadView = false;
@@ -2104,6 +2123,17 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
         return handledByWinHandler || handledByTouchpadView || handledBySuper;
     }
 
+
+    private static final int[] PAD_AXES = {
+            MotionEvent.AXIS_X, MotionEvent.AXIS_Y, MotionEvent.AXIS_Z, MotionEvent.AXIS_RZ,
+            MotionEvent.AXIS_LTRIGGER, MotionEvent.AXIS_RTRIGGER, MotionEvent.AXIS_HAT_X, MotionEvent.AXIS_HAT_Y };
+
+    /** A stick, trigger or hat of a game controller pushed well off its rest: used on purpose, not the drift of a pad that lies still. */
+    private static boolean isPadPushed(MotionEvent event) {
+        if (!event.isFromSource(android.view.InputDevice.SOURCE_JOYSTICK) || event.isFromSource(android.view.InputDevice.SOURCE_MOUSE)) return false;
+        for (int axis : PAD_AXES) if (Math.abs(event.getAxisValue(axis)) > 0.6f) return true;
+        return false;
+    }
 
     private static final int RECAPTURE_DELAY_MS = 10000; // 10 seconds
 

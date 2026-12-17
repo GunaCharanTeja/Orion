@@ -1,3 +1,26 @@
+## 1.0.0-beta.3-hotfix3
+- Colours: red and blue are no longer swapped with GameNative's and other wrappers; Orion fixes it by itself, whatever the wrapper (the Colour order setting now reads Automatic or RGBA)
+- Logs: a Logs page for every game with switches for Wine, DXVK, VKD3D, DXML, the Vulkan wrapper, FEXCore and Box64 (and Box64's crash and dynarec logs), and one switch that turns all logging off for that game
+- Logs: the logs can be written to files in Orion's logs folder, one file per component and run
+- Crash reports: they now say which wrapper, DXVK, VKD3D or DXML version and which Vulkan driver the game ran with, which log options were on, and (with logs on and reports allowed) the end of each log file
+- Controls: the on-screen pad and a connected controller no longer take player 1 from each other; the one in use is player 1 and the game keeps its controller when they swap
+- Controls: pushing a stick or trigger hides the touch buttons, like a button press does; a touch of the screen brings them back
+- Controls: a notice shows in the game when a controller is plugged or unplugged
+- Keyboard and mouse: less work for every key and mouse move, and no needless redraws while the game hides the pointer, which cuts the lag with both connected
+- Epic and GOG: a game whose library entry was removed or whose container was deleted shows again as Not installed, and installing it again reuses the files already there
+- Power: leaving a game while the power plan runs no longer risks a crash
+- Wrapper: the log level choice that matched no wrapper is gone; use the Logs page
+### Also new in 1.0.0-beta.3-hotfix2
+- Controls: on-screen controls now cost the game almost nothing; only the small areas that change are redrawn and uploaded
+- Controls: edit your layout live inside the game, with the game visible behind it, from the in-game menu
+- Editor: undo and redo, copy a control, nudge by a step, turn the layout left and right around, go back to how it was, and a strength slider for the buttons
+- Editor: the controls stay on screen while you edit
+- Editor: its windows are now clear glass like the in-game menu, so the game stays visible behind them
+- Library: collections, folders of your own; make as many as you like, put a game in several, and open them from the chips under the title or from Sort and filter
+- Library: a collection and a tag work together, so you can show only your co-op games inside a collection; the counts follow
+- Library: a game's menu has a Collections row to put it in or out of collections, or to start a new one
+- Folders: hidden folders (names starting with a dot) now show when you add a game or choose a drive folder, after the normal ones
+
 ## 1.0.0-beta.3-hotfix2
 - Controls: on-screen controls now cost the game almost nothing; only the small areas that change are redrawn and uploaded
 - Controls: edit your layout live inside the game, with the game visible behind it, from the in-game menu

@@ -181,8 +181,8 @@ object EpicDownloads {
         val installer = EpicInstaller(session)
         val plan = installer.plan(app, item.namespace, item.catalogItemId, title, item.folderName) { flag.get() }
         val before = (recorded.value ?: read(applicationContext))[app]
-        // a game that is there (an update, a repair, one that was begun) goes on in its own folder
-        val installed = if (verify || before?.finished == false) before?.path?.let(::File)?.takeIf { it.isDirectory } else null
+        // a game that is there (an update, a repair, one that was begun, one whose card was removed) goes on in its own folder
+        val installed = if (before != null) before.path?.let(::File)?.takeIf { it.isDirectory } else null
         val target = into?.let(::File) ?: installed ?: File(root(applicationContext), plan.folder)
         target.mkdirs()
         val room = StatFs(target.path).availableBytes

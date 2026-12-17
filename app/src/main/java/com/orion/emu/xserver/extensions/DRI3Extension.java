@@ -164,7 +164,7 @@ public class DRI3Extension implements Extension, XResourceManager.OnResourceLife
             GPUImage gpuImage = new GPUImage(fd);
             Drawable drawable = client.xServer.drawableManager.createDrawable(pixmapId, width, height, depth, gpuImage);
             drawable.setOnDrawListener(() -> client.xServer.windowManager.triggerOnUpdateWindowContentDirect(window, drawable));
-            client.xServer.getXServerView().nativeAddDirectContent(window.id, drawable);
+            client.xServer.getXServerView().nativeAddDirectContent(window.id, drawable, client.xServer.isRgbaDirectContentBgr());
             Pixmap pixmap = client.xServer.pixmapManager.createPixmap(drawable);
             client.registerAsOwnerOfResource(pixmap);
             

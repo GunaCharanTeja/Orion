@@ -19,6 +19,7 @@ struct Drawable {
     int stride;
     std::unique_ptr<GLTexture> glTexture;
     bool isDirectContent;
+    bool swapRB = false;      // a client's buffer declared RGBA that holds BGRA pixels: red and blue are swapped when it is drawn
     void *data;
     AHardwareBuffer *ahb;
     int sync_fence;

@@ -221,6 +221,15 @@ fun AchievementNews(appId: Int, achievement: Achievement, picture: ImageBitmap?)
     }
 }
 
+/** A short notice in the glass of the achievement one: [title] over [text]. */
+@Composable
+fun Notice(title: String, text: String) {
+    Column(Modifier.padding(bottom = 14.dp).widthIn(max = 380.dp).madeira(22.dp, MENU_BACKING).padding(horizontal = 18.dp, vertical = 10.dp)) {
+        Text(title, color = Amber, style = MaterialTheme.typography.labelMedium.copy(shadow = Halo))
+        Text(text, color = Ink, style = MaterialTheme.typography.titleMedium.copy(shadow = Halo), maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
 internal const val MENU_BACKING = 0.62f
 
 /** Lines fade out at an end beyond which there are more, instead of being cut through. */

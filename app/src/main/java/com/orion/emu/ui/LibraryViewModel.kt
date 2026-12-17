@@ -1066,10 +1066,13 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         val gogInstalls = com.orion.emu.gog.GogDownloads.installs(app).value
         val epicSession = com.orion.emu.epic.EpicSession(com.orion.emu.epic.EpicAccount(app))
         val gogSession = com.orion.emu.gog.GogSession(com.orion.emu.gog.GogAccount(app))
+        // a finished install hides its game only while a card holds its program: after a container was deleted or the card removed the files
+        // are still there, and the game is listed again to install, which takes them over as they are
+        val withCard = installed.mapNotNull { com.orion.emu.library.StoreInstalls.of(app, it) }.map { it.store to it.key }.toSet()
         val epic = if (epicSession.name() == null) emptyList() else com.orion.emu.epic.EpicLibrary(app, epicSession).cached()
-            .filter { epicInstalls[it.id]?.finished != true }.map { OwnedGame(Store.EPIC, it.id, it.title ?: it.id, it.tall, it.wide) }
+            .filter { !(epicInstalls[it.id]?.finished == true && (Store.EPIC to it.id) in withCard) }.map { OwnedGame(Store.EPIC, it.id, it.title ?: it.id, it.tall, it.wide) }
         val gog = if (gogSession.name() == null) emptyList() else com.orion.emu.gog.GogLibrary(app, gogSession).cached()
-            .filter { gogInstalls[it.id]?.finished != true }.map { OwnedGame(Store.GOG, it.id, it.title, it.cover ?: it.image, it.background) }
+            .filter { !(gogInstalls[it.id]?.finished == true && (Store.GOG to it.id) in withCard) }.map { OwnedGame(Store.GOG, it.id, it.title, it.cover ?: it.image, it.background) }
         // Steam: the owned games, less those with a card and those that have been installed (or are being)
         val steam = if (SteamAccount(app).name() == null) emptyList() else {
             val library = SteamLibrary(app)

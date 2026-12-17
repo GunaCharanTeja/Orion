@@ -211,7 +211,14 @@ class GameLayer(private val activity: AppCompatActivity, private val view: Compo
         if (!newsShown.targetState) tell()
     }
 
-    private class News(val achievement: Achievement, val picture: ImageBitmap?)
+    /** A short word in the same place and glass, for something that happened outside the game, such as a controller being plugged. */
+    fun notice(title: String, text: String) = onMain {
+        waiting.addLast(News(null, null, title, text))
+        if (!newsShown.targetState) tell()
+    }
+
+    /** An achievement, or else a notice of [title] and [text]. */
+    private class News(val achievement: Achievement?, val picture: ImageBitmap?, val title: String = "", val text: String = "")
 
     private fun tell() {
         val next = waiting.removeFirstOrNull() ?: return
@@ -221,7 +228,7 @@ class GameLayer(private val activity: AppCompatActivity, private val view: Compo
         main.postDelayed({
             newsShown.targetState = false
             main.postDelayed(::tell, 500)
-        }, NEWS_MS)
+        }, if (next.achievement != null) NEWS_MS else NOTICE_MS)
     }
 
     private fun onMain(action: () -> Unit) {
@@ -257,7 +264,12 @@ class GameLayer(private val activity: AppCompatActivity, private val view: Compo
             AnimatedVisibility(
                 newsShown, Modifier.align(Alignment.BottomCenter),
                 enter = fadeIn(tween(220)) + slideInVertically(tween(320)) { it }, exit = fadeOut(tween(260)) + slideOutVertically(tween(320)) { it },
-            ) { news?.let { AchievementNews(newsApp, it.achievement, it.picture) } }
+            ) {
+                news?.let { shown ->
+                    val achievement = shown.achievement
+                    if (achievement != null) AchievementNews(newsApp, achievement, shown.picture) else Notice(shown.title, shown.text)
+                }
+            }
             AnimatedVisibility(menuShown, enter = fadeIn(tween(160)), exit = fadeOut(tween(160))) {
                 Box(Modifier.fillMaxSize().background(Color(0x1F000000)).pointerInput(Unit) { detectTapGestures { closeMenu() } })
             }
@@ -287,5 +299,6 @@ class GameLayer(private val activity: AppCompatActivity, private val view: Compo
         const val MENU_REACH = 360
         const val LOW = 90
         const val NEWS_MS = 5_500L
+        const val NOTICE_MS = 3_000L
     }
 }

@@ -15,6 +15,7 @@ import com.orion.emu.inputcontrols.FakeInputWriter;
 import com.orion.emu.inputcontrols.GamepadState;
 import com.orion.emu.inputcontrols.UnifiedInputState;
 import com.orion.emu.math.Mathf;
+import com.orion.emu.widget.InputControlsView;
 import com.orion.emu.xserver.XServer;
 
 import android.content.Context;
@@ -89,6 +90,34 @@ public class WinHandler {
     private boolean xinputDisabled;
     private boolean xinputDisabledInitialized = false;
 
+    /**
+     * How long a slot that the on-screen pad or a controller has just left stays a device for the game. The other one
+     * usually takes it over at once, and the game then sees one pad that goes on, not one that is unplugged and another
+     * that is plugged in.
+     */
+    private static final long HANDOVER_MS = 1500;
+
+    // Devices that were asked about and are not game controllers (mice, keyboards): every one of their events would
+    // otherwise go through all of the phone's input devices again. Forgotten when the device changes.
+    private final Set<Integer> notControllers = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    // The names of the game controllers that are plugged, to say which one went when it goes
+    private final Map<Integer, String> padNames = new java.util.concurrent.ConcurrentHashMap<>();
+    private volatile PadListener padListener;
+
+    /** Told when a game controller is plugged or unplugged, on the main thread. */
+    public interface PadListener {
+        void onPad(boolean connected, String name);
+    }
+
+    public void setPadListener(PadListener listener) {
+        padListener = listener;
+    }
+
+    private void tellPad(boolean connected, String name) {
+        PadListener listener = padListener;
+        if (listener != null && name != null) listener.onPad(connected, name);
+    }
+
     private final InputManager inputManager;
     private final InputManager.InputDeviceListener inputDeviceListener;
 
@@ -97,18 +126,30 @@ public class WinHandler {
         inputThread.start();
         inputHandler = new android.os.Handler(inputThread.getLooper());
         this.inputManager = (InputManager) activity.getSystemService(Context.INPUT_SERVICE);
+        for (int id : android.view.InputDevice.getDeviceIds()) {
+            android.view.InputDevice device = android.view.InputDevice.getDevice(id);
+            if (ExternalController.isGameController(device)) padNames.put(id, device.getName());
+        }
         this.inputDeviceListener = new InputManager.InputDeviceListener() {
             @Override
             public void onInputDeviceAdded(int deviceId) {
+                notControllers.remove(deviceId);
+                android.view.InputDevice device = android.view.InputDevice.getDevice(deviceId);
+                if (ExternalController.isGameController(device) && padNames.put(deviceId, device.getName()) == null) tellPad(true, device.getName());
             }
 
             @Override
             public void onInputDeviceRemoved(int deviceId) {
+                notControllers.remove(deviceId);
+                String name = padNames.remove(deviceId);
+                if (name != null) tellPad(false, name);
                 inputHandler.post(() -> releaseSlot(deviceId));
             }
 
             @Override
             public void onInputDeviceChanged(int deviceId) {
+                // some pads only count as one after they changed (more sources than at first)
+                notControllers.remove(deviceId);
             }
         };
         inputManager.registerInputDeviceListener(inputDeviceListener, null);
@@ -687,40 +728,51 @@ public void setVibrationEnabledForSlot(int slot, boolean enabled) {
         if (pending.compareAndSet(false, true)) inputHandler.post(() -> { pending.set(false); writeControllerState(controller); });
     }
 
+    /** The on-screen pad plays: its controls are those of a gamepad, shown, and nothing physical has pushed them away. */
+    private static boolean oscPlays(InputControlsView view, ControlsProfile profile) {
+        return profile != null && profile.isVirtualGamepad() && view.isShowTouchscreenControls() && !view.isSuppressed();
+    }
+
     private void writeOscState() {
-        final ControlsProfile profile = activity.getInputControlsView().getProfile();
+        final InputControlsView view = activity.getInputControlsView();
+        final ControlsProfile profile = view.getProfile();
         if (profile == null) {
             releaseSlot(OSC_DEVICE_ID);
             return;
         }
 
-        GamepadState gamepadState = profile.getGamepadState();
+        if (!oscPlays(view, profile)) {
+            // Hidden by the player, or pushed away by a controller, keyboard or mouse. In the second case a controller
+            // may be taking the slot over this very moment, so the game keeps its device for a short while.
+            if (view.isSuppressed()) giveUpSlot(OSC_DEVICE_ID);
+            else releaseSlot(OSC_DEVICE_ID);
+            return;
+        }
 
-        final boolean useVirtualGamepad = profile.isVirtualGamepad()
-                && activity.getInputControlsView().isShowTouchscreenControls();
-
-        // Handle virtual gamepad (on-screen controls)
-        if (useVirtualGamepad) {
-            // Software Exclusivity: If virtual gamepad is active, 
-            // we "mute" physical controllers by releasing their slots.
-            // This prevents "Double Input" without needing Registry hacks.
+        // Controllers wait while the on-screen pad plays, so that the game does not get two players' worth of input
+        // from one person; their slots go to the on-screen pad, and they take one again when it is pushed away.
+        // With the setting turned off the buttons stay up beside a controller: each is a player of its own then.
+        if (view.yieldsToExternalInput()) {
             for (Integer deviceId : deviceToSlot.keySet()) {
-                if (deviceId != OSC_DEVICE_ID) releaseSlot(deviceId);
+                if (deviceId != OSC_DEVICE_ID) giveUpSlot(deviceId);
             }
+        }
 
-            int slot = assignSlot(OSC_DEVICE_ID);
-            if (slot >= 0 && writers[slot] != null) {
-                writers[slot].writeGamepadState(gamepadState);
-            }
-        } else {
-            releaseSlot(OSC_DEVICE_ID);
+        int slot = assignSlot(OSC_DEVICE_ID);
+        if (slot >= 0 && writers[slot] != null) {
+            writers[slot].writeGamepadState(profile.getGamepadState());
         }
     }
 
     private void writeControllerState(ExternalController controller) {
-
+        final InputControlsView view = activity.getInputControlsView();
         GamepadState gamepadState = controller.state;
-        ControlsProfile profile = activity.getInputControlsView().getProfile();
+        ControlsProfile profile = view.getProfile();
+
+        boolean onScreenPlays = oscPlays(view, profile);
+        // The on-screen pad plays: this controller waits, and takes no slot for it to lose again at its next touch
+        if (onScreenPlays && view.yieldsToExternalInput()) return;
+
         if (profile != null) {
             ExternalController profileController = profile.getController(controller.getDeviceId());
             if (profileController != null && profileController.getControllerBindingCount() > 0) {
@@ -728,10 +780,26 @@ public void setVibrationEnabledForSlot(int slot, boolean enabled) {
             }
         }
 
+        // The on-screen pad does not play: a controller that has no slot yet takes the one it is leaving
+        if (!onScreenPlays && !deviceToSlot.containsKey(controller.getDeviceId())) giveUpSlot(OSC_DEVICE_ID);
+
         int slot = assignSlot(controller.getDeviceId());
         if (slot >= 0 && writers[slot] != null) {
             writers[slot].writeGamepadState(gamepadState);
         }
+    }
+
+    /** Frees a device's slot at once, and lets the game's controller go only if nobody has taken the slot by then. */
+    private void giveUpSlot(int deviceId) {
+        Integer slot = deviceToSlot.remove(deviceId);
+        if (slot == null) return;
+        usedSlots.remove(slot);
+        inputHandler.postDelayed(() -> {
+            if (!usedSlots.contains(slot) && writers[slot] != null) {
+                writers[slot].destroy();
+                writers[slot] = null;
+            }
+        }, HANDOVER_MS);
     }
 
     /**
@@ -828,9 +896,13 @@ public void setVibrationEnabledForSlot(int slot, boolean enabled) {
         if (controllers.containsKey(deviceId)) {
             return controllers.get(deviceId);
         }
+        if (notControllers.contains(deviceId)) return null;
         ExternalController controller = ExternalController.getController(deviceId);
         if (controller != null) {
             controllers.put(deviceId, controller);
+        } else if (deviceId > 0) {
+            // a mouse or keyboard: id 0 is the "any controller" of getController and stays asked about
+            notControllers.add(deviceId);
         }
         return controller;
     }

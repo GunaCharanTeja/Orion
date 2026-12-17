@@ -67,14 +67,6 @@ object VulkanWrappers {
     private fun force(key: String, title: String, detail: String, onName: String, offName: String) =
         Extra(key, title, detail, listOf(Value("auto", "Automatic"), Value("on", "Always", on(onName)), Value("off", "Never", on(offName))))
 
-    private val LOG_LEVELS = Extra(
-        "log", "Log", "Written to the wrapper's own log file, which slows a game down",
-        listOf(
-            Value("default", "Errors only"), Value("verbose", "Verbose", mapOf("WRAPPER_LOG_LEVEL" to "verbose")),
-            Value("debug", "Debug", mapOf("WRAPPER_LOG_LEVEL" to "debug")), Value("all", "Everything", mapOf("WRAPPER_LOG_LEVEL" to "all")),
-        ),
-    )
-
     private val DEPTH = Extra(
         "depth", "Depth buffers", "Smaller depth buffers save memory and bandwidth; some games draw wrongly with them",
         listOf(
@@ -180,7 +172,7 @@ object VulkanWrappers {
                 "externalFd", "Memory sharing", "Turn off for a driver that cannot share memory as file descriptors",
                 listOf(Value("auto", "Automatic"), Value("off", "Off", on("DISABLE_EXTERNAL_FD"))),
             ),
-            LOG_LEVELS, CPU_BCN,
+            CPU_BCN,
         ),
     )
 
@@ -193,7 +185,7 @@ object VulkanWrappers {
             3092726, "7f151f94731b358bdbe70f3f30ae252afdf3fd41d56c2986bcabafddf773f597", 8_800_000,
         ),
         emptySet(),
-        listOf(DEPTH, ONE_BY_ONE, LOG_LEVELS, CPU_BCN),
+        listOf(DEPTH, ONE_BY_ONE, CPU_BCN),
     )
 
     val all: List<Wrapper> = listOf(ORION_WRAPPER, GAMENATIVE, FRISTONERR, LEEGAO)

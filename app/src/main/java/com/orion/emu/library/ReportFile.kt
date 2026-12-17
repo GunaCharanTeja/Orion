@@ -22,6 +22,9 @@ object ReportFile {
     /** Most of a text part that is kept (its end: the last lines are the ones that matter). */
     const val TEXT_CAP = 64 * 1024
 
+    /** Most of a log file that the programs of a game wrote (DXVK, VKD3D-Proton, DXML, the wrapper); text packs to a tenth in the zip. */
+    const val FILE_CAP = 256 * 1024
+
     /** The whole zip is never larger than this; logs are dropped before the summary is. */
     const val ZIP_CAP = 1_000_000
 
@@ -34,6 +37,8 @@ object ReportFile {
         val stack: String?,
         val wine: List<String>,
         val system: List<String>,
+        /** The logs that DXVK, VKD3D-Proton, DXML and the wrapper wrote to files of their own, by file name. */
+        val files: Map<String, List<String>> = emptyMap(),
     )
 
     /** Writes the report to [target]; false when even the summary alone would not fit. */
@@ -60,11 +65,12 @@ object ReportFile {
 
     private fun parts(input: Input, includeLogs: Boolean, secrets: Collection<String>, stack: Boolean, wine: Boolean, system: Boolean): List<Pair<String, String>> {
         fun clean(text: String) = Scrub.clean(text, secrets)
-        fun tail(lines: List<String>) = clean(lines.joinToString("\n")).let { if (it.length > TEXT_CAP) it.takeLast(TEXT_CAP) else it }
+        fun tail(lines: List<String>, cap: Int = TEXT_CAP) = clean(lines.joinToString("\n")).let { if (it.length > cap) it.takeLast(cap) else it }
         val list = ArrayList<Pair<String, String>>()
         list += SUMMARY to summary(input, includeLogs, secrets)
         if (stack && !input.stack.isNullOrBlank()) list += STACK to clean(input.stack).let { if (it.length > TEXT_CAP) it.take(TEXT_CAP) else it }
         if (wine && input.wine.isNotEmpty()) list += WINE to tail(input.wine)
+        if (wine) for ((name, lines) in input.files) if (lines.isNotEmpty()) list += name to tail(lines, FILE_CAP)
         if (system && input.system.isNotEmpty()) list += SYSTEM to tail(input.system)
         return list
     }

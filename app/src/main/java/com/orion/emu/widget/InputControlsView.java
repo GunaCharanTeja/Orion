@@ -64,7 +64,7 @@ public class InputControlsView extends View {
     private Timer mouseMoveTimer;
     private final Object timerLock = new Object();
     private final PointF mouseMoveOffset = new PointF();
-    private boolean suppressed;
+    private volatile boolean suppressed; // read by the input thread of WinHandler
     private static final float KEY_PRESS_THRESHOLD = 0.25f;
     private static final float KEY_RELEASE_THRESHOLD = 0.15f;
     private final Map<Binding, Boolean> keyStates = new HashMap<>();
@@ -200,10 +200,20 @@ public class InputControlsView extends View {
         invalidate();
     }
 
-    /** Told of a key or a mouse movement that did not come from the screen. */
+    /** Whether a controller, keyboard or mouse has pushed the buttons away; a touch of the screen undoes it. */
+    public boolean isSuppressed() {
+        return suppressed;
+    }
+
+    /** Whether the buttons give way to a controller, keyboard or mouse (the setting; on unless it was turned off). */
+    public boolean yieldsToExternalInput() {
+        return preferences != null && preferences.getBoolean("hide_touch_with_external_input", true);
+    }
+
+    /** Told of a key, a pushed stick or a mouse movement that did not come from the screen. */
     public void onExternalInput() {
         if (suppressed || editMode || profile == null || getVisibility() != VISIBLE) return;
-        if (preferences == null || !preferences.getBoolean("hide_touch_with_external_input", true)) return;
+        if (!yieldsToExternalInput()) return;
         setSuppressed(true);
     }
 

@@ -46,6 +46,27 @@ object Reports {
     /** What a program in the game prints, kept a little while so that a report can say what happened just before. */
     val ring = LineRing(KEPT_LINES)
 
+    /** Where the programs of the running game write their own log files, and when it started; null when they do not. */
+    @Volatile
+    var componentLogs: Pair<File, Long>? = null
+
+    /** The end of each log file written since the game started: DXVK, VKD3D-Proton, DXML and the wrapper name them as they like, all ending in .log. */
+    private fun fileLogs(): Map<String, List<String>> = runCatching {
+        val (folder, since) = componentLogs ?: return emptyMap()
+        val found = LinkedHashMap<String, List<String>>()
+        for (file in folder.listFiles { f -> f.isFile && f.name.endsWith(".log") && f.lastModified() >= since }.orEmpty().sortedBy { it.name }.take(6)) {
+            java.io.RandomAccessFile(file, "r").use { raf ->
+                val size = raf.length()
+                val keep = minOf(size, ReportFile.FILE_CAP.toLong())
+                val bytes = ByteArray(keep.toInt())
+                raf.seek(size - keep)
+                raf.readFully(bytes)
+                found[file.name] = String(bytes, Charsets.UTF_8).lines()
+            }
+        }
+        found
+    }.getOrDefault(emptyMap())
+
     /** What is known of the game that is running, for the report's details; set when it starts. */
     @Volatile
     var session: Map<String, String> = emptyMap()
@@ -118,7 +139,7 @@ object Reports {
         val (day, count) = prefs.getString(DAY, "0:0").orEmpty().split(':').let { (it.getOrNull(0)?.toLongOrNull() ?: 0L) to (it.getOrNull(1)?.toIntOrNull() ?: 0) }
         val used = if (day == today) count else 0
         if (used >= PER_DAY) return null
-        val input = ReportFile.Input(kind, now, appInfo(), deviceInfo(), details, stack, ring.snapshot(), if (withSystemLog && includeLogs(context)) systemLog() else emptyList())
+        val input = ReportFile.Input(kind, now, appInfo(), deviceInfo(), details, stack, ring.snapshot(), if (withSystemLog && includeLogs(context)) systemLog() else emptyList(), if (includeLogs(context)) fileLogs() else emptyMap())
         val file = File(folder(context), "$now-$kind.zip")
         if (!ReportFile.write(input, includeLogs(context), secrets(), file)) return null
         seen[signature] = now

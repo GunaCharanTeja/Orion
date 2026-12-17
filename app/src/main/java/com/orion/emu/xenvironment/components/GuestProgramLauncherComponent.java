@@ -449,6 +449,11 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
             envVars.putAll(this.envVars);
         }
 
+        // what the game's programs log is settled last: the one switch for no logging beats presets and typed variables
+        com.orion.emu.core.LogConfig logs = com.orion.emu.core.LogConfig.of(container, shortcut);
+        logs.apply(envVars, logs.files() ? com.orion.emu.ingame.GameLog.folder(context) : null,
+                android.text.format.DateFormat.format("yyyy-MM-dd_HH-mm-ss", new java.util.Date()).toString());
+
         String emulator = container.getEmulator();
         if (shortcut != null)
             emulator = shortcut.getExtra("emulator", container.getEmulator());
