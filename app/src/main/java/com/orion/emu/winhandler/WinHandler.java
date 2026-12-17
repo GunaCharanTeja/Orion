@@ -86,6 +86,7 @@ public class WinHandler {
     private LocalServerSocket vibrationServer;
     private volatile boolean vibrationRunning = false;
     private boolean[] vibrationEnabledSlots = new boolean[MAX_CONTROLLERS]; // per-slot vibration toggle
+    private volatile boolean phoneRumble = true; // the game's rumble may make the phone itself vibrate (the in-game menu's choice for this game)
 
     private boolean xinputDisabled;
     private boolean xinputDisabledInitialized = false;
@@ -511,6 +512,10 @@ public class WinHandler {
         if (deviceId != null && deviceId.equals(OSC_DEVICE_ID)) {
             // OSC is mapped to this slot — use the phone vibrator
             vibrator = (Vibrator) activity.getSystemService(Context.VIBRATOR_SERVICE);
+            if (!phoneRumble) {
+                if (vibrator != null) vibrator.cancel();
+                return;
+            }
         } else if (deviceId != null) {
             // Physical controller
             android.view.InputDevice device = android.view.InputDevice.getDevice(deviceId);
@@ -609,6 +614,10 @@ private boolean isValidSlot(int slot) {
 
 public boolean isVibrationEnabledForSlot(int slot) {
     return isValidSlot(slot) && vibrationEnabledSlots[slot];
+}
+
+public void setPhoneRumble(boolean on) {
+    phoneRumble = on;
 }
 
 public void setVibrationEnabledForSlot(int slot, boolean enabled) {

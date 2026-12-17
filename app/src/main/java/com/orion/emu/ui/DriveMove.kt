@@ -22,7 +22,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.orion.emu.i18n.Text
+import com.orion.emu.i18n.counted
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -126,7 +127,7 @@ fun MoveDialog(model: LibraryViewModel, game: Game, close: () -> Unit) {
                 line(placeText(context, found.from), Ink)
                 line("To")
                 line(placeText(context, found.to), Ink)
-                line("${found.files} ${if (found.files == 1) "file" else "files"} · ${SteamDownloads.size(found.bytes)} · ${SteamDownloads.size(found.free)} free there")
+                line("${counted(found.files, "file", "files")} · ${SteamDownloads.size(found.bytes)} · ${SteamDownloads.size(found.free)} free there")
                 if (!found.fits) line("There is not enough room.", Danger)
                 else line("The files are copied and checked first, and only then deleted from where they are now.")
                 if (found.toDriveC) line(

@@ -1,3 +1,24 @@
+## 1.0.0-beta.4
+- Languages: Orion now speaks Russian, German, Chinese, Japanese, Arabic, Persian, Brazilian Portuguese, Spanish and Indonesian as well as English; choose one in Orion's settings (it follows your phone by default). Arabic and Persian read right to left. These are first translations, so tell us where a phrase sounds wrong
+- Languages: long translated texts shrink or take another line instead of being cut off, and last played, times and counts read as whole sentences in every language
+- Orion FG: a generated frame costs far less on Mali phones; in our tests on a Mali-G615 it takes about 2 to 3 ms at 720p, where it took 6 to 15 ms (half precision maths, a cheaper Fast level, and a pipeline cache so the engine starts in milliseconds)
+- Orion FG: a new GPU cost of a generated frame choice in the in-game menu (Auto, Full, Balanced, Fast)
+- Orion FG: a new Force the setting switch keeps the multiplier you chose, whatever the cost guard or the screen rate say (up to 4x)
+- Orion FG: it no longer switches itself off in games the GPU already limits; it holds at least 1.5x while it still shows more frames than the game alone, and the HUD says paused, heavy when it steps back
+- Orion FG: on a 120 Hz phone the game window now gets the fastest refresh rate while frame generation is on, where it used to get 60 Hz and halve the shown rate
+- Orion FG: frame generation pauses while the in-game menu is open, so the menu stays smooth (not on the Orion FG page itself)
+- Menu: what you change in the in-game menu for a game (mouse, controls profile, touch mouse and buttons, haptics, rumble and more) is now remembered for that game
+- Power: the power plan reads watts again on phones whose battery reports an odd voltage, where it stayed on Measuring for ever; it says Not given by this phone when nothing can be read
+- HUD: GPU load and clock and CPU, GPU and battery temperatures are read from more phone makers' sensors, and shown in the TEMP panel; on Qualcomm phones that hide the usual files the load is read from the graphics driver
+- Controls: a Game vibration switch in Input controls lets the phone's motor rumble with the game
+- Display: Enlarge to the game now handles every case: a windowed game (say a 1024x768 window on a bigger desktop) and a game that picks a lower resolution are shown as large as they fit, not small in a corner; the game's window is found among Wine's windows, a dialog or menu that sticks out of it stays in view, and a splash or tooltip that comes and goes does not move the picture
+- Display: the whole screen stays shown when the game already fills nearly all of it or enlarging would gain next to nothing; the choice is remembered for each game and can be switched off in the in-game menu
+- Display: touch, the mouse pointer and the magnifier follow the enlarged part of the screen, so a tap lands where you point
+- Upscaling: the picture is upscaled by itself from how large the game is shown, with nothing to set: Snapdragon GSR 1 when it is shown larger than it renders (the edge sharpness grows with the scale), a light FSR 1 sharpen when it is about the same size, and the plain filter when it is smaller
+- Upscaling: a mode is now kept until the scale is clearly past its line, so a window being resized or a phone being turned no longer flips the filter back and forth
+- Settings: the real environment variable names are shown in small type under the settings that set one
+- Fixes: a crash in the glass buttons of the in-game menu on some phones, and a crash when a game's DirectX wrapper settings had no ddraw or VKD3D entry
+
 ## 1.0.0-beta.3-hotfix4
 - Steam downloads: the number of pieces fetched at once now follows your line and your phone, climbing while it brings more speed and backing off when pieces fail or memory runs short, so a fast line is used far better than before without risking a crash on a small phone
 - Steam downloads: servers that only speak plain HTTP, which Orion cannot use, and the servers made for China are no longer asked for pieces; they made pieces fail and slowed the download

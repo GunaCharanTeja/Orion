@@ -58,11 +58,11 @@ class DriveMoveService : Service() {
         return NotificationCompat.Builder(this, NotificationService.CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_download)
             .setContentTitle(move?.name ?: "Orion Emu")
-            .setContentText(
+            .setContentText(com.orion.emu.i18n.Tr.t(
                 if (move == null) "Preparing"
                 else if (move.switching) "Removing the old copy"
                 else (if (move.back) "Moving off drive C" else "Moving to drive C") + (percent?.let { " · $it%" } ?: ""),
-            )
+            ))
             .setProgress(100, percent ?: 0, percent == null || move.switching)
             .setContentIntent(open)
             .setOnlyAlertOnce(true)

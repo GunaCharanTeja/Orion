@@ -254,6 +254,18 @@ int EGLRenderer::shownHeight() {
     return area > 0 && area < root ? area : root;
 }
 
+int EGLRenderer::shownOriginX() {
+    Window *rootWin = windowManager ? windowManager->getRootWindow() : nullptr;
+    int room = rootWin ? rootWin->width - shownWidth() : 0;
+    return room > 0 ? std::clamp<int>(areaX, 0, room) : 0;
+}
+
+int EGLRenderer::shownOriginY() {
+    Window *rootWin = windowManager ? windowManager->getRootWindow() : nullptr;
+    int room = rootWin ? rootWin->height - shownHeight() : 0;
+    return room > 0 ? std::clamp<int>(areaY, 0, room) : 0;
+}
+
 EGLBoolean EGLRenderer::drawFrame() {
     if (areaChanged.exchange(false)) {
         viewTransformation.update(surfaceWidth, surfaceHeight, shownWidth(), shownHeight());
@@ -324,13 +336,13 @@ void EGLRenderer::prepareDisplayTransform() {
         float magnifierZoom = !screenOffsetYRelativeToCursor ? this->magnifierZoom : 1.0f;
 
         if (magnifierZoom != 1.0f) {
-            pointerX = std::clamp(cursorManager->pointer.posX * magnifierZoom - shownWidth() * 0.5f, 0.0f, shownWidth() * std::abs(1.0f - magnifierZoom));
+            pointerX = std::clamp((cursorManager->pointer.posX - shownOriginX()) * magnifierZoom - shownWidth() * 0.5f, 0.0f, shownWidth() * std::abs(1.0f - magnifierZoom));
         }
 
         if (screenOffsetYRelativeToCursor || magnifierZoom != 1.0f) {
             float scaleY = magnifierZoom != 1.0f ? std::abs(1.0f - magnifierZoom) : 0.5f;
             float offsetY = shownHeight() * (screenOffsetYRelativeToCursor ? 0.25f : 0.5f);
-            pointerY = std::clamp(cursorManager->pointer.posY * magnifierZoom - offsetY, 0.0f, shownHeight() * scaleY);
+            pointerY = std::clamp((cursorManager->pointer.posY - shownOriginY()) * magnifierZoom - offsetY, 0.0f, shownHeight() * scaleY);
         }
         
         XForm::makeTransform(tmpXForm2, -pointerX, -pointerY, magnifierZoom, magnifierZoom, 0.0f);
@@ -339,7 +351,7 @@ void EGLRenderer::prepareDisplayTransform() {
             int pointerY = 0;
             if (screenOffsetYRelativeToCursor) {
                 uint16_t halfScreenHeight = (uint16_t)(shownHeight() / 2);
-                pointerY = std::clamp<int>(cursorManager->pointer.posY - halfScreenHeight / 2, 0, halfScreenHeight);
+                pointerY = std::clamp<int>(cursorManager->pointer.posY - shownOriginY() - halfScreenHeight / 2, 0, halfScreenHeight);
             }
             
             XForm::makeTransform(tmpXForm2, viewTransformation.sceneOffsetX, viewTransformation.sceneOffsetY - pointerY, viewTransformation.sceneScaleX, viewTransformation.sceneScaleY, 0.0f);
@@ -446,28 +458,9 @@ std::string EGLRenderer::frameGenReason() {
     return fgReason;
 }
 
-// Frames shown per real frame, from the setting: never past what the display can show (a frame the display drops is a frame of cost and no
-// smoothness), at most 4, and none below 1.2 (on from 1.2, off under 1.1, so a game wandering around a threshold does not flicker).
+// Frames shown per real frame, from the setting (fg_pacing.hpp): never past what the display can show, at most 4, none below 1.2.
 double EGLRenderer::frameGenRatio(double interval) {
-    if (interval <= 0 || interval > 0.100)       // a stall, a menu or a loading screen is not motion to interpolate
-        return 0;
-    float refresh = xServer->refreshRate;
-    double display = (refresh >= 30.0f ? refresh : 60.0) * interval;
-    int multiplier = std::clamp(fgMultiplier.load(), 2, 4);
-    double ratio;
-    switch (fgMode.load()) {
-        case 1:  ratio = std::min<double>(multiplier, display); break;
-        case 2: {
-            int target = fgTarget.load();
-            ratio = target > 0 ? std::min({ target * interval, 4.0, display }) : std::min<double>(2.0, display);
-            break;
-        }
-        default: ratio = std::min<double>(multiplier, display); break;
-    }
-    const double cap = fgCap.load();
-    if (cap > 0)
-        ratio = std::min(ratio, cap);
-    return ratio < (fgRatio > 0 ? 1.1 : 1.2) ? 0 : ratio;
+    return fgpace::ratioFor(interval, xServer->refreshRate, { fgMode.load(), fgMultiplier.load(), fgTarget.load() }, fgForce.load() ? 0.0 : fgGuard.cap.load(), fgRatio > 0, fgRatio > 0 ? fgGuard.reference(interval) : 0, fgForce.load());
 }
 
 // A scene texture on the display, with the cursor over it, through the same filter and colour the windows would have had.
@@ -523,6 +516,19 @@ bool EGLRenderer::drawFrameGenerated(EGLBoolean &result) {
         }
         return false;
     }
+    if (fgPaused.load()) {
+        // a menu over the game: the real frames are shown as they are, and the GPU time generation took goes to drawing the menu
+        if (fgRatio > 0 || fgSceneValid) {
+            frameGen.cut();
+            fgPhase = 0;
+            fgSceneValid = false;
+        }
+        fgRatio = 0;
+        fgState = 1;
+        fgStatMultiplier = 0;
+        fgStatMs = 0;
+        return false;
+    }
     if (fgState.load() == 0)
         fgState = 1;
 
@@ -558,11 +564,9 @@ bool EGLRenderer::drawFrameGenerated(EGLBoolean &result) {
     }
     const double interval = realInterval();
     // too heavy for this GPU at this pace (the cap fell under 1.2): try again from the full setting after a while, the load may have changed
-    const bool heavy = interval > 0 && interval <= 0.100 && fgCap.load() > 0 && fgCap.load() < 1.2;
-    if (heavy && secondsNow() - std::chrono::duration<double>(fgCapSince.time_since_epoch()).count() > 20.0) {
-        fgCap = 0;
+    if (fgGuard.retry(interval, now).kind == fgpace::CostGuard::Event::Cleared)
         setFgNote("");
-    }
+    const bool heavy = !fgForce.load() && fgGuard.heavy(interval);
     const double ratio = frameGenRatio(interval);
     fgStatGameFps = interval > 0 ? float(1.0 / interval) : 0.0f;
     if (ratio == 0) {
@@ -573,17 +577,30 @@ bool EGLRenderer::drawFrameGenerated(EGLBoolean &result) {
             fgSceneValid = false;
         }
         fgRatio = 0;
-        fgState = heavy && fgCap.load() > 0 ? 3 : 1;
-        if (fgState == 3)
+        fgGuard.idle(interval);
+        fgState = heavy ? 4 : 1;
+        if (fgState == 4)
             setFgNote("Too heavy for this GPU at this frame rate: generated frames would arrive late");
         fgStatMultiplier = 0;
         fgStatMs = 0;
         return false;
     }
+    fgGuard.maxTier = fgQuality.load() ? 0 : fgpace::CostGuard::kMaxTier;
+    const int cost = fgQuality.load() ? 0 : fgCost.load();      // the Quality engine has no tiers
+    fgGuard.fixedTier = cost > 0 ? cost - 1 : -1;
+    if (cost > 0) {
+        fgGuard.tier = cost - 1;
+        fgGuard.seeded = true;
+    } else if (fgCostSeen > 0) {
+        fgGuard.seeded = false;         // back to automatic: the GPU's starting tier is taken again
+    }
+    fgCostSeen = cost;
+    if (fgRatio == 0)
+        fgGuard.begin(interval);        // the game's pace now, before generation costs it anything
     fgRatio = ratio;
     fgStatMultiplier = float(ratio);
 
-    if (!frameGen.prepare(display, sceneWidth, sceneHeight, fgQuality.load())) {
+    if (!frameGen.prepare(display, sceneWidth, sceneHeight, fgQuality.load(), fgGuard.tier.load(), cost > 0)) {
         std::lock_guard<std::mutex> lock(fgReasonLock);
         fgReason = frameGen.why();
         fgState = 3;
@@ -591,6 +608,7 @@ bool EGLRenderer::drawFrameGenerated(EGLBoolean &result) {
         return false;
     }
     fgState = 2;
+    fgGuard.seed(frameGen.tier());      // a GPU known to be slow came up at a cheaper tier: the guard starts from there
 
     // a hitch (a shader compile, a streaming stall): this frame came far later than the game's pace. In-betweens across it would be one smeared
     // jump, then a wait anyway, so the real frame is shown as it is; it still starts the next pair. Only a clear outlier counts: both well over the
@@ -630,70 +648,59 @@ bool EGLRenderer::drawFrameGenerated(EGLBoolean &result) {
         presentScene(frameGen.realTexture(), sceneWidth, sceneHeight);
         swap(false, {});
         fgPhase = 0;
-        fgNextPresent = {};
+        fgCadence.reset();
         return true;
     }
 
     // Frames go out at an even rate, `ratio` of them per real frame. Each shows the point between the previous real frame (phase 0) and this one
     // (1) that its time stands for, carried on from one real frame to the next, so a fractional ratio is as even as a whole one. A frame falling
     // on this real frame (within 5 %) is the real frame itself.
-    const double r = 1.0 / ratio, snap = 0.05;
-    const auto step = std::chrono::duration_cast<clock::duration>(std::chrono::duration<double>(interval * r));
+    const double snap = 0.05;
+    const double stepSeconds = interval / ratio;
     const auto margin = std::chrono::microseconds(2000);       // drawing and swapping the frame itself
-    double p = fgPhase > 0 ? fgPhase : r;
-    float phases[FrameGen::kOutputs];
-    int count = 0;
-    for (double q = p; q < 1.0 - snap && count < FrameGen::kOutputs; q += r)
-        phases[count++] = float(q);
-    const double end = p + count * r;
+    const fgpace::Plan plan = fgpace::planPhases(fgPhase, ratio, FrameGen::kOutputs, snap);
+    const double r = plan.r;
+    const int count = plan.count;
+    const float *phases = plan.phases;
+    const double end = plan.end;
 
-    const auto submitted = clock::now();
+    const double submittedAt = secondsNow();
     bool ok = count == 0 || frameGen.generate(phases, count);
     const float perFrame = frameGen.generateMs() > 0 ? frameGen.generateMs() : 6.0f;
     fgStatMs = frameGen.generateMs();
+    fgStatTier = float(frameGen.tier());
+    // when each frame of this pair will be ready: the GPU time of the frames up to it, as each took last time (the first one carries the flow)
+    float readyMs[FrameGen::kOutputs] = {};
+    float usedMs = 0;
+    for (int k = 0; k < count; k++) {
+        usedMs += frameGen.outputMs(k) > 0 ? frameGen.outputMs(k) : perFrame;
+        readyMs[k] = usedMs;
+    }
+    const float costMs = count > 0 ? usedMs / count : perFrame;
 
-    // the cost guard: a generated frame has to be ready within one display slot (interval / ratio), and the GPU's cost, not the setting, decides
-    // how many it can make. Over for about a second: hold the ratio to what fits (and say so); clear room for a few seconds: let it climb again.
+    // the cost guard (fg_pacing.hpp): a generated frame has to be ready within one display slot (interval / ratio), and the GPU's cost, not the
+    // setting, decides how many it can make
     if (ok && count > 0 && frameGen.generateMs() > 0 && interval > 0) {
-        fgCostAvg = fgCostAvg <= 0 ? perFrame : fgCostAvg * 0.95 + perFrame * 0.05;
-        const double fits = interval * 1000.0 / (fgCostAvg + 2.5);
-        if (ratio > fits * 1.03) {
-            fgHeadroom = 0;
-            if (++fgOver >= 30) {
-                fgOver = 0;
-                fgQuiet = fgCap.load() > 0 ? std::min(fgQuiet * 2, 300.0) : 30.0;
-                fgCap = std::max(fits * 0.97, 1.0);
-                fgCapSince = clock::now();
-                __android_log_print(ANDROID_LOG_INFO, "FrameGen", "cost guard: %.1f ms a generated frame does not fit %.1fx of a %.1f ms game frame; held to %.2fx", fgCostAvg, ratio, interval * 1000.0, fgCap.load());
-                if (fgCap.load() >= 1.2)
-                    setFgNote("Held to " + std::to_string(int(fgCap.load() * 10 + 0.5) / 10.0).substr(0, 3) + "x: this GPU cannot make more frames in time");
-            }
-        } else {
-            fgOver = 0;
-            if (fgCap.load() > 0 && fits > fgCap.load() * 1.3) {
-                if (clock::now() - fgCapSince > std::chrono::duration<double>(fgQuiet) && ++fgHeadroom >= 60) {
-                    fgHeadroom = 0;
-                    fgCap = fgCap.load() * 1.25;
-                    if (fgCap.load() >= fits || fgCap.load() >= 4.0) {
-                        fgCap = 0;
-                        setFgNote("");
-                    }
-                }
-            } else {
-                fgHeadroom = 0;
-            }
+        auto event = fgGuard.pair(ratio, interval, costMs, submittedAt);
+        if (event.kind == fgpace::CostGuard::Event::Held) {
+            __android_log_print(ANDROID_LOG_INFO, "FrameGen", "cost guard: %.1f ms a generated frame does not fit %.1fx of a %.1f ms game frame; held to %.2fx", event.costMs, event.ratio, event.intervalMs, event.cap);
+            if (event.cap >= 1.2 && !fgForce.load())
+                setFgNote("Held to " + std::to_string(int(event.cap * 10 + 0.5) / 10.0).substr(0, 3) + "x: this GPU cannot make more frames in time");
+        } else if (event.kind == fgpace::CostGuard::Event::Cleared) {
+            setFgNote("");
+        } else if (event.kind == fgpace::CostGuard::Event::Cheaper || event.kind == fgpace::CostGuard::Event::Richer) {
+            __android_log_print(ANDROID_LOG_INFO, "FrameGen", "cost guard: engine tier %d (%s)", event.tier, event.kind == fgpace::CostGuard::Event::Cheaper ? "cheaper, generation costs more than it may" : "richer, there is room again");
         }
     }
 
-    // each frame is shown at its time: ready no sooner than its generation can be done, else on the cadence; far behind or far ahead (the game
-    // sped up), the cadence starts again from here
+    // each frame is shown at its time (fgpace::Cadence)
     auto schedule = [&](int k) {
-        auto ready = submitted + std::chrono::microseconds(int64_t(((k + 1) * perFrame + 2.0f) * 1000.0f));
-        if (k < 0)
-            ready = clock::now();
-        if (fgNextPresent < ready || fgNextPresent > ready + step * 2)
-            fgNextPresent = ready;
-        std::this_thread::sleep_until(fgNextPresent - margin);
+        const double at = k < 0 ? fgCadence.due(k, submittedAt, 0, secondsNow(), stepSeconds) : fgCadence.due(k, submittedAt, readyMs[k], secondsNow(), stepSeconds);
+        std::this_thread::sleep_until(clock::time_point(std::chrono::duration_cast<clock::duration>(std::chrono::duration<double>(at))) - margin);
+        return at;
+    };
+    auto when = [&](double at) {
+        return clock::time_point(std::chrono::duration_cast<clock::duration>(std::chrono::duration<double>(at)));
     };
 
     bool overtaken = false;
@@ -705,11 +712,11 @@ bool EGLRenderer::drawFrameGenerated(EGLBoolean &result) {
             overtaken = true;
             break;
         }
-        schedule(k);
+        const double at = schedule(k);
         GLuint texture = frameGen.takeOutput(k);
         presentScene(texture ? texture : frameGen.realTexture(), sceneWidth, sceneHeight);
-        swap(true, fgNextPresent);
-        fgNextPresent += step;
+        swap(true, when(at));
+        fgCadence.shown(stepSeconds);
     }
     if (overtaken) {
         fgPhase = r;
@@ -717,10 +724,10 @@ bool EGLRenderer::drawFrameGenerated(EGLBoolean &result) {
     }
     if (!ok || end <= 1.0 + snap) {
         // this real frame's turn
-        schedule(-1);
+        const double at = schedule(-1);
         presentScene(frameGen.realTexture(), sceneWidth, sceneHeight);
-        swap(true, fgNextPresent);
-        fgNextPresent += step;
+        swap(true, when(at));
+        fgCadence.shown(stepSeconds);
         fgPhase = ok ? end + r - 1.0 : r;
     } else {
         // its time fell between two generated frames: it is not shown, the cadence goes on with the next pair
@@ -729,25 +736,24 @@ bool EGLRenderer::drawFrameGenerated(EGLBoolean &result) {
 
     if (clock::now() - fgRateSince >= std::chrono::seconds(1)) {
         fgStatShownFps = float(fgShownSince / std::chrono::duration<double>(clock::now() - fgRateSince).count());
-        // the other half of the guard: whatever the cost model says, if the display is not getting the frames asked for (the filter and the
-        // swap cost the GPU too), hold the ratio to what is achieved
-        // (a second with a hitch in it shows fewer frames by design, the hitch frame going out as it is: that is not the GPU falling behind)
-        const double gameFps = fgStatGameFps.load();
+        // the other half of the guard (fg_pacing.hpp)
         const bool hitched = fgHitches > 0;
         fgHitches = 0;
-        if (!hitched && gameFps > 0 && ratio >= 1.3 && fgStatShownFps.load() < gameFps * ratio * 0.93) {
-            if (++fgShort >= 2) {
-                fgShort = 0;
-                fgOver = 0;
-                fgQuiet = fgCap.load() > 0 ? std::min(fgQuiet * 2, 300.0) : 30.0;
-                fgCap = std::max<double>(fgStatShownFps.load() / gameFps * 0.97, 1.0);
-                fgCapSince = clock::now();
-                __android_log_print(ANDROID_LOG_INFO, "FrameGen", "cost guard: the display gets %.1f of the %.1f frames a second asked for; held to %.2fx", fgStatShownFps.load(), gameFps * ratio, fgCap.load());
-                if (fgCap.load() >= 1.2)
-                    setFgNote("Held to " + std::to_string(int(fgCap.load() * 10 + 0.5) / 10.0).substr(0, 3) + "x: this GPU cannot show more frames in time");
-            }
-        } else {
-            fgShort = 0;
+        auto event = fgGuard.second(ratio, fgStatGameFps.load(), fgStatShownFps.load(), hitched, secondsNow());
+        if (event.kind == fgpace::CostGuard::Event::None)
+            event = fgGuard.loss(ratio, interval, secondsNow());
+        if (event.kind == fgpace::CostGuard::Event::Cheaper) {
+            __android_log_print(ANDROID_LOG_INFO, "FrameGen", "cost guard: engine tier %d (cheaper, the game or the display is not getting what it should)", event.tier);
+        } else if (event.kind == fgpace::CostGuard::Event::Cleared) {
+            setFgNote("");
+        } else if (event.kind == fgpace::CostGuard::Event::Held && event.loss) {
+            __android_log_print(ANDROID_LOG_INFO, "FrameGen", "cost guard: the game runs %.0f%% slower than before generation; held to %.2fx", event.slower * 100.0, event.cap);
+            if (event.cap >= 1.5 && !fgForce.load())
+                setFgNote("Held to " + std::to_string(int(event.cap * 10 + 0.5) / 10.0).substr(0, 3) + "x: more would slow the game down");
+        } else if (event.kind == fgpace::CostGuard::Event::Held) {
+            __android_log_print(ANDROID_LOG_INFO, "FrameGen", "cost guard: the display gets %.1f of the %.1f frames a second asked for; held to %.2fx", event.shownFps, event.askedFps, event.cap);
+            if (event.cap >= 1.2 && !fgForce.load())
+                setFgNote("Held to " + std::to_string(int(event.cap * 10 + 0.5) / 10.0).substr(0, 3) + "x: this GPU cannot show more frames in time");
         }
         __android_log_print(ANDROID_LOG_INFO, "FrameGen", "game %.1f fps -> shown %.1f fps (%.2fx), %.2f ms of GPU a generated frame, engine %s/%s", fgStatGameFps.load(), fgStatShownFps.load(), fgStatMultiplier.load(), fgStatMs.load(), frameGen.engineName(), frameGen.backendName());
         fgShownSince = 0;
@@ -770,7 +776,7 @@ void EGLRenderer::chooseFilter() {
     
     AutoFilter::Kind before = filterChoice.kind;
     // a test source run with the pattern number plus 10 shows the screen plain, to tell what the filter costs
-    filterChoice = AutoFilter::choose(testFps.load() > 0 && testPattern.load() >= 10 ? 1.0f : scale);
+    filterChoice = AutoFilter::choose(testFps.load() > 0 && testPattern.load() >= 10 ? 1.0f : scale, before);
     
     if (filterChoice.kind != before) {
         static const char *names[] = { "plain", "upscale (GSR 1)", "sharpen (RCAS)" };
@@ -818,6 +824,9 @@ void EGLRenderer::renderTestPattern() {
         renderDrawable(texture, 6, tmpXForm1, true, false, 64, 64);
     };
     switch (testPattern.load() % 10) {
+        case 4:
+            renderHeavyScene(w, h, t);
+            break;
         case 1: {   // two squares that cross: the one in front hides part of the other, then uncovers it
             const float a = bounce(t * 500.0, w - size), b = (w - size) - bounce(t * 500.0, w - size);
             draw(testTextureB.get(), b, h * 0.4f + 50.0f, size);
@@ -836,6 +845,128 @@ void EGLRenderer::renderTestPattern() {
             draw(testTexture.get(), w * 0.5f, bounce(t * 420.0, h - size), size);
         }
     }
+}
+
+void EGLRenderer::renderHeavyScene(float width, float height, double t) {
+    static const char *vertex = R"(#version 300 es
+void main() {
+    vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
+    gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+})";
+    static const char *fragment = R"(#version 300 es
+precision highp float;
+uniform float t;
+uniform float cut;
+uniform int load;
+uniform vec2 res;
+out vec4 o;
+float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float vnoise(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0)), f.x), f.y);
+}
+float fbm(vec2 p, int n) {
+    float a = 0.5, s = 0.0;
+    for (int i = 0; i < n; i++) { s += a * vnoise(p); p = p * 2.03 + 17.0; a *= 0.5; }
+    return s;
+}
+void main() {
+    vec2 q = gl_FragCoord.xy / res;
+    float aspect = res.x / res.y;
+    float cam = t * 0.35 * (1.0 + 0.4 * sin(t * 0.7)) + cut * 37.0;      // the camera pans, speeding up and slowing down; a cut jumps it elsewhere
+    vec3 col = mix(vec3(0.55, 0.72, 0.95), vec3(0.95, 0.85, 0.7), q.y * 0.6);            // sky
+    col += 0.18 * vec3(fbm(vec2(q.x * aspect * 1.5 + cam * 0.05, q.y * 3.0 + t * 0.02), 2));  // clouds, far and slow
+    float far = 0.50 + 0.22 * fbm(vec2(q.x * aspect * 2.0 + cam * 0.15, 3.0), 2);            // far hills
+    if (q.y < far) col = mix(vec3(0.30, 0.42, 0.55), vec3(0.20, 0.30, 0.40), (far - q.y) * 3.0) + 0.05 * vnoise(q * 80.0 + cam);
+    float mid = 0.34 + 0.18 * fbm(vec2(q.x * aspect * 3.0 + cam * 0.45, 9.0), 2);            // nearer hills with detail
+    if (q.y < mid) col = mix(vec3(0.20, 0.45, 0.25), vec3(0.10, 0.28, 0.14), (mid - q.y) * 4.0) * (0.8 + 0.4 * fbm(vec2(q.x * aspect * 40.0 + cam * 6.0, q.y * 40.0), 3));
+    float ground = 0.16 + 0.04 * sin(q.x * aspect * 6.0 + cam * 2.0);                     // the ground, textured, at the camera's speed
+    if (q.y < ground) col = vec3(0.45, 0.36, 0.25) * (0.6 + 0.8 * fbm(vec2(q.x * aspect * 60.0 + cam * 9.0, q.y * 60.0), 3));
+    float pole = fract((q.x * aspect + cam * 1.3) * 0.7);                                  // poles in front, faster than everything behind
+    if (pole < 0.025 && q.y < 0.62 && q.y > ground * 0.5) col = vec3(0.12, 0.10, 0.09) * (0.8 + 0.4 * hash(vec2(floor((q.x * aspect + cam * 1.3) * 0.7), q.y * 30.0)));
+    for (int i = 0; i < 4; i++) {                                                           // figures crossing at their own speeds, one against the camera
+        float fi = float(i);
+        vec2 c = vec2(fract(t * (0.07 + 0.05 * fi) * (i == 2 ? -1.0 : 1.0) + fi * 0.27) * aspect * 1.2 - 0.1, 0.20 + 0.06 * fi + 0.02 * sin(t * 6.0 + fi));
+        float d = length((vec2(q.x * aspect, q.y) - c) * vec2(1.0, 1.0));
+        if (d < 0.045 + 0.01 * fi) col = mix(vec3(0.9, 0.2 + 0.2 * fi, 0.2), vec3(1.0), smoothstep(0.03, 0.045, d));
+    }
+    if (q.y > 0.94 && q.x < 0.25 && q.x > 0.02) col = mix(col, vec3(0.1, 0.8, 0.2), 0.85 * step(q.x, 0.02 + 0.23 * fract(t * 0.05)) + 0.15);   // a fixed HUD bar
+    if (q.y < 0.1 && q.x > 0.75) col = mix(col, vec3(0.0), 0.5);
+    float acc = 0.0;                                                                       // the weight: work the picture does not show
+    for (int i = 0; i < load; i++) acc += vnoise(gl_FragCoord.xy * (0.01 + 0.003 * float(i & 7)) + t + float(i)) - 0.5;
+    o = vec4(col + acc * 1e-4, 1.0);
+})";
+    if (!testProgram) {
+        auto build = [](GLenum type, const char *source) {
+            GLuint shader = glCreateShader(type);
+            glShaderSource(shader, 1, &source, nullptr);
+            glCompileShader(shader);
+            GLint ok = 0;
+            glGetShaderiv(shader, GL_COMPILE_STATUS, &ok);
+            if (!ok) {
+                char log[512];
+                glGetShaderInfoLog(shader, sizeof log, nullptr, log);
+                __android_log_print(ANDROID_LOG_ERROR, "TestSource", "shader: %s", log);
+            }
+            return shader;
+        };
+        GLuint program = glCreateProgram();
+        glAttachShader(program, build(GL_VERTEX_SHADER, vertex));
+        glAttachShader(program, build(GL_FRAGMENT_SHADER, fragment));
+        glLinkProgram(program);
+        testProgram = program;
+        testLocTime = glGetUniformLocation(program, "t");
+        testLocLoad = glGetUniformLocation(program, "load");
+        testLocRes = glGetUniformLocation(program, "res");
+        testLocCut = glGetUniformLocation(program, "cut");
+    }
+    const bool blend = glIsEnabled(GL_BLEND);
+    glDisable(GL_BLEND);
+    glUseProgram(testProgram);
+    glUniform1f(testLocTime, (float) t);
+    glUniform1f(testLocCut, (float) std::floor(t / 7.0));
+    glUniform1i(testLocLoad, testGpuLoad.load());
+    glUniform2f(testLocRes, width, height);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
+    glUseProgram(0);
+    if (blend) glEnable(GL_BLEND);
+    drawShader->use();
+    // how many scene frames were drawn a second and how long the thread took to submit them (the GPU's part shows in the frame generation line)
+    using clock = std::chrono::steady_clock;
+    static clock::time_point since = clock::now();
+    static int frames = 0;
+    frames++;
+    if (clock::now() - since >= std::chrono::seconds(2)) {
+        __android_log_print(ANDROID_LOG_INFO, "TestSource", "scene frames drawn: %.1f a second (gpu load %d, cpu %d threads x %d%%)",
+                            frames / std::chrono::duration<double>(clock::now() - since).count(), testGpuLoad.load(), testCpuThreads.load(), testCpuPercent.load());
+        frames = 0;
+        since = clock::now();
+    }
+}
+
+void EGLRenderer::setTestLoad(int gpuLoad, int cpuThreads, int cpuPercent) {
+    testGpuLoad = std::max(0, gpuLoad);
+    testCpuPercent = std::min(100, std::max(1, cpuPercent));
+    testCpuRun = false;
+    for (std::thread &worker : testCpuWorkers)
+        if (worker.joinable())
+            worker.join();
+    testCpuWorkers.clear();
+    testCpuThreads = std::max(0, std::min(cpuThreads, 16));
+    testCpuRun = true;
+    for (int i = 0; i < testCpuThreads.load(); i++)
+        testCpuWorkers.emplace_back([this] {
+            using clock = std::chrono::steady_clock;
+            volatile double sink = 1.0;
+            while (testCpuRun.load()) {
+                // 10 ms periods: busy for the share asked, asleep for the rest, as a game's own threads are
+                const auto busyUntil = clock::now() + std::chrono::microseconds(100 * testCpuPercent.load());
+                while (clock::now() < busyUntil)
+                    for (int k = 0; k < 200; k++) sink = sink * 1.0000001 + 0.5;
+                std::this_thread::sleep_for(std::chrono::microseconds(100 * (100 - testCpuPercent.load())));
+            }
+        });
 }
 
 void EGLRenderer::setTestSource(int fps, int pattern) {
@@ -949,7 +1080,7 @@ void EGLRenderer::renderDrawable(Drawable *drawable, int x, int y, bool isWindow
     }    
     
     if (drawable->glTexture) {
-        XForm::set(tmpXForm1, x, y, drawable->width, drawable->height);
+        XForm::set(tmpXForm1, x - shownOriginX(), y - shownOriginY(), drawable->width, drawable->height);
         XForm::multiply(tmpXForm1, tmpXForm1, tmpXForm2);
         renderDrawable(drawable->glTexture.get(), 6, tmpXForm1, isWindow, drawable->isDirectContent ? drawable->swapRB : drawable->format == AHARDWAREBUFFER_FORMAT_R8G8B8A8_UNORM, drawable->width, drawable->height);
     }

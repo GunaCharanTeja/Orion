@@ -37,6 +37,7 @@ add_library(orion SHARED
         orion/arrays.c
         orion/perfboost.c
         orion/mali_counters.cpp
+        orion/kgsl_busy.cpp
         orion/accel_probe.cpp
         orion/framegen_selftest.cpp
         orion/framegen_device.cpp

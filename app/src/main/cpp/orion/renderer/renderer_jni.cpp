@@ -138,7 +138,15 @@ Java_com_orion_emu_widget_XServerView_nativeInit(JNIEnv *env, jobject thiz, jobj
     
     xserver.windowManager = env->NewGlobalRef(windowManagerObj);
     xserver.inputDeviceManager = env->NewGlobalRef(inputDeviceManagerObj);
-    xserver.refreshRate = env->CallFloatMethod(context, cache.getRefreshRate);
+    // the debug bench activity (FgBenchActivity) is not an XServerDisplayActivity but answers getRefreshRate the same way
+    const bool isDisplayActivity = env->IsInstanceOf(context, cache.xserverDisplayActivityClass);
+    if (isDisplayActivity) {
+        xserver.refreshRate = env->CallFloatMethod(context, cache.getRefreshRate);
+    } else {
+        jclass own = env->GetObjectClass(context);
+        xserver.refreshRate = env->CallFloatMethod(context, env->GetMethodID(own, "getRefreshRate", "()F"));
+        env->DeleteLocalRef(own);
+    }
     xserver.xserver = env->NewGlobalRef(xServer);
     xserver.xserverDisplayActivity = env->NewGlobalRef(context);
     
@@ -150,7 +158,7 @@ Java_com_orion_emu_widget_XServerView_nativeInit(JNIEnv *env, jobject thiz, jobj
     renderer.cache = &cache;
     renderer.xServer = &xserver;
     
-    renderer.setTextureFilter(env->GetIntField(context, cache.textureFilter));
+    renderer.setTextureFilter(isDisplayActivity ? env->GetIntField(context, cache.textureFilter) : 1);
     renderer.start();
 }
 
@@ -473,7 +481,9 @@ Java_com_orion_emu_widget_XServerView_nativeToggleFullscreen(JNIEnv *env, jobjec
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_orion_emu_widget_XServerView_nativeSetScreenArea(JNIEnv *env, jobject thiz, jint width, jint height) {
+Java_com_orion_emu_widget_XServerView_nativeSetScreenArea(JNIEnv *env, jobject thiz, jint x, jint y, jint width, jint height) {
+    renderer.areaX = x;
+    renderer.areaY = y;
     renderer.areaWidth = width;
     renderer.areaHeight = height;
     renderer.areaChanged = true;
@@ -540,24 +550,43 @@ Java_com_orion_emu_widget_XServerView_nativeSetTestSource(JNIEnv *env, jobject t
     renderer.setTestSource(fps, pattern);
 }
 
+extern "C" JNIEXPORT void JNICALL
+Java_com_orion_emu_widget_XServerView_nativeSetTestLoad(JNIEnv *env, jobject thiz, jint gpuLoad, jint cpuThreads, jint cpuPercent) {
+    renderer.setTestLoad(gpuLoad, cpuThreads, cpuPercent);
+}
+
+// The screen's refresh rate changed (the system or the app moved it): frame generation reads it for how many frames the screen can show.
+extern "C" JNIEXPORT void JNICALL
+Java_com_orion_emu_widget_XServerView_nativeSetRefreshRate(JNIEnv *env, jobject thiz, jfloat hertz) {
+    if (hertz >= 20.0f) xserver.refreshRate = hertz;
+}
+
+// The in-game menu is up (true) or gone: while it is, no frames are generated. Safe from any thread.
+extern "C" JNIEXPORT void JNICALL
+Java_com_orion_emu_widget_XServerView_nativeSetFrameGenPaused(JNIEnv *env, jobject thiz, jboolean paused) {
+    renderer.fgPaused = paused;
+}
+
 // Frame generation: on or off, how many frames to show per game frame, and which engine. Safe from any thread.
 extern "C" JNIEXPORT void JNICALL
-Java_com_orion_emu_widget_XServerView_nativeSetFrameGen(JNIEnv *env, jobject thiz, jboolean enabled, jint mode, jint multiplier, jint target, jboolean quality) {
+Java_com_orion_emu_widget_XServerView_nativeSetFrameGen(JNIEnv *env, jobject thiz, jboolean enabled, jint mode, jint multiplier, jint target, jboolean quality, jint cost, jboolean force) {
     renderer.fgMode = mode;
     renderer.fgMultiplier = multiplier;
     renderer.fgTarget = target;
     renderer.fgQuality = quality;
-    renderer.fgCap = 0;       // a new choice starts the guard again
+    renderer.fgCost = cost;
+    renderer.fgForce = force;
+    renderer.fgGuard.cap = 0;       // a new choice starts the guard again
     renderer.fgEnabled = enabled;
     renderer.requestRenderer();
 }
 
-// {state (0 off, 1 on but not generating, 2 generating, 3 not available), frames shown per game frame, the game's frame rate, the frame rate shown, GPU ms per generated frame}
+// {state (0 off, 1 on but not generating, 2 generating, 3 not available), frames shown per game frame, the game's frame rate, the frame rate shown, GPU ms per generated frame, the engine's cost tier}
 extern "C" JNIEXPORT jfloatArray JNICALL
 Java_com_orion_emu_widget_XServerView_nativeFrameGenStats(JNIEnv *env, jobject thiz) {
-    float values[5] = { (float) renderer.fgState.load(), renderer.fgStatMultiplier.load(), renderer.fgStatGameFps.load(), renderer.fgStatShownFps.load(), renderer.fgStatMs.load() };
-    jfloatArray result = env->NewFloatArray(5);
-    env->SetFloatArrayRegion(result, 0, 5, values);
+    float values[6] = { (float) renderer.fgState.load(), renderer.fgStatMultiplier.load(), renderer.fgStatGameFps.load(), renderer.fgStatShownFps.load(), renderer.fgStatMs.load(), renderer.fgStatTier.load() };
+    jfloatArray result = env->NewFloatArray(6);
+    env->SetFloatArrayRegion(result, 0, 6, values);
     return result;
 }
 

@@ -1,0 +1,7059 @@
+{
+ " (now: {1})": [
+  "ingame/GameMenu.kt:599"
+ ],
+ " Allow both below to continue.": [
+  "ui/FirstStartScreen.kt:209"
+ ],
+ " It carries on in the background if you leave the app.": [
+  "ui/FirstStartScreen.kt:209"
+ ],
+ " They stay on drive C of {1}; move the game off drive C first to keep them within reach.": [
+  "ui/GameScreen.kt:736"
+ ],
+ " You are on mobile data, so Wi-Fi is best.": [
+  "ui/FirstStartScreen.kt:208"
+ ],
+ " · setup or tool": [
+  "ui/AddGameScreen.kt:222"
+ ],
+ " · version {1}": [
+  "ui/EpicScreen.kt:486",
+  "ui/GogScreen.kt:399"
+ ],
+ " · {1} installed": [
+  "ui/SettingsScreen.kt:44",
+  "ui/StoreAccount.kt:48"
+ ],
+ "%.1f GHz": [
+  "ingame/GameMenu.kt:848"
+ ],
+ "%.1f MB": [
+  "ui/AddGameScreen.kt:238"
+ ],
+ "(function(){if(innerWidth>=520)return;var m=document.querySelector('meta[name=viewport]');if(!m){m=document.createElement('meta');m.name='viewport';document.head.appendChild(m)}m.content='width=520'})()": [
+  "ui/GogScreen.kt:248"
+ ],
+ ". The older build is removed: {1} freed": [
+  "ui/LibraryViewModel.kt:277"
+ ],
+ "1 backup": [
+  "ui/GameScreen.kt:400"
+ ],
+ "1 binding": [
+  "ui/ControlsScreen.kt:222"
+ ],
+ "1 container": [
+  "ui/BackupScreen.kt:98",
+  "ui/BackupScreen.kt:136"
+ ],
+ "1 container now uses {1}": [
+  "ui/LibraryViewModel.kt:276",
+  "ui/LibraryViewModel.kt:308"
+ ],
+ "1 control": [
+  "ui/ControlsScreen.kt:63"
+ ],
+ "1 day": [
+  "ui/GameScreen.kt:353"
+ ],
+ "1 file": [
+  "ui/ComponentsScreen.kt:450",
+  "ui/DriveMove.kt:130",
+  "ui/GameScreen.kt:775"
+ ],
+ "1 game": [
+  "ui/BackupScreen.kt:98",
+  "ui/BackupScreen.kt:137",
+  "ui/BackupScreen.kt:142"
+ ],
+ "1 hour": [
+  "ui/GameScreen.kt:352"
+ ],
+ "1 log file": [
+  "ui/SettingsScreen.kt:185"
+ ],
+ "1 minute": [
+  "ui/GameScreen.kt:351"
+ ],
+ "1 place is copied": [
+  "ui/SaveBackupsScreen.kt:420"
+ ],
+ "1 process": [
+  "ingame/GameMenu.kt:718"
+ ],
+ "1 save": [
+  "ui/LibraryViewModel.kt:1463"
+ ],
+ "1 save file": [
+  "ui/CloudScreen.kt:115"
+ ],
+ "1% low": [
+  "hud/HudSettings.kt:9"
+ ],
+ "1. Open Epic's sign-in page": [
+  "ui/EpicScreen.kt:350"
+ ],
+ "16-bit, no stencil": [
+  "library/VulkanWrappers.kt:74"
+ ],
+ "2. Copy the code or the whole JSON text from that page and paste it below:": [
+  "ui/EpicScreen.kt:359"
+ ],
+ "32-bit games": [
+  "ui/SetupScreen.kt:657"
+ ],
+ "32-bit programs on arm64ec Wine": [
+  "library/Packages.kt:139"
+ ],
+ "3dfx Glide for older games · freeware by Zeus Software": [
+  "ui/SettingsScreen.kt:235"
+ ],
+ "64-bit integers in shaders": [
+  "library/VulkanWrappers.kt:122"
+ ],
+ ": online play is unlikely to work here. The game's offline modes usually do.": [
+  "steam/AntiCheat.kt:37"
+ ],
+ "<1 min": [
+  "steam/SteamDownloads.kt:497"
+ ],
+ "A .wcp package. Add only packages you trust.": [
+  "ui/ComponentsScreen.kt:196"
+ ],
+ "A backup holds no games, Wine or system files, and no sign-in: Steam, GOG and Epic ask for it again, and Steam games left on the phone are found again once you sign in.": [
+  "ui/BackupScreen.kt:106"
+ ],
+ "A backup is a file in the Orion folder on the phone, with your library, container settings and Orion's settings. It holds no sign-in and is never sent anywhere; you decide where a copy goes.": [
+  "ui/SettingsScreen.kt:206"
+ ],
+ "A backup is saved in the Orion folder, which stays when Orion is uninstalled": [
+  "ui/BackupScreen.kt:70"
+ ],
+ "A cloud file is too large": [
+  "steam/SteamCloudSaves.kt:195"
+ ],
+ "A collection is a folder of your own: Shooters, To finish, Games for the couch. A game can be in several, and you can narrow the library by a collection and a tag together.": [
+  "ui/CollectionDialogs.kt:85"
+ ],
+ "A connected mouse is captured while a game runs": [
+  "ui/PreferencesScreen.kt:163"
+ ],
+ "A container of its own": [
+  "ui/GameScreen.kt:538"
+ ],
+ "A copy after each game that changed these places; the last 10 are kept": [
+  "ui/SaveBackupsScreen.kt:376"
+ ],
+ "A copy with the same files and settings": [
+  "ui/ContainersScreen.kt:130"
+ ],
+ "a download from Valve did not pass the check": [
+  "steam/SteamClientFiles.kt:101"
+ ],
+ "A downloaded file did not check out. Try again": [
+  "library/SystemSetup.kt:309"
+ ],
+ "A downloaded file did not match Epic's checksum: {1}": [
+  "epic/EpicInstaller.kt:223"
+ ],
+ "A downloaded file did not match GOG's checksum: {1}": [
+  "gog/GogInstaller.kt:209"
+ ],
+ "A downloaded piece did not match Epic's checksum": [
+  "epic/EpicInstaller.kt:248"
+ ],
+ "A downloaded piece did not match GOG's checksum": [
+  "gog/GogInstaller.kt:238"
+ ],
+ "A driver packaged for libadrenotools. Add only drivers you trust.": [
+  "ui/ComponentsScreen.kt:245"
+ ],
+ "A file in this game's download has a name Orion will not write.": [
+  "gog/GogContent.kt:206"
+ ],
+ "A game has an update": [
+  "ui/LibraryViewModel.kt:742"
+ ],
+ "A game is running. Close it first.": [
+  "library/GameLibrary.kt:1203"
+ ],
+ "A game is running. Close it, then switch.": [
+  "ui/LibraryViewModel.kt:273",
+  "ui/LibraryViewModel.kt:307"
+ ],
+ "A game runs like a program on a PC and can reach the internet by itself. Orion cannot see or filter what it sends.": [
+  "ui/SettingsScreen.kt:205"
+ ],
+ "A game still seems to be running, so its saves are not synced yet": [
+  "ui/LibraryViewModel.kt:1443"
+ ],
+ "A game waits while another app is in front": [
+  "ui/PreferencesScreen.kt:109"
+ ],
+ "A game's files are being moved. Play when that is done.": [
+  "ui/LibraryViewModel.kt:1491"
+ ],
+ "A half-written file is shorter than its note says": [
+  "library/StoreFiles.kt:49"
+ ],
+ "A lit icon marks what this game keeps for itself. Everything else follows its container.": [
+  "ui/SetupScreen.kt:357"
+ ],
+ "A newer build is on Epic: {1}": [
+  "ui/EpicScreen.kt:501"
+ ],
+ "A newer build is on GOG": [
+  "ui/GogScreen.kt:408"
+ ],
+ "A newer build is on Steam": [
+  "ui/SteamScreen.kt:466"
+ ],
+ "A newer build is on Steam. Tap to update.": [
+  "ui/GameScreen.kt:430"
+ ],
+ "A newer build is on {1}. Tap to update.": [
+  "ui/StoreGames.kt:254"
+ ],
+ "A newer Orion is available.": [
+  "ui/OrionApp.kt:369"
+ ],
+ "A newer version": [
+  "ui/UpdatesScreen.kt:144"
+ ],
+ "A piece from Epic had a bad header": [
+  "epic/EpicContent.kt:105"
+ ],
+ "A piece from Epic had the wrong size": [
+  "epic/EpicContent.kt:109",
+  "epic/EpicContent.kt:111"
+ ],
+ "A piece from Epic is in a newer format": [
+  "epic/EpicContent.kt:104"
+ ],
+ "A piece from Epic unpacked to more than it should": [
+  "epic/EpicContent.kt:120"
+ ],
+ "A piece from Epic unpacked to the wrong size": [
+  "epic/EpicContent.kt:124"
+ ],
+ "A piece from Epic was not a chunk file": [
+  "epic/EpicContent.kt:101"
+ ],
+ "A piece of the game could not be fetched": [
+  "epic/EpicInstaller.kt:260",
+  "gog/GogInstaller.kt:249"
+ ],
+ "A piece of the game has a name Orion will not fetch": [
+  "epic/EpicInstaller.kt:238"
+ ],
+ "A piece of the save from Epic was damaged.": [
+  "epic/EpicCloudSaves.kt:231"
+ ],
+ "a piece took too long": [
+  "steam/SteamFetch.kt:424"
+ ],
+ "A piece unpacked to the wrong size": [
+  "gog/GogInstaller.kt:307"
+ ],
+ "A second copy is kept in {1}": [
+  "ui/SaveBackupsScreen.kt:390"
+ ],
+ "A separate Wine setup for games that need their own": [
+  "ui/Pickers.kt:138"
+ ],
+ "A soft tick under the finger, firmer for choices, and a rise when something is done": [
+  "ui/PreferencesScreen.kt:120"
+ ],
+ "A sound font with that name is already there": [
+  "library/GameLibrary.kt:1080"
+ ],
+ "A trailer from YouTube is loaded from YouTube only when you play it; the setting under Covers and trailers can keep them off.": [
+  "ui/SettingsScreen.kt:201"
+ ],
+ "A video on this phone": [
+  "ui/Pickers.kt:222"
+ ],
+ "A wait at the end of every batch of commands; slower, for flicker": [
+  "library/VulkanWrappers.kt:134"
+ ],
+ "A windowed game, or one that picks a lower resolution, fills the screen": [
+  "ingame/GameMenu.kt:490"
+ ],
+ "A year of parallax, enlarged 40,000 times": [
+  "ui/Sky.kt:264"
+ ],
+ "About": [
+  "ui/SettingsScreen.kt:144"
+ ],
+ "about {1} at this draw": [
+  "ingame/GameMenu.kt:661"
+ ],
+ "Account": [
+  "ui/StoreAccount.kt:71"
+ ],
+ "Account name": [
+  "ui/SteamScreen.kt:621"
+ ],
+ "Achievement": [
+  "steam/SteamAchievements.kt:44"
+ ],
+ "Achievement unlocked": [
+  "ingame/GameMenu.kt:215"
+ ],
+ "Achievements": [
+  "ui/AchievementsScreen.kt:89",
+  "ui/GameScreen.kt:432",
+  "ui/GameScreen.kt:495"
+ ],
+ "Across": [
+  "ControlsEditorActivity.kt:477"
+ ],
+ "Add": [
+  "ui/ComponentsScreen.kt:356",
+  "ui/ControlsScreen.kt:171",
+  "ui/RuntimesDialog.kt:154"
+ ],
+ "Add a control": [
+  "ControlsEditorActivity.kt:298"
+ ],
+ "Add a drive": [
+  "ui/SetupScreen.kt:829"
+ ],
+ "Add a game": [
+  "ui/AddGameScreen.kt:104",
+  "ui/LibraryScreen.kt:256",
+  "ui/OrionApp.kt:296"
+ ],
+ "Add a layout": [
+  "ui/ControlsScreen.kt:86",
+  "ui/ControlsScreen.kt:123"
+ ],
+ "Add a sound font": [
+  "ui/PreferencesScreen.kt:193",
+  "ui/SetupScreen.kt:643"
+ ],
+ "Add a variable": [
+  "ui/SetupScreen.kt:866"
+ ],
+ "Add from a file": [
+  "ui/ComponentsScreen.kt:196"
+ ],
+ "Add from a zip file": [
+  "ui/ComponentsScreen.kt:245"
+ ],
+ "Add runtimes": [
+  "ui/RuntimesDialog.kt:70"
+ ],
+ "Add to library": [
+  "ui/AddGameScreen.kt:307"
+ ],
+ "Add to the home screen": [
+  "ui/GameScreen.kt:626"
+ ],
+ "Add to the library": [
+  "ui/SteamScreen.kt:465"
+ ],
+ "Add {1}": [
+  "ui/RuntimesDialog.kt:156"
+ ],
+ "Add {1} {2}?": [
+  "ui/ComponentsScreen.kt:352"
+ ],
+ "Added by me": [
+  "library/LibraryView.kt:11"
+ ],
+ "Added by you": [
+  "ui/ComponentsScreen.kt:182",
+  "ui/ComponentsScreen.kt:233"
+ ],
+ "Added, and all its files are there": [
+  "ui/RuntimesDialog.kt:189"
+ ],
+ "Added. {1}": [
+  "ui/RuntimesDialog.kt:191"
+ ],
+ "Adding the driver…": [
+  "ui/LibraryViewModel.kt:816"
+ ],
+ "Adding the game…": [
+  "ui/LibraryViewModel.kt:1242"
+ ],
+ "Adding the sound font…": [
+  "ui/LibraryViewModel.kt:1527"
+ ],
+ "Adding {1} packages": [
+  "library/PackageDownloadService.kt:69"
+ ],
+ "Adding {1}…": [
+  "ui/LibraryViewModel.kt:799"
+ ],
+ "Adreno": [
+  "library/DriverSource.kt:6"
+ ],
+ "Adreno 6xx, and 7xx up to the 8 Gen 3": [
+  "contents/BundledTurnip.java:93"
+ ],
+ "Adreno driver downloads": [
+  "ui/SettingsScreen.kt:234"
+ ],
+ "After it is installed this page gets everything an installed game has: Play, settings for this game, saves and more.": [
+  "ui/StoreGames.kt:181"
+ ],
+ "After playing": [
+  "saves/SaveArchive.kt:16"
+ ],
+ "Again": [
+  "ui/ComponentsScreen.kt:435"
+ ],
+ "Aldebaran": [
+  "ui/Sky.kt:73"
+ ],
+ "Aligned atomics only": [
+  "library/Presets.kt:168"
+ ],
+ "All": [
+  "ingame/GameMenu.kt:821",
+  "ui/LibraryScreen.kt:297",
+  "ui/Overlays.kt:52"
+ ],
+ "All files access": [
+  "ui/SettingsScreen.kt:204"
+ ],
+ "All formats": [
+  "library/VulkanWrappers.kt:86"
+ ],
+ "All games": [
+  "library/LibraryView.kt:5"
+ ],
+ "All settings": [
+  "ui/GameScreen.kt:578"
+ ],
+ "All up to date": [
+  "ui/UpdatesScreen.kt:196"
+ ],
+ "Allow": [
+  "ui/FirstStartScreen.kt:228",
+  "ui/FirstStartScreen.kt:233"
+ ],
+ "Allow file access": [
+  "ui/AddGameScreen.kt:123"
+ ],
+ "Allow file access so that you can pick your games.": [
+  "ui/AddGameScreen.kt:121"
+ ],
+ "Allow Orion to install updates, then try again": [
+  "ui/LibraryViewModel.kt:422"
+ ],
+ "Allow Orion to manage files": [
+  "ui/BackupScreen.kt:70"
+ ],
+ "Alnilam": [
+  "ui/Sky.kt:53"
+ ],
+ "Alnitak": [
+  "ui/Sky.kt:54"
+ ],
+ "Always": [
+  "library/VulkanWrappers.kt:68",
+  "library/VulkanWrappers.kt:119",
+  "library/VulkanWrappers.kt:123"
+ ],
+ "Always copies it instead of showing it directly; slower, for a picture that tears or breaks": [
+  "library/VulkanWrappers.kt:106"
+ ],
+ "Always done by the wrapper, even where the driver has them": [
+  "library/VulkanWrappers.kt:107"
+ ],
+ "Always draw it in two passes; for drivers that blend it wrongly": [
+  "library/VulkanWrappers.kt:127"
+ ],
+ "Always draw one by one; for drivers that mishandle it": [
+  "library/VulkanWrappers.kt:128"
+ ],
+ "An .icp file on the phone": [
+  "ui/ControlsScreen.kt:132"
+ ],
+ "An .sf2 file": [
+  "ui/PreferencesScreen.kt:193"
+ ],
+ "An added driver is chosen in a game's or container's settings, under Driver. DXML always uses the phone's own. If games stop starting, choose System again.": [
+  "ui/ComponentsScreen.kt:250"
+ ],
+ "An empty archive came from Steam": [
+  "steam/SteamCloudSaves.kt:205"
+ ],
+ "An estimate": [
+  "library/DxvkOverlay.kt:18"
+ ],
+ "an old Steam link could not be replaced": [
+  "steam/SteamClientFiles.kt:173"
+ ],
+ "An sf2 file from the phone": [
+  "ui/SetupScreen.kt:643"
+ ],
+ "An unpacked piece did not match GOG's checksum": [
+  "gog/GogInstaller.kt:240"
+ ],
+ "And render passes, per frame": [
+  "library/DxvkOverlay.kt:21"
+ ],
+ "and {1} more": [
+  "ui/ComponentsScreen.kt:452"
+ ],
+ "Android": [
+  "ui/PreferencesScreen.kt:174"
+ ],
+ "Android buffer": [
+  "ui/SetupScreen.kt:594"
+ ],
+ "Android did not allow it. Allow the microphone for Orion in the phone's settings.": [
+  "ui/PreferencesScreen.kt:156"
+ ],
+ "Android does not give this app the battery's current here, so the draw cannot be shown": [
+  "ingame/GameMenu.kt:659"
+ ],
+ "Another folder": [
+  "ui/SetupScreen.kt:819"
+ ],
+ "Another game in your library starts from this folder.": [
+  "library/DriveC.kt:212",
+  "library/GameFiles.kt:72"
+ ],
+ "Another rate…": [
+  "ui/SetupScreen.kt:494"
+ ],
+ "Another size…": [
+  "ui/SetupScreen.kt:438"
+ ],
+ "Any": [
+  "ui/LibraryScreen.kt:157",
+  "ui/LibraryScreen.kt:158"
+ ],
+ "Any collection": [
+  "ui/CollectionDialogs.kt:42"
+ ],
+ "Any tag": [
+  "ui/LibraryScreen.kt:185"
+ ],
+ "Approve it in the Steam app, on this phone or another": [
+  "ui/SteamScreen.kt:139"
+ ],
+ "Approve the sign-in in the Steam app on your phone.": [
+  "ui/SteamScreen.kt:658"
+ ],
+ "arm64ec, runs with FEXCore": [
+  "library/Packages.kt:128"
+ ],
+ "Artwork": [
+  "ui/ArtworkScreen.kt:103"
+ ],
+ "As few as possible": [
+  "ui/SetupScreen.kt:761"
+ ],
+ "As it is": [
+  "ui/SetupScreen.kt:679",
+  "ui/SetupScreen.kt:682"
+ ],
+ "As the container has it": [
+  "ui/SetupEditor.kt:63"
+ ],
+ "As the game asks": [
+  "library/VulkanWrappers.kt:73"
+ ],
+ "Asking Epic": [
+  "epic/EpicDownloadService.kt:76",
+  "ui/EpicScreen.kt:408",
+  "ui/EpicScreen.kt:629"
+ ],
+ "Asking Epic…": [
+  "ui/EpicModel.kt:116"
+ ],
+ "Asking GOG": [
+  "gog/GogDownloadService.kt:76",
+  "ui/GogScreen.kt:322"
+ ],
+ "Asking GOG…": [
+  "ui/GogModel.kt:115"
+ ],
+ "Asking Steam": [
+  "ui/SteamScreen.kt:260"
+ ],
+ "Asking Steam…": [
+  "ui/AchievementsScreen.kt:96",
+  "ui/SteamModel.kt:103"
+ ],
+ "Asking what there is…": [
+  "ui/ComponentsScreen.kt:202",
+  "ui/ComponentsScreen.kt:258"
+ ],
+ "Asking Wine…": [
+  "ingame/GameMenu.kt:716"
+ ],
+ "Asking {1}…": [
+  "ui/StoreAchievementsScreen.kt:95"
+ ],
+ "Asks the screen for its fastest rate during games": [
+  "ui/PreferencesScreen.kt:110"
+ ],
+ "At once; may tear": [
+  "ui/SetupScreen.kt:587"
+ ],
+ "Audio": [
+  "XServerDisplayActivity.java:2659",
+  "XServerDisplayActivity.java:2662"
+ ],
+ "Auto": [
+  "ingame/GameMenu.kt:570",
+  "ingame/GameMenu.kt:594",
+  "ui/GameScreen.kt:388"
+ ],
+ "Automatic": [
+  "library/VulkanWrappers.kt:68",
+  "library/VulkanWrappers.kt:119",
+  "library/VulkanWrappers.kt:123"
+ ],
+ "Automatic ({1})": [
+  "ui/Pickers.kt:100"
+ ],
+ "Automatic is right for every wrapper; try RGBA only if red and blue look swapped": [
+  "ui/SetupScreen.kt:452"
+ ],
+ "Away": [
+  "ingame/FriendsPage.kt:130",
+  "steam/FriendsStatus.kt:12"
+ ],
+ "Back": [
+  "ingame/GameMenu.kt:172",
+  "ui/DriveMove.kt:109",
+  "ui/GameScreen.kt:132"
+ ],
+ "Back buffer": [
+  "ui/SetupScreen.kt:544"
+ ],
+ "Back from {1} to {2}": [
+  "ui/UpdatesScreen.kt:173"
+ ],
+ "Back online": [
+  "ui/Offline.kt:91"
+ ],
+ "Back this up": [
+  "ui/SaveBackupsScreen.kt:362"
+ ],
+ "Back to how it was": [
+  "ControlsEditorActivity.kt:361"
+ ],
+ "Back to the game": [
+  "ingame/GameMenu.kt:180"
+ ],
+ "Back to where it came from": [
+  "ui/GameScreen.kt:547"
+ ],
+ "Back to {1}": [
+  "library/DriveC.kt:97"
+ ],
+ "Back up": [
+  "ui/BackupScreen.kt:68"
+ ],
+ "Back up after playing": [
+  "ui/SaveBackupsScreen.kt:376"
+ ],
+ "Back up now": [
+  "ui/BackupScreen.kt:73",
+  "ui/SaveBackupsScreen.kt:404"
+ ],
+ "Back up, restore or import this game's saves": [
+  "ui/GameScreen.kt:399"
+ ],
+ "Backed up just now": [
+  "ui/SaveBackupsScreen.kt:426"
+ ],
+ "Backed up {1}": [
+  "ui/SaveBackupsScreen.kt:101"
+ ],
+ "Background": [
+  "ingame/GameMenu.kt:440",
+  "ui/ArtworkScreen.kt:63",
+  "ui/SetupScreen.kt:785"
+ ],
+ "Backing up…": [
+  "ui/BackupScreen.kt:73",
+  "ui/SaveBackupsScreen.kt:99"
+ ],
+ "Backup and restore": [
+  "ui/BackupScreen.kt:65",
+  "ui/SettingsScreen.kt:94"
+ ],
+ "Backup deleted": [
+  "ui/SaveBackupsScreen.kt:125"
+ ],
+ "Backups": [
+  "ui/BackupScreen.kt:88",
+  "ui/SaveBackupsScreen.kt:345",
+  "ui/SettingsScreen.kt:206"
+ ],
+ "Backups are lost if Orion is removed": [
+  "ui/SaveBackupsScreen.kt:264"
+ ],
+ "Backups are lost if Orion is removed. Tap to keep a second copy on the phone's storage too": [
+  "ui/SaveBackupsScreen.kt:388"
+ ],
+ "bad game id": [
+  "library/LibraryStore.kt:57"
+ ],
+ "Bahasa Indonesia (Indonesian)": [
+  "steam/SteamLanguages.kt:13"
+ ],
+ "Balanced": [
+  "ingame/GameMenu.kt:589",
+  "ingame/PowerPlan.kt:12"
+ ],
+ "Banners Turnip": [
+  "library/DriverSource.kt:54",
+  "ui/SettingsScreen.kt:232"
+ ],
+ "Bar": [
+  "hud/PerformanceHud.kt:29"
+ ],
+ "Barrier at each submit": [
+  "library/VulkanWrappers.kt:134"
+ ],
+ "Basics": [
+  "ui/Overlays.kt:51"
+ ],
+ "Battery": [
+  "hud/HudSettings.kt:21",
+  "ingame/PowerPlan.kt:12"
+ ],
+ "Battery lasts": [
+  "ingame/GameMenu.kt:661"
+ ],
+ "Battery target": [
+  "ingame/GameMenu.kt:663"
+ ],
+ "BC textures": [
+  "ui/SetupScreen.kt:612"
+ ],
+ "BC textures too": [
+  "ui/SetupScreen.kt:716"
+ ],
+ "BC6 and BC7 only": [
+  "library/VulkanWrappers.kt:87"
+ ],
+ "BCD's Epic and GOG work": [
+  "ui/SettingsScreen.kt:217"
+ ],
+ "Before a restore": [
+  "saves/SaveArchive.kt:16"
+ ],
+ "Before we start": [
+  "ui/FirstStartScreen.kt:195"
+ ],
+ "Being added": [
+  "ui/ComponentsScreen.kt:176",
+  "ui/ComponentsScreen.kt:224"
+ ],
+ "Bellatrix": [
+  "ui/Sky.kt:51"
+ ],
+ "below the horizon": [
+  "ui/Sky.kt:290"
+ ],
+ "Best picture, most GPU time (about 7 to 10 ms on a Mali-G615 at 720p ×2)": [
+  "ingame/GameMenu.kt:600"
+ ],
+ "Betas and other releases the publisher lists, such as one without ray tracing": [
+  "ui/SteamScreen.kt:469"
+ ],
+ "Betelgeuse": [
+  "ui/Sky.kt:49"
+ ],
+ "Big blocks": [
+  "library/Presets.kt:159"
+ ],
+ "Black": [
+  "ui/SetupScreen.kt:772"
+ ],
+ "Block look-ahead": [
+  "library/Presets.kt:161"
+ ],
+ "Blue": [
+  "ui/SetupScreen.kt:772"
+ ],
+ "Both sides have something new": [
+  "ui/CloudScreen.kt:211"
+ ],
+ "Box64 log": [
+  "ui/PreferencesScreen.kt:212"
+ ],
+ "Box64 preset": [
+  "ui/SetupScreen.kt:661"
+ ],
+ "Box64 version": [
+  "ui/SetupScreen.kt:660"
+ ],
+ "Bright": [
+  "ingame/ColorPresets.kt:27"
+ ],
+ "Bring back": [
+  "ui/CloudScreen.kt:236"
+ ],
+ "Brown": [
+  "ui/SetupScreen.kt:772"
+ ],
+ "Browse all sources": [
+  "ui/FirstStartScreen.kt:281"
+ ],
+ "BrunoSX, and the forks by coffincolors and Pipetto-crypto · MIT": [
+  "ui/SettingsScreen.kt:212"
+ ],
+ "Builds that The412Banner, nicholasx417 (WinNative) and StevenMXZ publish": [
+  "ui/SettingsScreen.kt:227"
+ ],
+ "Built in": [
+  "library/SetupChoices.kt:78",
+  "ui/PreferencesScreen.kt:189",
+  "ui/PresetsScreen.kt:62"
+ ],
+ "Built on Winlator; game detection adapted from DroidDeck": [
+  "ui/SettingsScreen.kt:160"
+ ],
+ "Busy": [
+  "ingame/FriendsPage.kt:129"
+ ],
+ "Button": [
+  "ControlsEditorActivity.kt:103"
+ ],
+ "Button opacity": [
+  "ui/ControlsScreen.kt:113"
+ ],
+ "By the driver wrapper": [
+  "ui/SetupScreen.kt:614"
+ ],
+ "C: drive": [
+  "ui/SaveBackupsScreen.kt:202",
+  "ui/SaveBackupsScreen.kt:472"
+ ],
+ "Cache": [
+  "ui/SetupScreen.kt:416"
+ ],
+ "Cached DMA memory": [
+  "library/VulkanWrappers.kt:105"
+ ],
+ "Calls and errors slow a game down a little": [
+  "ui/SetupScreen.kt:710"
+ ],
+ "Cancel": [
+  "ui/BackupScreen.kt:123",
+  "ui/BackupScreen.kt:158",
+  "ui/CloudScreen.kt:140"
+ ],
+ "Cancel this download?": [
+  "ui/SteamScreen.kt:573"
+ ],
+ "Cancel {1}": [
+  "ui/ComponentsScreen.kt:431"
+ ],
+ "Cannot copy link {1} to external storage": [
+  "library/FolderCopy.kt:57"
+ ],
+ "Careful": [
+  "ui/SetupScreen.kt:744"
+ ],
+ "Change game": [
+  "ui/AddGameScreen.kt:297"
+ ],
+ "Change trailer": [
+  "ui/GameScreen.kt:611"
+ ],
+ "Changes: the new build's Windows files and libraries replace the container's system files, and the next start sets up the graphics wrapper and Windows components again. Orion keeps a copy of the registry from before. A container updated this way may not start well on the older build again, so test a game before you rely on it.": [
+  "ui/UpdatesScreen.kt:56"
+ ],
+ "Changing it downloads that language's files and keeps the rest": [
+  "ui/SteamScreen.kt:473"
+ ],
+ "Charging": [
+  "ingame/GameMenu.kt:655"
+ ],
+ "Charging: the frame rate is left alone": [
+  "ingame/PowerGoal.kt:180"
+ ],
+ "Check again": [
+  "ui/CloudScreen.kt:184"
+ ],
+ "Check and repair files": [
+  "ui/StoreGames.kt:257"
+ ],
+ "Check for updates": [
+  "ui/UpdatesScreen.kt:120"
+ ],
+ "Checked just now": [
+  "ui/CloudScreen.kt:76"
+ ],
+ "Checking": [
+  "ui/EpicScreen.kt:410",
+  "ui/GogScreen.kt:324"
+ ],
+ "Checking files": [
+  "epic/EpicDownloadService.kt:73",
+  "gog/GogDownloadService.kt:73",
+  "steam/SteamDownloadService.kt:72"
+ ],
+ "Checking the downloads": [
+  "library/SystemSetup.kt:298"
+ ],
+ "Checking the result…": [
+  "ui/CloudScreen.kt:82",
+  "ui/CloudScreen.kt:90"
+ ],
+ "Checking what is already here": [
+  "ui/SteamScreen.kt:428"
+ ],
+ "Checking what Orion needs": [
+  "library/SystemSetup.kt:228"
+ ],
+ "Checks before every run, slow": [
+  "library/Presets.kt:138"
+ ],
+ "Checks every file against Epic's list and fetches only what changed or is damaged": [
+  "ui/EpicScreen.kt:517"
+ ],
+ "Checks every file against GOG's list and fetches only what changed or is damaged": [
+  "ui/GogScreen.kt:423"
+ ],
+ "Checks every file and fetches what is wrong": [
+  "ui/SteamScreen.kt:487"
+ ],
+ "Checks every file and fetches what is wrong. Not checked yet": [
+  "ui/GameScreen.kt:452"
+ ],
+ "Choose a folder": [
+  "ui/Pickers.kt:277"
+ ],
+ "Choose a folder…": [
+  "library/StorageVolumes.kt:298",
+  "ui/DriveMove.kt:88",
+  "ui/EpicScreen.kt:559"
+ ],
+ "Choose a picture": [
+  "ui/SetupScreen.kt:786"
+ ],
+ "Choose a readable folder on phone, SD card, or USB drive": [
+  "ui/PreferencesScreen.kt:200"
+ ],
+ "Choose a Wine or Proton first": [
+  "ui/LibraryViewModel.kt:466"
+ ],
+ "Choose a Wine or Proton first. Open Components to add one.": [
+  "library/GameLibrary.kt:131"
+ ],
+ "Choose artwork": [
+  "ui/GameScreen.kt:606"
+ ],
+ "Choose it when you download, or add it later": [
+  "ui/StoreGames.kt:144"
+ ],
+ "Choose later": [
+  "ui/FirstStartScreen.kt:282"
+ ],
+ "Choose the folders where this game keeps its saves, or import a backup you made before": [
+  "ui/SaveBackupsScreen.kt:419"
+ ],
+ "Choose the program that starts it": [
+  "ui/AddGameScreen.kt:104"
+ ],
+ "Choose what to back up": [
+  "ui/SaveBackupsScreen.kt:406",
+  "ui/SaveBackupsScreen.kt:412"
+ ],
+ "Choose what to back up first.": [
+  "saves/SaveBackups.kt:115"
+ ],
+ "Choose where it goes before you download": [
+  "ui/StoreGames.kt:161",
+  "ui/StoreGames.kt:175"
+ ],
+ "Choose where it goes, and the options, before you download": [
+  "ui/StoreGames.kt:146"
+ ],
+ "Choose your Wine or Proton": [
+  "ui/FirstStartScreen.kt:196"
+ ],
+ "Chosen": [
+  "ingame/GameMenu.kt:390",
+  "ui/CollectionDialogs.kt:44",
+  "ui/CollectionDialogs.kt:50"
+ ],
+ "Chosen by you, from {1}": [
+  "ui/AddGameScreen.kt:285"
+ ],
+ "Chosen when the container is made": [
+  "ui/SetupScreen.kt:403"
+ ],
+ "Cinema": [
+  "ingame/ColorPresets.kt:22"
+ ],
+ "Clear": [
+  "ingame/GameMenu.kt:756"
+ ],
+ "Clearing it is safe: it is made again as needed": [
+  "ui/SetupScreen.kt:416"
+ ],
+ "Clearing the cache…": [
+  "ui/LibraryViewModel.kt:503"
+ ],
+ "Clip and cull emulation": [
+  "library/VulkanWrappers.kt:132"
+ ],
+ "Clip distance": [
+  "library/VulkanWrappers.kt:167"
+ ],
+ "Clip distance clean-up": [
+  "library/VulkanWrappers.kt:98"
+ ],
+ "Close": [
+  "ControlsEditorActivity.kt:404",
+  "ui/EpicScreen.kt:478",
+  "ui/EpicScreen.kt:525"
+ ],
+ "Close search": [
+  "ui/LibraryScreen.kt:132"
+ ],
+ "Close the running game first": [
+  "ui/LibraryViewModel.kt:1476"
+ ],
+ "Close the sign-in": [
+  "ui/EpicScreen.kt:228",
+  "ui/GogScreen.kt:196"
+ ],
+ "Closing the game": [
+  "XServerDisplayActivity.java:1063"
+ ],
+ "Cloud saves": [
+  "ui/CloudScreen.kt:158",
+  "ui/CloudScreen.kt:204",
+  "ui/GameScreen.kt:434"
+ ],
+ "Co-op, Finished, With friends": [
+  "ui/GameScreen.kt:700"
+ ],
+ "Code": [
+  "ui/SteamScreen.kt:666"
+ ],
+ "Collection": [
+  "ui/CollectionDialogs.kt:40",
+  "ui/LibraryScreen.kt:157"
+ ],
+ "Collections": [
+  "ui/CollectionDialogs.kt:82",
+  "ui/GameScreen.kt:614"
+ ],
+ "Collections of {1}": [
+  "ui/CollectionDialogs.kt:170"
+ ],
+ "Colour": [
+  "ingame/GameMenu.kt:123",
+  "ingame/GameMenu.kt:506",
+  "ui/SetupScreen.kt:789"
+ ],
+ "Colour order": [
+  "ui/SetupScreen.kt:452"
+ ],
+ "Comes with Orion": [
+  "ui/ComponentsScreen.kt:191",
+  "ui/ComponentsScreen.kt:241"
+ ],
+ "Command buffers": [
+  "library/DxvkOverlay.kt:22"
+ ],
+ "Compares every file with the store's list and fetches only what changed or is damaged": [
+  "ui/StoreGames.kt:258"
+ ],
+ "Comparing with {1}'s cloud…": [
+  "ui/CloudScreen.kt:73"
+ ],
+ "Comparing, getting and sending saves needs the internet. The saves on the phone stay as they are.": [
+  "ui/CloudScreen.kt:165"
+ ],
+ "Compatibility": [
+  "ui/SetupScreen.kt:451",
+  "ui/SetupScreen.kt:593"
+ ],
+ "Compile shaders in the background": [
+  "ui/SetupScreen.kt:515"
+ ],
+ "Component lists": [
+  "ui/SettingsScreen.kt:202",
+  "ui/SettingsScreen.kt:227"
+ ],
+ "Component logos": [
+  "ui/SettingsScreen.kt:226"
+ ],
+ "Components": [
+  "ui/ComponentsScreen.kt:150",
+  "ui/SettingsScreen.kt:92"
+ ],
+ "Composite constants": [
+  "library/VulkanWrappers.kt:169"
+ ],
+ "Connect one to choose what its buttons do under this layout": [
+  "ui/ControlsScreen.kt:218"
+ ],
+ "Connected · {1}": [
+  "ui/ControlsScreen.kt:226"
+ ],
+ "Container": [
+  "ui/AddGameScreen.kt:300",
+  "ui/Pickers.kt:120",
+  "ui/SetupScreen.kt:393"
+ ],
+ "Container drive C ({1})": [
+  "library/DriveC.kt:106"
+ ],
+ "Container settings": [
+  "ui/SetupScreen.kt:248"
+ ],
+ "Container {1}": [
+  "ui/Pickers.kt:101"
+ ],
+ "Containers": [
+  "ui/ContainersScreen.kt:70",
+  "ui/SettingsScreen.kt:88",
+  "ui/UpdatesScreen.kt:169"
+ ],
+ "Containers and games that use it go back to the built-in driver.": [
+  "ui/ComponentsScreen.kt:308"
+ ],
+ "Continue": [
+  "ui/SteamScreen.kt:668"
+ ],
+ "Continue playing": [
+  "ui/LibraryScreen.kt:319"
+ ],
+ "Controller": [
+  "ui/ControllerScreen.kt:165"
+ ],
+ "Controller connected": [
+  "XServerDisplayActivity.java:336"
+ ],
+ "Controller disconnected": [
+  "XServerDisplayActivity.java:336"
+ ],
+ "Controller, keyboard and mouse": [
+  "ingame/GameMenu.kt:409"
+ ],
+ "Controllers": [
+  "ui/ControlsScreen.kt:217"
+ ],
+ "Controls": [
+  "ui/ControlsScreen.kt:85",
+  "ui/OrionApp.kt:270",
+  "ui/SetupScreen.kt:339"
+ ],
+ "Conversion": [
+  "ui/SetupScreen.kt:614"
+ ],
+ "Convert directly": [
+  "ui/SetupScreen.kt:620"
+ ],
+ "Convert textures on a thread of their own": [
+  "library/VulkanWrappers.kt:100"
+ ],
+ "Convert textures one by one": [
+  "library/VulkanWrappers.kt:110"
+ ],
+ "Converts even what the phone could read": [
+  "ui/SetupScreen.kt:616"
+ ],
+ "Cool": [
+  "ingame/ColorPresets.kt:24"
+ ],
+ "Copy the picture to the screen": [
+  "library/VulkanWrappers.kt:106"
+ ],
+ "Copy this control": [
+  "ControlsEditorActivity.kt:305"
+ ],
+ "Copying the container…": [
+  "ui/LibraryViewModel.kt:1531"
+ ],
+ "Core {1}": [
+  "ui/SetupEditor.kt:157"
+ ],
+ "Cores for 32-bit programs": [
+  "ui/SetupScreen.kt:672"
+ ],
+ "Cores for 64-bit programs": [
+  "ui/SetupScreen.kt:671"
+ ],
+ "Cores for this game": [
+  "ui/SetupScreen.kt:669"
+ ],
+ "Cores for this program, until it closes": [
+  "ingame/GameMenu.kt:820"
+ ],
+ "Could not look: {1}": [
+  "ui/LibraryViewModel.kt:391"
+ ],
+ "Could not move {1}: {2}": [
+  "library/GameMoves.kt:89"
+ ],
+ "Could not put the older files back, so {1} stays as it is": [
+  "library/GameLibrary.kt:1210"
+ ],
+ "Could not put the {1} wrapper in place": [
+  "library/VulkanWrappers.kt:274"
+ ],
+ "Could not put {1} in place": [
+  "epic/EpicInstaller.kt:231",
+  "gog/GogInstaller.kt:217"
+ ],
+ "Could not update the container's files, so it stays on the older build": [
+  "ui/LibraryViewModel.kt:274"
+ ],
+ "could not write {1}": [
+  "steam/SteamClientFiles.kt:68"
+ ],
+ "Cover": [
+  "ui/ArtworkScreen.kt:61"
+ ],
+ "Covers and trailers": [
+  "ui/SettingsScreen.kt:98"
+ ],
+ "Covers, backgrounds and logos to pick from": [
+  "ui/GameScreen.kt:606"
+ ],
+ "CPU clock": [
+  "hud/HudSettings.kt:17"
+ ],
+ "CPU load": [
+  "hud/HudSettings.kt:16"
+ ],
+ "Crash reports": [
+  "ui/ReportsUi.kt:59",
+  "ui/SettingsScreen.kt:127",
+  "ui/SettingsScreen.kt:196"
+ ],
+ "Create": [
+  "ui/CollectionDialogs.kt:92",
+  "ui/CollectionDialogs.kt:164",
+  "ui/ContainersScreen.kt:187"
+ ],
+ "Create, copy, delete and set up": [
+  "ui/SettingsScreen.kt:88"
+ ],
+ "Credits and licences": [
+  "ui/SettingsScreen.kt:160",
+  "ui/SettingsScreen.kt:187"
+ ],
+ "D-pad down": [
+  "ui/ControllerScreen.kt:61"
+ ],
+ "D-pad left": [
+  "ui/ControllerScreen.kt:62"
+ ],
+ "D-pad right": [
+  "ui/ControllerScreen.kt:63"
+ ],
+ "D-pad up": [
+  "ui/ControllerScreen.kt:60"
+ ],
+ "Dark": [
+  "ui/Overlays.kt:32",
+  "ui/SetupScreen.kt:501",
+  "ui/SetupScreen.kt:784"
+ ],
+ "Debug": [
+  "ui/SetupScreen.kt:679"
+ ],
+ "Decode BC textures on the processor": [
+  "library/VulkanWrappers.kt:84"
+ ],
+ "Decode video on the processor": [
+  "ui/SetupScreen.kt:756"
+ ],
+ "Decoder": [
+  "ui/SetupScreen.kt:755"
+ ],
+ "Default": [
+  "ui/SteamScreen.kt:687"
+ ],
+ "Deferred flags": [
+  "library/Presets.kt:169"
+ ],
+ "Delete": [
+  "ui/BackupScreen.kt:124",
+  "ui/BackupScreen.kt:159",
+  "ui/CollectionDialogs.kt:103"
+ ],
+ "Delete \"{1}\"?": [
+  "ui/CollectionDialogs.kt:110"
+ ],
+ "Delete from the phone": [
+  "ui/GameScreen.kt:636"
+ ],
+ "Delete the files": [
+  "ui/SteamScreen.kt:584"
+ ],
+ "Delete the logs?": [
+  "ui/SettingsScreen.kt:173"
+ ],
+ "Delete this backup?": [
+  "ui/BackupScreen.kt:154"
+ ],
+ "Delete this control": [
+  "ControlsEditorActivity.kt:313",
+  "ControlsEditorActivity.kt:402"
+ ],
+ "Delete waiting": [
+  "ui/ReportsUi.kt:85"
+ ],
+ "Delete what was fetched": [
+  "ui/EpicScreen.kt:482",
+  "ui/GogScreen.kt:395"
+ ],
+ "Delete what was fetched?": [
+  "ui/EpicScreen.kt:577",
+  "ui/GogScreen.kt:482"
+ ],
+ "Delete with its games": [
+  "ui/ContainersScreen.kt:149"
+ ],
+ "Delete {1}'s files?": [
+  "ui/SteamScreen.kt:198"
+ ],
+ "Delete {1}?": [
+  "ui/ContainersScreen.kt:145",
+  "ui/ControlsScreen.kt:241",
+  "ui/GameScreen.kt:752"
+ ],
+ "Delete, and move the games to {1}": [
+  "ui/ContainersScreen.kt:165"
+ ],
+ "Deleted from the Orion folder: {1}. Games and saves are not touched.": [
+  "ui/SettingsScreen.kt:185"
+ ],
+ "Deleted from {1}'s cloud": [
+  "ui/CloudScreen.kt:258"
+ ],
+ "Deleted on this phone": [
+  "ui/CloudScreen.kt:257"
+ ],
+ "Deletes the game's folder for good": [
+  "ui/GameScreen.kt:636"
+ ],
+ "Deleting its files…": [
+  "ui/SteamScreen.kt:448"
+ ],
+ "Deleting the container…": [
+  "ui/LibraryViewModel.kt:1533"
+ ],
+ "Deleting…": [
+  "ui/LibraryViewModel.kt:1411",
+  "ui/SaveBackupsScreen.kt:123",
+  "ui/SteamScreen.kt:305"
+ ],
+ "Demos": [
+  "ui/SteamScreen.kt:318"
+ ],
+ "Depth buffers": [
+  "library/VulkanWrappers.kt:71"
+ ],
+ "Descriptors": [
+  "library/DxvkOverlay.kt:24"
+ ],
+ "Desktop": [
+  "ui/ContainersScreen.kt:102",
+  "ui/SetupScreen.kt:783"
+ ],
+ "Details": [
+  "ui/StoreGames.kt:123"
+ ],
+ "Device": [
+  "ui/SetupScreen.kt:134",
+  "ui/SetupScreen.kt:575"
+ ],
+ "Did not finish": [
+  "ui/SteamScreen.kt:272"
+ ],
+ "Did not finish. {1}": [
+  "steam/SteamDownloads.kt:320"
+ ],
+ "Different on each side": [
+  "ui/CloudScreen.kt:256"
+ ],
+ "Digits, 0 to 9": [
+  "ControlsEditorActivity.kt:112"
+ ],
+ "Direct3D 12": [
+  "ui/SetupScreen.kt:526"
+ ],
+ "Direct3D 12 on Vulkan · LGPL-2.1": [
+  "ui/SettingsScreen.kt:223"
+ ],
+ "Direct3D 8 to 11 on Vulkan · zlib": [
+  "ui/SettingsScreen.kt:222"
+ ],
+ "Direct3D 8 to 11 on Vulkan, built for Arm Mali graphics · zlib": [
+  "ui/SettingsScreen.kt:221"
+ ],
+ "Direct3D 8 to 12": [
+  "ui/SetupScreen.kt:467"
+ ],
+ "Direct3D 9 only": [
+  "library/DxvkOverlay.kt:26",
+  "library/DxvkOverlay.kt:28",
+  "library/DxvkOverlay.kt:29"
+ ],
+ "Direct3D games use textures that Mali cannot read": [
+  "ui/SetupScreen.kt:615"
+ ],
+ "Direct3D level": [
+  "library/DxvkOverlay.kt:15"
+ ],
+ "DirectDraw and Direct3D 7": [
+  "library/Packages.kt:140"
+ ],
+ "DirectDraw for older games · MIT and zlib": [
+  "ui/SettingsScreen.kt:230"
+ ],
+ "Dismiss": [
+  "ui/ComponentsScreen.kt:437"
+ ],
+ "Display": [
+  "ingame/GameMenu.kt:123",
+  "ingame/GameMenu.kt:288",
+  "ui/SetupScreen.kt:87"
+ ],
+ "DLC of yours that comes with files; add what you want": [
+  "ui/SteamScreen.kt:477"
+ ],
+ "Documents": [
+  "epic/EpicCloud.kt:148",
+  "gog/GogCloud.kt:71",
+  "saves/SaveFinder.kt:41"
+ ],
+ "Does": [
+  "ControlsEditorActivity.kt:443",
+  "ControlsEditorActivity.kt:482"
+ ],
+ "Don't add": [
+  "ui/ComponentsScreen.kt:355"
+ ],
+ "Don't wait for the screen": [
+  "ui/SetupScreen.kt:591"
+ ],
+ "Done": [
+  "ControlsEditorActivity.kt:289",
+  "ui/SetupEditor.kt:152",
+  "ui/SetupEditor.kt:182"
+ ],
+ "Done in the shader; off leaves clip and cull distances to the driver": [
+  "library/VulkanWrappers.kt:132"
+ ],
+ "Down": [
+  "ControlsEditorActivity.kt:432",
+  "ControlsEditorActivity.kt:477",
+  "ControlsEditorActivity.kt:483"
+ ],
+ "Download": [
+  "ui/EpicScreen.kt:535",
+  "ui/FirstStartScreen.kt:259",
+  "ui/FirstStartScreen.kt:279"
+ ],
+ "Download drivers from": [
+  "ui/ComponentsScreen.kt:330"
+ ],
+ "Download from": [
+  "ui/ComponentsScreen.kt:195",
+  "ui/ComponentsScreen.kt:244",
+  "ui/ComponentsScreen.kt:320"
+ ],
+ "Download recommended": [
+  "ui/FirstStartScreen.kt:388"
+ ],
+ "Download {1}": [
+  "ui/OrionApp.kt:368",
+  "ui/UpdatesScreen.kt:121"
+ ],
+ "Downloadable Vulkan wrappers": [
+  "ui/SettingsScreen.kt:228"
+ ],
+ "Downloading": [
+  "library/PackageDownloadService.kt:72",
+  "ui/ComponentsScreen.kt:417",
+  "ui/EpicScreen.kt:413"
+ ],
+ "Downloading from Epic": [
+  "epic/EpicDownloadService.kt:70"
+ ],
+ "Downloading from GOG": [
+  "gog/GogDownloadService.kt:70"
+ ],
+ "Downloading from Steam": [
+  "steam/SteamDownloadService.kt:73"
+ ],
+ "Downloading packages": [
+  "library/SystemSetup.kt:288"
+ ],
+ "Downloading {1} %": [
+  "ui/EpicScreen.kt:629"
+ ],
+ "Downloading {1} ({2} of {3})": [
+  "library/RuntimeDownloads.kt:48",
+  "ui/LibraryViewModel.kt:331"
+ ],
+ "Downloading {1} ({2})…": [
+  "library/OptionalPacks.kt:117"
+ ],
+ "Downloading {1}%": [
+  "ui/LibraryViewModel.kt:431"
+ ],
+ "Downloading, {1} of {2}": [
+  "library/RuntimeDownloads.kt:188"
+ ],
+ "Downloads": [
+  "library/StorageVolumes.kt:70",
+  "library/StorageVolumes.kt:255",
+  "ui/SaveBackupsScreen.kt:473"
+ ],
+ "Drag a control to move it. Tap an empty spot, then + to add one there.": [
+  "ControlsEditorActivity.kt:279"
+ ],
+ "Draw calls": [
+  "library/DxvkOverlay.kt:21"
+ ],
+ "Draws with": [
+  "ui/SetupScreen.kt:541"
+ ],
+ "Drive C": [
+  "library/DriveC.kt:197",
+  "library/DriveC.kt:222",
+  "ui/SetupScreen.kt:415"
+ ],
+ "Drive C (Orion storage)": [
+  "library/DriveC.kt:107"
+ ],
+ "Drive C is Orion's own storage: removing Orion or this container removes the game. A game that was set up by an installer may not start from a new place; you can move it back.": [
+  "ui/DriveMove.kt:135"
+ ],
+ "Drive C is Orion's own storage: removing Orion removes the game.": [
+  "ui/DriveMove.kt:134"
+ ],
+ "Drive C: ": [
+  "library/StorageVolumes.kt:332"
+ ],
+ "Drive {1}:": [
+  "ui/SetupScreen.kt:818"
+ ],
+ "Driver": [
+  "ui/SetupScreen.kt:89",
+  "ui/SetupScreen.kt:558",
+  "ui/SetupScreen.kt:570"
+ ],
+ "Drives": [
+  "ui/SetupScreen.kt:95"
+ ],
+ "Dual-source blending": [
+  "library/VulkanWrappers.kt:127"
+ ],
+ "Duplicate": [
+  "ui/ContainersScreen.kt:130",
+  "ui/ControlsScreen.kt:211",
+  "ui/PresetsScreen.kt:162"
+ ],
+ "DXML (Experimental, Mali DX9–11)": [
+  "ui/GameScreen.kt:672"
+ ],
+ "DXML HUD look": [
+  "ui/SetupScreen.kt:501"
+ ],
+ "DXML is for Mali GPUs only and forces the System driver with passthrough on (no VKD3D-Proton).": [
+  "ui/Pickers.kt:90"
+ ],
+ "DXML is in a very early stage and is not completed yet. Expect bugs, rendering glitches, crashes, and missing features.": [
+  "ui/Pickers.kt:82"
+ ],
+ "DXML is in an early stage": [
+  "ui/Pickers.kt:72"
+ ],
+ "DXML needs Orion's wrapper": [
+  "ui/Pickers.kt:57"
+ ],
+ "DXML only runs on Orion's own wrapper, with passthrough on": [
+  "ui/SetupScreen.kt:557"
+ ],
+ "DXML talks to the phone's own driver directly": [
+  "ui/SetupScreen.kt:558"
+ ],
+ "DXML's frame rate and API in a corner of the game": [
+  "ui/SetupScreen.kt:500"
+ ],
+ "DXVK 3 on old Mali": [
+  "library/VulkanWrappers.kt:126"
+ ],
+ "DXVK and D8VK": [
+  "ui/SettingsScreen.kt:222"
+ ],
+ "DXVK and VKD3D-Proton": [
+  "ui/SetupScreen.kt:702"
+ ],
+ "DXVK version": [
+  "library/DxvkOverlay.kt:16"
+ ],
+ "Dynamic state emulation": [
+  "library/VulkanWrappers.kt:118"
+ ],
+ "Early experimental (Direct3D 8–11, Mali only)": [
+  "ui/SetupScreen.kt:468"
+ ],
+ "Ease off when the phone is hot": [
+  "ui/PreferencesScreen.kt:111"
+ ],
+ "Edit": [
+  "ui/LibraryScreen.kt:230"
+ ],
+ "Edit the controls": [
+  "ui/ControlsScreen.kt:207"
+ ],
+ "Edit this layout": [
+  "ingame/GameMenu.kt:393"
+ ],
+ "Empty": [
+  "ui/SetupScreen.kt:864"
+ ],
+ "Empty layout": [
+  "ui/ControlsScreen.kt:124"
+ ],
+ "Ends games on some phones": [
+  "ui/SetupScreen.kt:639"
+ ],
+ "Engine": [
+  "ingame/GameMenu.kt:588"
+ ],
+ "Enlarge to the game": [
+  "ingame/GameMenu.kt:490"
+ ],
+ "Enter the code from the Steam Guard screen of the Steam app.": [
+  "ui/SteamScreen.kt:663"
+ ],
+ "Enter the code sent to {1}.": [
+  "ui/SteamScreen.kt:663"
+ ],
+ "Environment variables": [
+  "ui/SetupScreen.kt:862"
+ ],
+ "Epic": [
+  "epic/EpicAchievements.kt:102",
+  "epic/EpicCloudSaves.kt:36",
+  "ui/EpicModel.kt:139"
+ ],
+ "Epic describes this game in a newer format than this version of Orion reads.": [
+  "epic/EpicManifest.kt:149",
+  "epic/EpicManifest.kt:267"
+ ],
+ "Epic did not accept the sign-in. Try again.": [
+  "ui/EpicModel.kt:145"
+ ],
+ "Epic does not list this game for your account.": [
+  "epic/EpicAchievements.kt:113",
+  "epic/EpicCloudSaves.kt:67"
+ ],
+ "Epic does not offer a Windows download of this game right now.": [
+  "epic/EpicContent.kt:57"
+ ],
+ "Epic gave no address for a piece of the save.": [
+  "epic/EpicCloudSaves.kt:229"
+ ],
+ "Epic gave no place to send the save to.": [
+  "epic/EpicCloudSaves.kt:307"
+ ],
+ "Epic keeps no cloud saves for this game.": [
+  "epic/EpicCloudSaves.kt:82"
+ ],
+ "Epic names no program for this game. Its folder is {1}: add the program from there.": [
+  "epic/EpicDownloads.kt:274"
+ ],
+ "Epic rejected the in-app page (HTTP {1}). Use your phone's browser instead.": [
+  "ui/EpicScreen.kt:239"
+ ],
+ "Epic wants a step finished on epicgames.com first ({1}). Do that in a browser, then sign in here.": [
+  "ui/EpicScreen.kt:174"
+ ],
+ "Epic wants a step finished on epicgames.com first ({1}). Finish that in your browser, then paste the new code.": [
+  "ui/EpicScreen.kt:192"
+ ],
+ "Epic {1}": [
+  "epic/EpicInstaller.kt:64"
+ ],
+ "Epic's account or game name looks wrong.": [
+  "epic/EpicCloudSaves.kt:163",
+  "epic/EpicCloudSaves.kt:222",
+  "epic/EpicCloudSaves.kt:303"
+ ],
+ "Epic's answer about this game was not what Orion expects.": [
+  "epic/EpicAchievements.kt:114",
+  "epic/EpicCloudSaves.kt:69"
+ ],
+ "Epic's answer about this game's download was not what Orion expects.": [
+  "epic/EpicContent.kt:56",
+  "epic/EpicContent.kt:59",
+  "epic/EpicContent.kt:60"
+ ],
+ "Epic's cloud only": [
+  "epic/EpicCloudSaves.kt:322"
+ ],
+ "Epic's cloud saves could not be checked: {1}. To play anyway, turn automatic sync off under Cloud saves.": [
+  "epic/EpicCloudSaves.kt:371"
+ ],
+ "Epic's file list holds a path Orion will not write: {1}": [
+  "epic/EpicInstaller.kt:60"
+ ],
+ "Epic's file list names a file twice: {1}": [
+  "epic/EpicInstaller.kt:61"
+ ],
+ "Epic's library could not be read": [
+  "ui/EpicModel.kt:125"
+ ],
+ "Epic's library was not what Orion expects": [
+  "epic/EpicLibrary.kt:57"
+ ],
+ "Epic's reply is larger than expected": [
+  "epic/EpicSession.kt:198"
+ ],
+ "Epic's reply was not what Orion expects": [
+  "epic/EpicSession.kt:100"
+ ],
+ "Errors": [
+  "ui/SetupScreen.kt:679",
+  "ui/SetupScreen.kt:682",
+  "ui/SetupScreen.kt:716"
+ ],
+ "Esync": [
+  "ui/SetupScreen.kt:851"
+ ],
+ "Even at {1} FPS this game draws more than the time allows": [
+  "ingame/PowerGoal.kt:201"
+ ],
+ "Every 20 seconds the draw is compared with what the battery can give for the time left, and the frame rate limit moves one step. A limit you choose yourself stops it.": [
+  "ingame/GameMenu.kt:685"
+ ],
+ "Every frame, in step with the screen": [
+  "ui/SetupScreen.kt:587"
+ ],
+ "Every game has its cover": [
+  "ui/LibraryViewModel.kt:1302"
+ ],
+ "Everything": [
+  "ui/SetupScreen.kt:614",
+  "ui/SetupScreen.kt:679",
+  "ui/SetupScreen.kt:682"
+ ],
+ "Everything is in place.": [
+  "ui/FirstStartScreen.kt:212"
+ ],
+ "Everything is in place. Open Orion to carry on.": [
+  "library/SystemSetup.kt:329"
+ ],
+ "Everything is set up. Time to play.": [
+  "ui/FirstStartScreen.kt:318"
+ ],
+ "Everything matches {1}'s cloud": [
+  "ui/CloudScreen.kt:214"
+ ],
+ "Experimental, by faux123, for G57, G68, G77, G610, G615 and G710": [
+  "library/DriverSource.kt:51"
+ ],
+ "Experimental, for Adreno 710, 720 and 722": [
+  "contents/BundledTurnip.java:94"
+ ],
+ "Experimental, for the 8 Elite family": [
+  "contents/BundledTurnip.java:96"
+ ],
+ "Export": [
+  "ui/ControlsScreen.kt:212",
+  "ui/PresetsScreen.kt:171"
+ ],
+ "Export for a front end": [
+  "ui/GameScreen.kt:630"
+ ],
+ "External storage": [
+  "library/StorageVolumes.kt:68",
+  "library/StorageVolumes.kt:231",
+  "library/StorageVolumes.kt:324"
+ ],
+ "Extra content": [
+  "gog/GogLooks.kt:67",
+  "ui/EpicScreen.kt:514",
+  "ui/EpicScreen.kt:538"
+ ],
+ "Extra content {1}": [
+  "ui/SteamModel.kt:185"
+ ],
+ "F1 to F12": [
+  "ControlsEditorActivity.kt:113"
+ ],
+ "Failed": [
+  "ui/EpicScreen.kt:418",
+  "ui/EpicScreen.kt:630",
+  "ui/GogScreen.kt:332"
+ ],
+ "Faint": [
+  "library/DxvkOverlay.kt:36"
+ ],
+ "Fast": [
+  "ingame/GameMenu.kt:594"
+ ],
+ "Fast calls and returns": [
+  "library/Presets.kt:162"
+ ],
+ "Fast NaN": [
+  "library/Presets.kt:156"
+ ],
+ "Fast only": [
+  "ingame/GameMenu.kt:823"
+ ],
+ "Fast rounding": [
+  "library/Presets.kt:157"
+ ],
+ "Fastest; some games misbehave": [
+  "ui/SetupScreen.kt:745"
+ ],
+ "faux123 PanVK": [
+  "library/DriverSource.kt:51"
+ ],
+ "faux123 Turnip": [
+  "library/DriverSource.kt:60"
+ ],
+ "Favourite": [
+  "ui/GameScreen.kt:221",
+  "ui/GameScreen.kt:297",
+  "ui/LibraryScreen.kt:402"
+ ],
+ "Favourites": [
+  "ui/LibraryScreen.kt:297"
+ ],
+ "Feature level": [
+  "ui/SetupScreen.kt:529"
+ ],
+ "Feel": [
+  "ui/PreferencesScreen.kt:116"
+ ],
+ "FEXCore and Box64": [
+  "ui/SettingsScreen.kt:225"
+ ],
+ "FEXCore, for 64-bit games": [
+  "ui/SetupScreen.kt:653"
+ ],
+ "File missing": [
+  "ui/LibraryScreen.kt:397"
+ ],
+ "Files": [
+  "ui/PreferencesScreen.kt:197",
+  "ui/SetupScreen.kt:735"
+ ],
+ "Files added since stay where they are": [
+  "ui/SaveBackupsScreen.kt:460"
+ ],
+ "Files the game just wrote: tap one to back it up": [
+  "ui/SaveBackupsScreen.kt:356"
+ ],
+ "Fills the screen even when the shapes differ": [
+  "ui/SetupScreen.kt:448"
+ ],
+ "Fills this screen": [
+  "ui/GameScreen.kt:659",
+  "ui/SetupScreen.kt:436"
+ ],
+ "Find covers online": [
+  "ui/SettingsScreen.kt:99"
+ ],
+ "Find the game": [
+  "ui/Pickers.kt:167"
+ ],
+ "Finding art…": [
+  "ui/GameScreen.kt:328",
+  "ui/LibraryScreen.kt:395"
+ ],
+ "Finding the game and its cover…": [
+  "ui/AddGameScreen.kt:274"
+ ],
+ "Finds what you bought since": [
+  "ui/StoreAccount.kt:73"
+ ],
+ "Finish installing the game first.": [
+  "library/DriveC.kt:205"
+ ],
+ "Finishing": [
+  "epic/EpicDownloadService.kt:75",
+  "gog/GogDownloadService.kt:75",
+  "steam/SteamDownloadService.kt:76"
+ ],
+ "Fixed-function shaders": [
+  "library/DxvkOverlay.kt:28"
+ ],
+ "Floating sticks": [
+  "ingame/GameMenu.kt:403",
+  "ui/SetupScreen.kt:343"
+ ],
+ "Folders and exe, bat, cmd, msi and lnk files are shown.": [
+  "ui/AddGameScreen.kt:197"
+ ],
+ "Folders and files": [
+  "ui/SaveBackupsScreen.kt:491"
+ ],
+ "Folders of your own (a game's page, the menu, Collections)": [
+  "ui/LibraryScreen.kt:157"
+ ],
+ "Folders of your own, to group games in": [
+  "ui/GameScreen.kt:615"
+ ],
+ "Folds the per-vertex values of geometry and tessellation shaders, which crash Mali's compiler; off hands them over as they are": [
+  "library/VulkanWrappers.kt:130"
+ ],
+ "For 64-bit games, and for 32-bit games that run with FEXCore": [
+  "ui/SetupScreen.kt:723"
+ ],
+ "For 64-bit programs on a Box64 Wine, and for 32-bit games that run with Box64": [
+  "ui/SetupScreen.kt:727"
+ ],
+ "For a driver without them, DXVK 2.7 and newer need them": [
+  "library/VulkanWrappers.kt:122"
+ ],
+ "For a game that asks for more than the phone has": [
+  "ui/SetupScreen.kt:580"
+ ],
+ "For a game that trips over one": [
+  "ui/SetupEditor.kt:173"
+ ],
+ "For drivers whose dynamic state is wrong, which DXVK 2.7 and newer use": [
+  "library/VulkanWrappers.kt:118"
+ ],
+ "For games from before Direct3D 8": [
+  "ui/SetupScreen.kt:537"
+ ],
+ "For games that copy textures around; more memory": [
+  "ui/SetupScreen.kt:621"
+ ],
+ "For games that turn the camera with the mouse": [
+  "ingame/GameMenu.kt:407",
+  "ui/SetupScreen.kt:342"
+ ],
+ "For Mali-G52 to G78; DXVK 2.7 and newer needs its author's own wrapper": [
+  "library/DriverSource.kt:52"
+ ],
+ "For shaders whose constants the driver gets wrong": [
+  "library/VulkanWrappers.kt:169"
+ ],
+ "For the game and what it starts, instead of the container's": [
+  "ui/SetupScreen.kt:669"
+ ],
+ "For the other hand": [
+  "ControlsEditorActivity.kt:357"
+ ],
+ "For videos inside games": [
+  "ui/SetupScreen.kt:755"
+ ],
+ "for x86_64 Wine": [
+  "library/Packages.kt:138"
+ ],
+ "for your chip": [
+  "ui/ComponentsScreen.kt:273"
+ ],
+ "for {1} chips": [
+  "ui/ComponentsScreen.kt:271"
+ ],
+ "Force the setting": [
+  "ingame/GameMenu.kt:587"
+ ],
+ "Forget": [
+  "ui/ControlsScreen.kt:259"
+ ],
+ "Forget all of this game's own values": [
+  "ui/SetupScreen.kt:346"
+ ],
+ "Forget them": [
+  "ui/Pickers.kt:313"
+ ],
+ "Forget this game's own values": [
+  "ui/GameScreen.kt:581"
+ ],
+ "Forget this game's settings?": [
+  "ui/Pickers.kt:309"
+ ],
+ "Forget {1}": [
+  "ui/ControlsScreen.kt:228"
+ ],
+ "Forget {1}'s bindings?": [
+  "ui/ControlsScreen.kt:255"
+ ],
+ "Found by the file's name": [
+  "ui/AddGameScreen.kt:333"
+ ],
+ "Found by the name inside the program": [
+  "ui/AddGameScreen.kt:332"
+ ],
+ "Found covers for all {1} games": [
+  "ui/LibraryViewModel.kt:1322"
+ ],
+ "Found covers for {1} of {2} games. For the rest, pick one by hand on the game's page": [
+  "ui/LibraryViewModel.kt:1323"
+ ],
+ "Found from the game's GOG file": [
+  "ui/AddGameScreen.kt:330"
+ ],
+ "Found from the game's Steam file": [
+  "ui/AddGameScreen.kt:331"
+ ],
+ "Found on this phone: {1}": [
+  "ui/SteamModel.kt:112"
+ ],
+ "Found the cover": [
+  "ui/LibraryViewModel.kt:1322"
+ ],
+ "Frame buffers": [
+  "ui/SetupScreen.kt:544"
+ ],
+ "Frame generation: makes frames between the game's own, on the GPU": [
+  "ingame/GameMenu.kt:563"
+ ],
+ "Frame generation: the frames between the game's own · ZeroFG by hy300leosquizz and contributors · Apache-2.0 or GPL-2.0-or-later, used under Apache-2.0; changed for Orion (Orion FG: half-precision shaders, cost tiers and pacing for Mali and Adreno)": [
+  "ui/SettingsScreen.kt:236"
+ ],
+ "Frame graph": [
+  "hud/HudSettings.kt:8"
+ ],
+ "Frame limit": [
+  "ui/GameScreen.kt:564",
+  "ui/GameScreen.kt:668",
+  "ui/SetupScreen.kt:492"
+ ],
+ "Frame rate": [
+  "hud/HudSettings.kt:7",
+  "ingame/GameMenu.kt:123",
+  "ingame/GameMenu.kt:507"
+ ],
+ "Frame rate, processor and graphics": [
+  "ui/GameScreen.kt:566"
+ ],
+ "Frame rate, processor and graphics, drawn by Orion": [
+  "ui/SetupScreen.kt:330"
+ ],
+ "Frame time": [
+  "hud/HudSettings.kt:10"
+ ],
+ "Frame time graph": [
+  "library/DxvkOverlay.kt:14"
+ ],
+ "Frames per game frame": [
+  "ingame/GameMenu.kt:569"
+ ],
+ "Frames per second": [
+  "ingame/GameMenu.kt:632"
+ ],
+ "Frames per second, 10 to 240": [
+  "ui/SetupScreen.kt:494"
+ ],
+ "Free software under the GNU General Public License, version 3, without warranty": [
+  "ui/SettingsScreen.kt:211"
+ ],
+ "Free software under the GNU GPL, version 3": [
+  "ui/SettingsScreen.kt:145"
+ ],
+ "Frees about {1}": [
+  "ui/SteamScreen.kt:491"
+ ],
+ "Frees {1}. There is no going back to it then.": [
+  "ui/UpdatesScreen.kt:60"
+ ],
+ "Friends": [
+  "ingame/GameMenu.kt:123",
+  "ingame/GameMenu.kt:290",
+  "ui/GameScreen.kt:456"
+ ],
+ "Friends are not available": [
+  "steam/DockFriends.kt:136"
+ ],
+ "Friends are off for this game. Choose how you appear under Friends on the game's page; it takes effect from the next start.": [
+  "ingame/FriendsPage.kt:80"
+ ],
+ "Friends see you as away": [
+  "steam/FriendsStatus.kt:12"
+ ],
+ "Friends see you playing": [
+  "steam/FriendsStatus.kt:11"
+ ],
+ "Friends while playing": [
+  "ui/GameScreen.kt:419"
+ ],
+ "FristOneRR PanVK": [
+  "library/DriverSource.kt:52"
+ ],
+ "From": [
+  "ui/DriveMove.kt:126"
+ ],
+ "From a file": [
+  "ui/ControlsScreen.kt:132"
+ ],
+ "From other sources": [
+  "ui/UpdatesScreen.kt:206"
+ ],
+ "From the container": [
+  "ui/SetupScreen.kt:858"
+ ],
+ "From the GameNative app, built for Adreno and Mali": [
+  "library/VulkanWrappers.kt:142"
+ ],
+ "From what it does": [
+  "ControlsEditorActivity.kt:454"
+ ],
+ "From your phone": [
+  "ui/ArtworkScreen.kt:122"
+ ],
+ "Full": [
+  "ingame/GameMenu.kt:594",
+  "library/DxvkOverlay.kt:36"
+ ],
+ "Full barriers": [
+  "library/VulkanWrappers.kt:125"
+ ],
+ "Full screen": [
+  "ui/GameScreen.kt:208"
+ ],
+ "Game": [
+  "ui/SaveBackupsScreen.kt:472",
+  "ui/SetupScreen.kt:85"
+ ],
+ "Game files": [
+  "ui/GameScreen.kt:549"
+ ],
+ "Game folder": [
+  "ui/SaveBackupsScreen.kt:201"
+ ],
+ "Game language": [
+  "ui/SteamScreen.kt:175",
+  "ui/SteamScreen.kt:181"
+ ],
+ "Game name": [
+  "ui/Pickers.kt:168"
+ ],
+ "Game names": [
+  "ui/SettingsScreen.kt:200"
+ ],
+ "Game vibration": [
+  "ingame/GameMenu.kt:405"
+ ],
+ "Game {1} FPS  →  shown {2} FPS  ({3}×, {4} ms a frame)": [
+  "ingame/GameMenu.kt:607"
+ ],
+ "Game {1} FPS: not generating (too slow, too fast or paused)": [
+  "ingame/GameMenu.kt:608"
+ ],
+ "Game {1} FPS: paused for a while, the GPU is too busy for generated frames at this pace. It tries again by itself; Force the setting keeps it on": [
+  "ingame/GameMenu.kt:609"
+ ],
+ "Gamepad": [
+  "ui/ControllerScreen.kt:215"
+ ],
+ "Gamepad: {1}": [
+  "ui/ControllerScreen.kt:81"
+ ],
+ "Games": [
+  "ui/SettingsScreen.kt:205"
+ ],
+ "Games added to the library get a drive by themselves.": [
+  "ui/SetupScreen.kt:838"
+ ],
+ "Games in it": [
+  "ui/CollectionDialogs.kt:97"
+ ],
+ "Games in {1}": [
+  "ui/CollectionDialogs.kt:132"
+ ],
+ "Games on the phone come before the ones to install": [
+  "ui/LibraryScreen.kt:160"
+ ],
+ "Games on the phone still start. Covers, downloads and Steam need the internet.": [
+  "ui/LibraryScreen.kt:246"
+ ],
+ "Games see it as a Windows recording device. It is open only while a game records from it, and the in-game menu mutes it.": [
+  "ui/PreferencesScreen.kt:157"
+ ],
+ "Games see no connection": [
+  "ui/SetupScreen.kt:765"
+ ],
+ "Games that are on the phone": [
+  "library/LibraryView.kt:6"
+ ],
+ "Games with these textures will look wrong": [
+  "ui/SetupScreen.kt:616"
+ ],
+ "Games without a store cover are searched for again": [
+  "ui/SettingsScreen.kt:119"
+ ],
+ "Games you added from the phone's own files": [
+  "library/LibraryView.kt:11"
+ ],
+ "Games you labelled yourself (a game's page, the menu, Tags)": [
+  "ui/LibraryScreen.kt:158"
+ ],
+ "Games you start show up here.": [
+  "ui/LibraryScreen.kt:259"
+ ],
+ "Games your accounts own that are not on the phone yet": [
+  "library/LibraryView.kt:7"
+ ],
+ "Games, saves and settings stay as they are.": [
+  "ui/UpdatesScreen.kt:79"
+ ],
+ "Games, saves and settings stay as they are. The older build stays installed; pick it again in the container's setup to go back.": [
+  "ui/UpdatesScreen.kt:91"
+ ],
+ "General": [
+  "ui/SetupScreen.kt:86"
+ ],
+ "Geometry shader clean-up": [
+  "library/VulkanWrappers.kt:130"
+ ],
+ "Get": [
+  "ui/ComponentsScreen.kt:430"
+ ],
+ "Get {1} from {2}": [
+  "ui/CloudScreen.kt:185"
+ ],
+ "Gets newer saves before the game starts and sends yours after it ends": [
+  "ui/CloudScreen.kt:193"
+ ],
+ "Getting from {1}: {2} of {3}…": [
+  "ui/CloudScreen.kt:81"
+ ],
+ "Getting Orion ready": [
+  "library/SystemSetup.kt:404",
+  "ui/FirstStartScreen.kt:197"
+ ],
+ "Getting Steam ready…": [
+  "ui/LibraryViewModel.kt:1494"
+ ],
+ "Getting Valve's client files": [
+  "steam/SteamDownloadService.kt:71"
+ ],
+ "Getting Valve's client{1}": [
+  "ui/SteamScreen.kt:259"
+ ],
+ "Getting {1} from {2}…": [
+  "ui/CloudScreen.kt:79"
+ ],
+ "Glass": [
+  "ui/Overlays.kt:33",
+  "ui/SetupScreen.kt:501"
+ ],
+ "Go back": [
+  "ui/UpdatesScreen.kt:70"
+ ],
+ "Go back to {1}?": [
+  "ui/UpdatesScreen.kt:67"
+ ],
+ "GOG did not accept the sign-in. Try again.": [
+  "ui/GogModel.kt:153"
+ ],
+ "GOG gives this game no cloud identity, so it has no cloud saves or achievements.": [
+  "gog/GogIdentity.kt:28"
+ ],
+ "GOG has no Windows download of this game.": [
+  "gog/GogContent.kt:83",
+  "gog/GogInstaller.kt:46",
+  "gog/GogLooks.kt:64"
+ ],
+ "GOG keeps no cloud saves for this game.": [
+  "gog/GogCloudSaves.kt:75"
+ ],
+ "GOG's achievements only": [
+  "gog/GogAchievements.kt:94"
+ ],
+ "GOG's build entry was not what Orion expects.": [
+  "gog/GogContent.kt:79"
+ ],
+ "GOG's build manifest was not what Orion expects.": [
+  "gog/GogContent.kt:98",
+  "gog/GogContent.kt:101",
+  "gog/GogContent.kt:107"
+ ],
+ "GOG's cloud only": [
+  "gog/GogCloudSaves.kt:259"
+ ],
+ "GOG's cloud saves could not be checked: {1}. To play anyway, turn automatic sync off under Cloud saves.": [
+  "gog/GogCloudSaves.kt:337"
+ ],
+ "GOG's download link was not what Orion expects.": [
+  "gog/GogContent.kt:248",
+  "gog/GogContent.kt:262"
+ ],
+ "GOG's file list was not what Orion expects.": [
+  "gog/GogContent.kt:171",
+  "gog/GogContent.kt:172",
+  "gog/GogContent.kt:178"
+ ],
+ "GOG's library could not be read": [
+  "ui/GogModel.kt:126"
+ ],
+ "GOG's list of builds was not what Orion expects.": [
+  "gog/GogContent.kt:68"
+ ],
+ "GOG's list of what the account owns was not what Orion expects.": [
+  "gog/GogContent.kt:93"
+ ],
+ "GOG's list was not what Orion expects": [
+  "gog/GogLibrary.kt:41"
+ ],
+ "GOG's reply is larger than expected": [
+  "gog/GogAchievements.kt:113",
+  "gog/GogCloudSaves.kt:283",
+  "gog/GogSession.kt:196"
+ ],
+ "GOG's reply was not what Orion expects": [
+  "gog/GogSession.kt:100",
+  "gog/GogSession.kt:158"
+ ],
+ "Got it": [
+  "ui/OrionApp.kt:334"
+ ],
+ "GPU clock": [
+  "hud/HudSettings.kt:15"
+ ],
+ "GPU cost of a generated frame": [
+  "ingame/GameMenu.kt:592"
+ ],
+ "GPU load": [
+  "hud/HudSettings.kt:14"
+ ],
+ "GPU name": [
+  "hud/HudSettings.kt:24"
+ ],
+ "Graphics and compute": [
+  "library/DxvkOverlay.kt:23"
+ ],
+ "Graphics API": [
+  "hud/HudSettings.kt:11"
+ ],
+ "Graphics card games see": [
+  "ui/SetupScreen.kt:574"
+ ],
+ "Graphics card it claims": [
+  "ui/SetupScreen.kt:545"
+ ],
+ "Graphics chip": [
+  "ui/ComponentsScreen.kt:221"
+ ],
+ "Graphics chip and driver": [
+  "library/DxvkOverlay.kt:17"
+ ],
+ "Graphics driver, FEXCore, components and more": [
+  "ui/GameScreen.kt:578"
+ ],
+ "Graphics load": [
+  "library/DxvkOverlay.kt:18"
+ ],
+ "Green": [
+  "ui/SetupScreen.kt:772"
+ ],
+ "Half barriers for unaligned moves": [
+  "library/Presets.kt:142"
+ ],
+ "Haptic feedback": [
+  "ui/PreferencesScreen.kt:120"
+ ],
+ "Heat warning": [
+  "hud/HudSettings.kt:22"
+ ],
+ "Help fix crashes by sending a small report": [
+  "ui/SettingsScreen.kt:128"
+ ],
+ "Help fix crashes?": [
+  "ui/ReportsUi.kt:37"
+ ],
+ "Hidden achievement": [
+  "ui/StoreAchievementsScreen.kt:127"
+ ],
+ "Hidden until unlocked": [
+  "ui/AchievementsScreen.kt:125",
+  "ui/StoreAchievementsScreen.kt:128"
+ ],
+ "Hidden Vulkan extensions": [
+  "ui/SetupEditor.kt:173",
+  "ui/SetupEditor.kt:178"
+ ],
+ "Hide none": [
+  "ui/SetupEditor.kt:181"
+ ],
+ "Hide the hypervisor bit": [
+  "library/Presets.kt:152"
+ ],
+ "Hide touch buttons while these are used": [
+  "ingame/GameMenu.kt:411"
+ ],
+ "Hide when not touched": [
+  "ingame/GameMenu.kt:401"
+ ],
+ "High": [
+  "library/VulkanWrappers.kt:152"
+ ],
+ "Highest refresh rate": [
+  "ui/PreferencesScreen.kt:110"
+ ],
+ "Hold to exit": [
+  "ingame/GameMenu.kt:307"
+ ],
+ "Holding": [
+  "ingame/GameMenu.kt:683"
+ ],
+ "Holding {1} FPS to last": [
+  "ingame/PowerGoal.kt:203"
+ ],
+ "Holds back every game that draws through the X server, whatever it uses to draw": [
+  "ingame/GameMenu.kt:627"
+ ],
+ "Holds the rate the game can keep": [
+  "ui/SetupScreen.kt:493"
+ ],
+ "How finely converted textures are stored": [
+  "library/VulkanWrappers.kt:151"
+ ],
+ "How GOG and Epic Games sign-in, libraries and downloads work, learned from BCD's BCDGOG and BCDEpic sources · GPL-3.0; Orion's code is its own": [
+  "ui/SettingsScreen.kt:217"
+ ],
+ "How Steam's cloud saves are read and written, from BCD: wamei, intraducine and David Brookes · GPL-3.0-or-later": [
+  "ui/SettingsScreen.kt:218"
+ ],
+ "How strongly touch controls show over a game": [
+  "ui/ControlsScreen.kt:113"
+ ],
+ "How the near stars shift, enlarged 40,000 times": [
+  "ui/SettingsScreen.kt:263"
+ ],
+ "How they look": [
+  "ControlsEditorActivity.kt:366"
+ ],
+ "How this works:\n1. Play the game and save once. Orion lists here the files it wrote.\n2. Tap + next to them, then Back up now.\n3. New phone or reinstalled Orion? Use Import a backup, then tap the backup to put it back.": [
+  "ui/SaveBackupsScreen.kt:368"
+ ],
+ "How video memory is divided": [
+  "library/DxvkOverlay.kt:27"
+ ],
+ "Immediate": [
+  "ui/SetupScreen.kt:586"
+ ],
+ "Import a backup": [
+  "ui/SaveBackupsScreen.kt:405"
+ ],
+ "Import a preset": [
+  "ui/PresetsScreen.kt:57"
+ ],
+ "Imported a backup of {1}. Tap it below to put it back.": [
+  "ui/SaveBackupsScreen.kt:111"
+ ],
+ "Importing…": [
+  "ui/SaveBackupsScreen.kt:109"
+ ],
+ "In Android's file picker. Changes after Orion restarts.": [
+  "ui/PreferencesScreen.kt:177"
+ ],
+ "In another game": [
+  "ingame/FriendsPage.kt:127"
+ ],
+ "In step unless a frame is late": [
+  "ui/SetupScreen.kt:587"
+ ],
+ "In the collection": [
+  "ui/CollectionDialogs.kt:150"
+ ],
+ "In this game": [
+  "ingame/FriendsPage.kt:126"
+ ],
+ "In this game · can be joined": [
+  "ingame/FriendsPage.kt:125"
+ ],
+ "In use": [
+  "ui/ArtworkScreen.kt:115"
+ ],
+ "Include the logs of that run": [
+  "ui/ReportsUi.kt:66"
+ ],
+ "Information": [
+  "ui/SetupScreen.kt:679",
+  "ui/SetupScreen.kt:682",
+  "ui/SetupScreen.kt:716"
+ ],
+ "Input controls": [
+  "ingame/GameMenu.kt:123",
+  "ingame/GameMenu.kt:286"
+ ],
+ "Install": [
+  "ui/EpicScreen.kt:547",
+  "ui/EpicScreen.kt:632",
+  "ui/GogScreen.kt:452"
+ ],
+ "Install from Epic Games": [
+  "ui/AddGameScreen.kt:108",
+  "ui/AddGameScreen.kt:115"
+ ],
+ "Install from GOG": [
+  "ui/AddGameScreen.kt:107",
+  "ui/AddGameScreen.kt:114"
+ ],
+ "Install from Steam": [
+  "ui/AddGameScreen.kt:106",
+  "ui/AddGameScreen.kt:113"
+ ],
+ "Install programs, change things inside Wine": [
+  "ui/SetupScreen.kt:406"
+ ],
+ "Install the game first, then add it from here": [
+  "ui/StoreGames.kt:160",
+  "ui/StoreGames.kt:174"
+ ],
+ "Install the game first, then add it here": [
+  "ui/EpicScreen.kt:538",
+  "ui/GogScreen.kt:443"
+ ],
+ "Install to": [
+  "ui/EpicScreen.kt:539",
+  "ui/EpicScreen.kt:559",
+  "ui/GogScreen.kt:444"
+ ],
+ "Install {1}": [
+  "ui/SteamScreen.kt:515"
+ ],
+ "Installed": [
+  "epic/EpicDownloads.kt:211",
+  "gog/GogDownloads.kt:223",
+  "library/LibraryView.kt:6"
+ ],
+ "Installed games first": [
+  "ui/LibraryScreen.kt:160"
+ ],
+ "Installed · update available": [
+  "ui/SteamScreen.kt:279"
+ ],
+ "Installed, but Orion found no program to start in the game's folder. Add it with Add game.": [
+  "steam/SteamDownloads.kt:411"
+ ],
+ "Installing needs the internet.": [
+  "ui/EpicScreen.kt:528",
+  "ui/GogScreen.kt:434"
+ ],
+ "Installing…": [
+  "ui/LibraryViewModel.kt:433"
+ ],
+ "Instead of the browser inside Wine": [
+  "ui/PreferencesScreen.kt:176"
+ ],
+ "Instead of the graphics chip; slower, for textures that come out wrong": [
+  "library/VulkanWrappers.kt:84"
+ ],
+ "Inter": [
+  "ui/SettingsScreen.kt:241"
+ ],
+ "Interface sounds": [
+  "ui/PreferencesScreen.kt:125"
+ ],
+ "Invisible": [
+  "steam/FriendsStatus.kt:13"
+ ],
+ "Invite": [
+  "ingame/FriendsPage.kt:111"
+ ],
+ "Invite sent": [
+  "steam/DockFriends.kt:128"
+ ],
+ "Invited you to play": [
+  "ingame/FriendsPage.kt:124"
+ ],
+ "It appears here; tap it to choose what it does. Everything else keeps working as a gamepad.": [
+  "ui/ControllerScreen.kt:171"
+ ],
+ "It cannot be compared with DXVK, which has years of optimizations and game fixes behind it. For the best compatibility and stability, use DXVK + VKD3D.": [
+  "ui/Pickers.kt:86"
+ ],
+ "It could not be undone": [
+  "ui/LibraryViewModel.kt:288"
+ ],
+ "It goes on while you use other apps, waits while a game runs, and carries on by itself afterwards.": [
+  "ui/SteamScreen.kt:439"
+ ],
+ "It holds {1}.": [
+  "ui/ContainersScreen.kt:163"
+ ],
+ "It is asked for when you are back online": [
+  "ui/ComponentsScreen.kt:203",
+  "ui/ComponentsScreen.kt:259"
+ ],
+ "It leaves the library with its settings and pictures. The game's own files are not deleted.": [
+  "ui/GameScreen.kt:735"
+ ],
+ "It runs your Windows games. Take Orion's pick, or browse every source. More can be added later.": [
+  "ui/FirstStartScreen.kt:211"
+ ],
+ "Its files are deleted from the phone for good, and its card leaves the library. Saves kept inside containers stay.": [
+  "ui/EpicScreen.kt:579",
+  "ui/GogScreen.kt:484",
+  "ui/SteamScreen.kt:593"
+ ],
+ "Its files are deleted. Anything set to use it needs another choice.": [
+  "ui/ComponentsScreen.kt:305"
+ ],
+ "Its files are outside Orion": [
+  "ui/GameScreen.kt:544"
+ ],
+ "Its Wine files, everything on its drive C and the saves kept inside it are deleted for good. That includes games moved or installed there.": [
+  "ui/ContainersScreen.kt:157"
+ ],
+ "Join": [
+  "ingame/FriendsPage.kt:110"
+ ],
+ "just now": [
+  "steam/SteamVerified.kt:35",
+  "ui/GameScreen.kt:350"
+ ],
+ "Keep": [
+  "ui/SteamScreen.kt:202"
+ ],
+ "Keep a mouse inside the game": [
+  "ui/PreferencesScreen.kt:163"
+ ],
+ "Keep aiming at the target frame rate even when the GPU is too busy for it (it may stutter or slow the game)": [
+  "ingame/GameMenu.kt:587"
+ ],
+ "Keep backups in": [
+  "ui/SaveBackupsScreen.kt:381"
+ ],
+ "Keep compiled shaders": [
+  "ui/SetupScreen.kt:516"
+ ],
+ "Keep converted textures on storage": [
+  "ui/SetupScreen.kt:622"
+ ],
+ "Keep current": [
+  "ui/OrionApp.kt:343",
+  "ui/UpdatesScreen.kt:49",
+  "ui/UpdatesScreen.kt:85"
+ ],
+ "Keep it": [
+  "ui/UpdatesScreen.kt:69"
+ ],
+ "Keep running rewritten blocks": [
+  "library/Presets.kt:170"
+ ],
+ "Keep the files": [
+  "ui/SteamScreen.kt:580"
+ ],
+ "Keep the original blocks": [
+  "ui/SetupScreen.kt:621"
+ ],
+ "Keep the phone's": [
+  "ui/CloudScreen.kt:237"
+ ],
+ "Keep this game's saves in your Epic account": [
+  "ui/GameScreen.kt:511"
+ ],
+ "Keep this game's saves in your GOG account": [
+  "ui/GameScreen.kt:488"
+ ],
+ "Keep this many frames even when the GPU is too busy for it (it may stutter or slow the game)": [
+  "ingame/GameMenu.kt:587"
+ ],
+ "Keep your library and settings through a reinstall": [
+  "ui/SettingsScreen.kt:94"
+ ],
+ "Keep {1}'s": [
+  "ui/CloudScreen.kt:236"
+ ],
+ "Keeping the files lets a later Install go on from them. Deleting removes this game's folder from the phone.": [
+  "ui/SteamScreen.kt:577"
+ ],
+ "Keeps a game alive while another app is in front": [
+  "ui/FirstStartScreen.kt:231"
+ ],
+ "Keeps a game's request for a device from failing on features the driver lacks": [
+  "library/VulkanWrappers.kt:102"
+ ],
+ "Keeps a running game alive": [
+  "services/NotificationService.java:31"
+ ],
+ "Keeps it for going back": [
+  "ui/UpdatesScreen.kt:61"
+ ],
+ "Keeps the driver's shader compiler from moving code across them": [
+  "library/VulkanWrappers.kt:168"
+ ],
+ "Kept up to date with the game": [
+  "ui/GogScreen.kt:549"
+ ],
+ "Keyboard": [
+  "ingame/GameMenu.kt:285",
+  "ui/ControllerScreen.kt:215"
+ ],
+ "Keys": [
+  "ControlsEditorActivity.kt:457"
+ ],
+ "Kind": [
+  "ControlsEditorActivity.kt:412",
+  "ControlsEditorActivity.kt:490"
+ ],
+ "Kinds": [
+  "ui/ComponentsScreen.kt:135"
+ ],
+ "Label": [
+  "ControlsEditorActivity.kt:454",
+  "ControlsEditorActivity.kt:502"
+ ],
+ "Language": [
+  "ui/PreferencesScreen.kt:99",
+  "ui/PreferencesScreen.kt:102",
+  "ui/PreferencesScreen.kt:257"
+ ],
+ "Language and region": [
+  "ui/SetupScreen.kt:759"
+ ],
+ "Large": [
+  "library/DxvkOverlay.kt:33"
+ ],
+ "Largest block, in instructions": [
+  "library/Presets.kt:146"
+ ],
+ "Last backup {1}": [
+  "ui/SaveBackupsScreen.kt:427"
+ ],
+ "Last played {1}": [
+  "ui/GameScreen.kt:358"
+ ],
+ "Last played {1} · {2} in total": [
+  "ui/GameScreen.kt:359"
+ ],
+ "Last report sent {1}": [
+  "ui/ReportsUi.kt:78"
+ ],
+ "Later": [
+  "ui/OrionApp.kt:364"
+ ],
+ "Launch arguments": [
+  "ui/GameScreen.kt:577",
+  "ui/GameScreen.kt:687",
+  "ui/SetupScreen.kt:334"
+ ],
+ "Layouts others made for particular games, from the Winlator project on GitHub": [
+  "ui/ControlsScreen.kt:128"
+ ],
+ "Least GPU time, a little softer in fast motion (about 2.7 ms on a Mali-G615 at 720p ×2)": [
+  "ingame/GameMenu.kt:602"
+ ],
+ "Left": [
+  "ControlsEditorActivity.kt:428",
+  "ControlsEditorActivity.kt:483"
+ ],
+ "Left behind": [
+  "ui/SteamScreen.kt:161"
+ ],
+ "Left stick click": [
+  "ui/ControllerScreen.kt:64"
+ ],
+ "Left stick, down": [
+  "ui/ControllerScreen.kt:55"
+ ],
+ "Left stick, left": [
+  "ui/ControllerScreen.kt:52"
+ ],
+ "Left stick, right": [
+  "ui/ControllerScreen.kt:53"
+ ],
+ "Left stick, up": [
+  "ui/ControllerScreen.kt:54"
+ ],
+ "Left trigger": [
+  "ui/ControllerScreen.kt:66"
+ ],
+ "Less stutter; things may appear a moment late": [
+  "ui/SetupScreen.kt:515"
+ ],
+ "Let its download finish, or cancel it, first.": [
+  "library/DriveC.kt:202"
+ ],
+ "Letters, A to Z": [
+  "ControlsEditorActivity.kt:111"
+ ],
+ "Level {1}": [
+  "ui/SetupScreen.kt:626"
+ ],
+ "libadrenotools and Mesa Turnip": [
+  "ui/SettingsScreen.kt:231"
+ ],
+ "Library": [
+  "ui/LibraryScreen.kt:203",
+  "ui/OrionApp.kt:270"
+ ],
+ "Light": [
+  "library/DxvkOverlay.kt:36",
+  "ui/SetupScreen.kt:784"
+ ],
+ "Lighter on the GPU: the right one for most games": [
+  "ingame/GameMenu.kt:590"
+ ],
+ "Limit the frame rate": [
+  "ingame/GameMenu.kt:627"
+ ],
+ "Lists of Wine, driver and layout packages are read from GitHub. Packages come from community sources and are not reviewed by Orion: they run on your phone like any app, so take them only from sources you trust.": [
+  "ui/SettingsScreen.kt:202"
+ ],
+ "Loading Valve's client": [
+  "steam/SteamLaunchWatch.kt:32"
+ ],
+ "Loading your library…": [
+  "ui/SettingsScreen.kt:41"
+ ],
+ "Local": [
+  "epic/EpicCloud.kt:147",
+  "epic/EpicCloud.kt:147",
+  "saves/SaveFinder.kt:38"
+ ],
+ "Log": [
+  "ingame/GameMenu.kt:751"
+ ],
+ "Logging": [
+  "ui/SetupScreen.kt:689"
+ ],
+ "Logo": [
+  "ui/ArtworkScreen.kt:64"
+ ],
+ "Logs": [
+  "ingame/GameMenu.kt:123",
+  "ingame/GameMenu.kt:306",
+  "ui/SettingsScreen.kt:207"
+ ],
+ "Logs on this phone": [
+  "ui/SettingsScreen.kt:136"
+ ],
+ "Look": [
+  "ui/ComponentsScreen.kt:433"
+ ],
+ "Look for missing covers": [
+  "ui/SettingsScreen.kt:118"
+ ],
+ "Looked {1}": [
+  "ui/UpdatesScreen.kt:217"
+ ],
+ "Looking for a newer Orion…": [
+  "ui/LibraryViewModel.kt:372"
+ ],
+ "Looking for covers needs the internet": [
+  "ui/LibraryViewModel.kt:1299"
+ ],
+ "Looking for covers sends a game's name to Steam, GOG and SteamGridDB. The switch under Covers and trailers turns it off.": [
+  "ui/SettingsScreen.kt:200"
+ ],
+ "Looking…": [
+  "ui/ControlsScreen.kt:157",
+  "ui/RuntimesDialog.kt:145",
+  "ui/SaveBackupsScreen.kt:97"
+ ],
+ "Looking… {1}": [
+  "ui/SettingsScreen.kt:119"
+ ],
+ "Looks": [
+  "ControlsEditorActivity.kt:453"
+ ],
+ "Looks for games bought since, in Steam, GOG and Epic": [
+  "ui/LibraryScreen.kt:164"
+ ],
+ "Low": [
+  "library/VulkanWrappers.kt:152"
+ ],
+ "Low memory": [
+  "ui/SetupScreen.kt:624"
+ ],
+ "Low memory for 32-bit": [
+  "library/Presets.kt:173"
+ ],
+ "Made by you": [
+  "saves/SaveArchive.kt:16"
+ ],
+ "Made for FristOneRR's PanVK driver on Mali; may not start on the phone's own driver": [
+  "library/VulkanWrappers.kt:158"
+ ],
+ "Made for Mali phones; the one Orion is tested with": [
+  "library/VulkanWrappers.kt:115"
+ ],
+ "made for NTSync, which this phone has not": [
+  "library/Packages.kt:129"
+ ],
+ "Made with Orion's usual settings": [
+  "ui/ContainersScreen.kt:112"
+ ],
+ "Madeira Dock": [
+  "ui/SettingsScreen.kt:215"
+ ],
+ "Magnifier": [
+  "ingame/GameMenu.kt:511"
+ ],
+ "Mailbox": [
+  "ui/SetupScreen.kt:586"
+ ],
+ "Mainline Turnip builds": [
+  "library/DriverSource.kt:57"
+ ],
+ "Make a copy to change these": [
+  "ui/PresetsScreen.kt:127"
+ ],
+ "Make one with the + button.": [
+  "ui/ControlsScreen.kt:110"
+ ],
+ "Make or change collections": [
+  "ui/CollectionDialogs.kt:54"
+ ],
+ "Mali": [
+  "library/DriverSource.kt:6"
+ ],
+ "Mali driver from Mesa, built by zenithblue-oss, GunaCharanTeja, faux123, FristOneRR and The412Banner": [
+  "ui/SettingsScreen.kt:233"
+ ],
+ "Matches {1}": [
+  "ui/CloudScreen.kt:251"
+ ],
+ "Max": [
+  "ingame/PowerPlan.kt:12"
+ ],
+ "Measuring": [
+  "ingame/GameMenu.kt:658"
+ ],
+ "Measuring the draw": [
+  "ingame/GameMenu.kt:684",
+  "ingame/PowerGoal.kt:187",
+  "ingame/PowerGoal.kt:204"
+ ],
+ "Medium": [
+  "library/DxvkOverlay.kt:33"
+ ],
+ "Meissa": [
+  "ui/Sky.kt:56"
+ ],
+ "Memory": [
+  "hud/HudSettings.kt:18"
+ ],
+ "Memory chunks": [
+  "library/DxvkOverlay.kt:27"
+ ],
+ "Memory sharing": [
+  "library/VulkanWrappers.kt:172"
+ ],
+ "Mesa wrapper and bcn_layer": [
+  "ui/SettingsScreen.kt:229"
+ ],
+ "Mic off": [
+  "ingame/GameMenu.kt:299"
+ ],
+ "Mic on": [
+  "ingame/GameMenu.kt:299"
+ ],
+ "Microphone": [
+  "ui/SettingsScreen.kt:203"
+ ],
+ "Microphone for games": [
+  "ui/PreferencesScreen.kt:155"
+ ],
+ "Mid": [
+  "ingame/GameMenu.kt:594"
+ ],
+ "MIDI instruments": [
+  "ui/PreferencesScreen.kt:188"
+ ],
+ "MIDI instruments, © 1993 Sonic Network, Inc. · CC BY 3.0": [
+  "ui/SettingsScreen.kt:239"
+ ],
+ "MIDI sound font": [
+  "ui/SetupScreen.kt:642"
+ ],
+ "Mintaka": [
+  "ui/Sky.kt:52"
+ ],
+ "Missing features": [
+  "ui/SetupScreen.kt:682"
+ ],
+ "Mono workarounds": [
+  "library/Presets.kt:151"
+ ],
+ "More": [
+  "ui/GameScreen.kt:162",
+  "ui/GameScreen.kt:223",
+  "ui/GameScreen.kt:299"
+ ],
+ "More careful where things cross, and costs the GPU more (about 40 % more on a Snapdragon 888)": [
+  "ingame/GameMenu.kt:590"
+ ],
+ "More for {1}": [
+  "ui/ContainersScreen.kt:95"
+ ],
+ "Most played": [
+  "library/LibraryView.kt:19"
+ ],
+ "Mouse": [
+  "ui/ControllerScreen.kt:215",
+  "ui/PreferencesScreen.kt:162"
+ ],
+ "Mouse speed": [
+  "ingame/GameMenu.kt:414"
+ ],
+ "Mouse warping": [
+  "ui/SetupScreen.kt:766"
+ ],
+ "Mouse: {1}": [
+  "ui/ControllerScreen.kt:80"
+ ],
+ "Move": [
+  "ui/DriveMove.kt:110"
+ ],
+ "Move back?": [
+  "ui/DriveMove.kt:101"
+ ],
+ "Move game files": [
+  "ui/DriveMove.kt:76",
+  "ui/GameScreen.kt:622"
+ ],
+ "Move off drive C": [
+  "ui/GameScreen.kt:547"
+ ],
+ "Move to another container": [
+  "ui/GameScreen.kt:619"
+ ],
+ "Move to drive C": [
+  "ui/GameScreen.kt:544"
+ ],
+ "Move to drive C?": [
+  "ui/DriveMove.kt:102"
+ ],
+ "Move to {1}?": [
+  "ui/DriveMove.kt:103"
+ ],
+ "Moving back": [
+  "ui/DriveMove.kt:161"
+ ],
+ "Moving off drive C": [
+  "library/DriveMoveService.kt:64"
+ ],
+ "Moving the game…": [
+  "ui/LibraryViewModel.kt:1470"
+ ],
+ "Moving to drive C": [
+  "library/DriveMoveService.kt:64",
+  "ui/DriveMove.kt:163"
+ ],
+ "Moving to {1}": [
+  "ui/DriveMove.kt:162"
+ ],
+ "Multiblock": [
+  "library/Presets.kt:145"
+ ],
+ "My preset": [
+  "ui/PresetsScreen.kt:79"
+ ],
+ "Name": [
+  "library/LibraryView.kt:16",
+  "library/Presets.kt:125",
+  "ui/AddGameScreen.kt:295"
+ ],
+ "Name it, then choose every setting": [
+  "ui/ContainersScreen.kt:116"
+ ],
+ "Native flags": [
+  "library/Presets.kt:171"
+ ],
+ "Needed ones": [
+  "ui/SetupScreen.kt:761"
+ ],
+ "Needed to keep games and saves in the Orion folder you choose, and to open the programs you pick.": [
+  "ui/SettingsScreen.kt:204"
+ ],
+ "Needs a download": [
+  "ui/SetupScreen.kt:565"
+ ],
+ "Needs DXVK {1} or newer": [
+  "ui/Overlays.kt:59"
+ ],
+ "Needs Orion's wrapper; change it under Driver": [
+  "ui/SetupScreen.kt:468"
+ ],
+ "Needs the internet": [
+  "ui/EpicScreen.kt:517",
+  "ui/GameScreen.kt:434",
+  "ui/GameScreen.kt:451"
+ ],
+ "Never": [
+  "library/VulkanWrappers.kt:68",
+  "library/VulkanWrappers.kt:119",
+  "library/VulkanWrappers.kt:123"
+ ],
+ "New collection": [
+  "ui/CollectionDialogs.kt:83",
+  "ui/CollectionDialogs.kt:92",
+  "ui/CollectionDialogs.kt:164"
+ ],
+ "New container": [
+  "ui/ContainersScreen.kt:71",
+  "ui/ContainersScreen.kt:80",
+  "ui/ContainersScreen.kt:111"
+ ],
+ "New containers start with this": [
+  "ui/PresetsScreen.kt:68"
+ ],
+ "New container…": [
+  "ui/Pickers.kt:138"
+ ],
+ "New games go here": [
+  "ui/ContainersScreen.kt:93"
+ ],
+ "New layout": [
+  "ui/ControlsScreen.kt:137"
+ ],
+ "New preset": [
+  "ui/PresetsScreen.kt:78"
+ ],
+ "New variable": [
+  "ui/SetupScreen.kt:883"
+ ],
+ "New: {1}": [
+  "ui/Pickers.kt:102"
+ ],
+ "Newer in {1}'s cloud": [
+  "ui/CloudScreen.kt:254"
+ ],
+ "Newer on this phone": [
+  "ui/CloudScreen.kt:255"
+ ],
+ "Newer system files are ready, {1} to download. Games keep working either way.": [
+  "ui/OrionApp.kt:348"
+ ],
+ "Newest build": [
+  "ui/EpicScreen.kt:511",
+  "ui/GogScreen.kt:418"
+ ],
+ "nicholasx417's components": [
+  "library/PackageSource.kt:6"
+ ],
+ "Night": [
+  "ingame/ColorPresets.kt:25"
+ ],
+ "No account, no ads, no tracking": [
+  "ui/SettingsScreen.kt:125"
+ ],
+ "No account, no ads, no tracking; crash reports only if you agree": [
+  "ui/SettingsScreen.kt:125"
+ ],
+ "No address to download from": [
+  "library/Downloader.kt:53"
+ ],
+ "No answer from Steam": [
+  "steam/DockFriends.kt:135"
+ ],
+ "No backup yet": [
+  "ui/SaveBackupsScreen.kt:413"
+ ],
+ "No backup yet. Back up now, and Orion keeps the last five in {1}.": [
+  "ui/BackupScreen.kt:90"
+ ],
+ "No checks": [
+  "library/Presets.kt:138"
+ ],
+ "No contact with GOG when it starts or ends: saves are not synced": [
+  "ui/GameScreen.kt:500"
+ ],
+ "No containers yet": [
+  "ui/ContainersScreen.kt:80"
+ ],
+ "No controller connected": [
+  "ui/ControlsScreen.kt:218"
+ ],
+ "No cover found for that game. Pick one by hand on the game's page": [
+  "ui/LibraryViewModel.kt:1324"
+ ],
+ "No cover found: the program's icon is used": [
+  "ui/AddGameScreen.kt:327"
+ ],
+ "No cover yet": [
+  "ui/AddGameScreen.kt:327"
+ ],
+ "No covers found for those {1} games. Pick them by hand on the games' pages": [
+  "ui/LibraryViewModel.kt:1325"
+ ],
+ "no drive letter is free": [
+  "library/DosPaths.kt:44"
+ ],
+ "No favourites yet": [
+  "ui/LibraryScreen.kt:258"
+ ],
+ "No folders inside this one.": [
+  "ui/Pickers.kt:299"
+ ],
+ "No friends list, and nothing is announced": [
+  "steam/FriendsStatus.kt:10"
+ ],
+ "No friends to show.": [
+  "ingame/FriendsPage.kt:97"
+ ],
+ "No game fits \"{1}\". Choose another filter, or sign in to a store in Settings.": [
+  "ui/LibraryScreen.kt:263"
+ ],
+ "No game here has the tag \"{1}\".": [
+  "ui/LibraryScreen.kt:261"
+ ],
+ "No game in this collection has the tag \"{1}\".": [
+  "ui/LibraryScreen.kt:260"
+ ],
+ "No game is in this collection yet. Tap Edit, then Games in it.": [
+  "ui/LibraryScreen.kt:262"
+ ],
+ "No games yet": [
+  "ui/LibraryScreen.kt:256"
+ ],
+ "No installed game uses them now. Keeping them saves fetching them again if you reinstall the demo or game that did.": [
+  "ui/SteamScreen.kt:199"
+ ],
+ "No internet connection. Connect the phone and try again.": [
+  "ui/SteamModel.kt:133"
+ ],
+ "No internet connection. Your Epic library is read when you are back.": [
+  "ui/EpicModel.kt:113"
+ ],
+ "No internet connection. Your GOG library is read when you are back.": [
+  "ui/GogModel.kt:112"
+ ],
+ "No internet connection. Your Steam library is read when you are back.": [
+  "ui/SteamModel.kt:100"
+ ],
+ "No internet connection. Your stores are read when you are back.": [
+  "ui/LibraryViewModel.kt:1104"
+ ],
+ "No internet connection. {1}": [
+  "ui/LibraryViewModel.kt:683"
+ ],
+ "No layouts yet": [
+  "ui/ControlsScreen.kt:110"
+ ],
+ "No limit": [
+  "ingame/GameMenu.kt:507"
+ ],
+ "No logo": [
+  "ui/ArtworkScreen.kt:126"
+ ],
+ "No network": [
+  "ui/SetupScreen.kt:765"
+ ],
+ "No pictures could be downloaded for {1}": [
+  "ui/LibraryViewModel.kt:1269"
+ ],
+ "no room for a copy of the cloud": [
+  "epic/EpicCloudSaves.kt:291",
+  "gog/GogCloudSaves.kt:229",
+  "steam/SteamCloudSaves.kt:222"
+ ],
+ "no room for the achievements": [
+  "steam/SteamAchievements.kt:172"
+ ],
+ "no room for the client's record": [
+  "steam/SteamCloudSaves.kt:165"
+ ],
+ "no room for the save": [
+  "epic/EpicCloudSaves.kt:263",
+  "gog/GogCloudSaves.kt:193",
+  "steam/SteamCloudSaves.kt:143"
+ ],
+ "no room to remember the saves": [
+  "epic/EpicCloudSaves.kt:101",
+  "gog/GogCloudSaves.kt:104",
+  "steam/SteamCloudSaves.kt:79"
+ ],
+ "no room to unpack Valve's client": [
+  "steam/SteamClientFiles.kt:39"
+ ],
+ "No saves yet, here or in {1}'s cloud": [
+  "ui/CloudScreen.kt:209"
+ ],
+ "No second-level code cache": [
+  "library/Presets.kt:153"
+ ],
+ "No space left": [
+  "library/StoreQueue.kt:34"
+ ],
+ "No trailer": [
+  "ui/Pickers.kt:228"
+ ],
+ "No valid authorizationCode found in that text.": [
+  "ui/EpicScreen.kt:364"
+ ],
+ "No, thanks": [
+  "ui/ReportsUi.kt:39"
+ ],
+ "Noir": [
+  "ingame/ColorPresets.kt:30"
+ ],
+ "None": [
+  "ingame/GameMenu.kt:440",
+  "library/SetupChoices.kt:81",
+  "ui/ArtworkScreen.kt:118"
+ ],
+ "None of the chosen places has a file in it.": [
+  "saves/SaveArchive.kt:78"
+ ],
+ "Normal": [
+  "library/DxvkOverlay.kt:33"
+ ],
+ "not an address Orion sends to": [
+  "epic/EpicCloudSaves.kt:327"
+ ],
+ "Not an https address": [
+  "library/Packages.kt:159"
+ ],
+ "Not asked": [
+  "ui/SettingsScreen.kt:132"
+ ],
+ "Not available on this phone": [
+  "ingame/GameMenu.kt:566"
+ ],
+ "Not checked": [
+  "ui/CloudScreen.kt:204"
+ ],
+ "Not connected · {1}": [
+  "ui/ControlsScreen.kt:226"
+ ],
+ "Not enough room: about {1} must be free": [
+  "steam/SteamDownloads.kt:365"
+ ],
+ "Not enough space: the game needs {1} and {2} is free.": [
+  "epic/EpicDownloads.kt:191",
+  "gog/GogDownloads.kt:204"
+ ],
+ "Not given by this phone": [
+  "ingame/GameMenu.kt:657"
+ ],
+ "Not in a lobby that can be joined": [
+  "steam/DockFriends.kt:132"
+ ],
+ "Not installed": [
+  "library/LibraryView.kt:7",
+  "ui/GameScreen.kt:329",
+  "ui/LibraryScreen.kt:276"
+ ],
+ "Not known yet": [
+  "ui/EpicScreen.kt:534",
+  "ui/GogScreen.kt:439",
+  "ui/StoreGames.kt:155"
+ ],
+ "Not made by Orion": [
+  "ui/SetupScreen.kt:562"
+ ],
+ "not made for your chip": [
+  "ui/ComponentsScreen.kt:272"
+ ],
+ "Not on your friends list": [
+  "steam/DockFriends.kt:133"
+ ],
+ "Not readable": [
+  "ui/BackupScreen.kt:98"
+ ],
+ "Not whole: {1}": [
+  "ui/RuntimesDialog.kt:190"
+ ],
+ "Not yet": [
+  "ui/GameScreen.kt:465"
+ ],
+ "Nothing": [
+  "ui/ControllerScreen.kt:79",
+  "ui/Overlays.kt:50",
+  "ui/SetupScreen.kt:679"
+ ],
+ "Nothing changed": [
+  "ui/ControlsScreen.kt:221"
+ ],
+ "Nothing downloaded yet": [
+  "ui/UpdatesScreen.kt:138"
+ ],
+ "Nothing found. Check the spelling.": [
+  "ui/Pickers.kt:174"
+ ],
+ "Nothing has been read for this game yet.": [
+  "ui/AchievementsScreen.kt:99",
+  "ui/StoreAchievementsScreen.kt:98"
+ ],
+ "Nothing has been sent": [
+  "ui/ReportsUi.kt:79"
+ ],
+ "Nothing here": [
+  "ui/LibraryScreen.kt:258"
+ ],
+ "Nothing is drawn or kept up to date for them; touching the screen brings them back.": [
+  "ingame/GameMenu.kt:412"
+ ],
+ "Nothing logged yet": [
+  "ingame/GameMenu.kt:774"
+ ],
+ "Nothing matches": [
+  "ui/LibraryScreen.kt:258"
+ ],
+ "Nothing new was seen since the last start. Tap Choose what to back up and pick the game's save folders, or play, save, and come back. Have a backup file already? Import a backup.": [
+  "ui/SaveBackupsScreen.kt:369"
+ ],
+ "Nothing on it yet": [
+  "ui/ControlsScreen.kt:62"
+ ],
+ "Nothing played yet": [
+  "ui/LibraryScreen.kt:258"
+ ],
+ "Nothing there now": [
+  "ui/SaveBackupsScreen.kt:335"
+ ],
+ "Nothing to do by itself": [
+  "ui/CloudScreen.kt:215"
+ ],
+ "Nothing to invite to yet: join or create a lobby": [
+  "steam/DockFriends.kt:132"
+ ],
+ "Nothing to start here": [
+  "ui/AddGameScreen.kt:197"
+ ],
+ "nothing was missing": [
+  "ui/BackupScreen.kt:139"
+ ],
+ "Notifications": [
+  "ui/FirstStartScreen.kt:231"
+ ],
+ "Now": [
+  "ui/SettingsScreen.kt:256"
+ ],
+ "Now on ": [
+  "steam/SteamDownloads.kt:415"
+ ],
+ "NT sync": [
+  "ui/SetupScreen.kt:852"
+ ],
+ "NT sync for Proton": [
+  "ui/SetupScreen.kt:854"
+ ],
+ "NT sync for Wine": [
+  "ui/SetupScreen.kt:853"
+ ],
+ "Nudge": [
+  "ControlsEditorActivity.kt:426"
+ ],
+ "Number pad, 0 to 9": [
+  "ControlsEditorActivity.kt:114"
+ ],
+ "NVIDIA GeForce GTX 480": [
+  "ui/SetupScreen.kt:126"
+ ],
+ "Off": [
+  "hud/PerformanceHud.kt:29",
+  "ingame/GameMenu.kt:388",
+  "ingame/GameMenu.kt:506"
+ ],
+ "Off until you turn it on in Orion settings and allow it. It is then open only while a game is recording from it, and Android shows its green dot while it is. The in-game menu mutes it.": [
+  "ui/SettingsScreen.kt:203"
+ ],
+ "Off-screen drawing": [
+  "ui/SetupScreen.kt:544"
+ ],
+ "Offline": [
+  "ingame/FriendsPage.kt:128"
+ ],
+ "Offline play": [
+  "ui/GameScreen.kt:459"
+ ],
+ "On": [
+  "ingame/GameMenu.kt:509",
+  "library/VulkanWrappers.kt:64",
+  "library/VulkanWrappers.kt:80"
+ ],
+ "On by default; sets WINEESYNC": [
+  "ui/SetupScreen.kt:851"
+ ],
+ "On drive C": [
+  "ui/GameScreen.kt:549"
+ ],
+ "On the phone": [
+  "ui/SteamScreen.kt:527"
+ ],
+ "One build for all of them": [
+  "contents/BundledTurnip.java:97"
+ ],
+ "One colour": [
+  "ui/SetupScreen.kt:785"
+ ],
+ "One fewer": [
+  "ControlsEditorActivity.kt:461"
+ ],
+ "One more": [
+  "ControlsEditorActivity.kt:468"
+ ],
+ "One step of the grid": [
+  "ControlsEditorActivity.kt:426"
+ ],
+ "Online": [
+  "ingame/FriendsPage.kt:131",
+  "steam/FriendsStatus.kt:11"
+ ],
+ "Online covers are off": [
+  "ui/AddGameScreen.kt:327"
+ ],
+ "Online pictures are switched off in Settings": [
+  "ui/LibraryViewModel.kt:1298"
+ ],
+ "Only after something stops unexpectedly": [
+  "ui/ReportsUi.kt:60"
+ ],
+ "Only for games that run out of memory; the picture gets softer": [
+  "ui/SetupScreen.kt:627"
+ ],
+ "Only if the other one makes the phone's screen flicker": [
+  "contents/BundledTurnip.java:95"
+ ],
+ "Only in {1}'s cloud": [
+  "ui/CloudScreen.kt:252"
+ ],
+ "Only on this phone": [
+  "ui/CloudScreen.kt:253"
+ ],
+ "Only once you sign in, to list and download the games you own. Orion keeps Epic's sign-in token, encrypted by a key that cannot leave the phone, and never your password. Epic's own page handles the password.": [
+  "ui/SettingsScreen.kt:199"
+ ],
+ "Only once you sign in, to list and download the games you own. Orion keeps GOG's sign-in token, encrypted by a key that cannot leave the phone, and never your password.": [
+  "ui/SettingsScreen.kt:198"
+ ],
+ "Only once you sign in, to list, download and save your games. Orion keeps Steam's sign-in token, encrypted by a key that cannot leave the phone, and never your password.": [
+  "ui/SettingsScreen.kt:197"
+ ],
+ "Only packages that came from Orion are followed here. One from another source is updated from Components.": [
+  "ui/UpdatesScreen.kt:207"
+ ],
+ "Opacity": [
+  "ui/Overlays.kt:67"
+ ],
+ "Opaque": [
+  "ui/SetupScreen.kt:594"
+ ],
+ "Open": [
+  "ui/LibraryScreen.kt:147"
+ ],
+ "Open browser": [
+  "ui/EpicScreen.kt:245"
+ ],
+ "Open driver by GunaCharanTeja, built for G615": [
+  "library/DriverSource.kt:49"
+ ],
+ "Open driver by zenithblue-oss, one build for most chips": [
+  "library/DriverSource.kt:50"
+ ],
+ "Open games in VR": [
+  "ui/PreferencesScreen.kt:112"
+ ],
+ "Open in the library": [
+  "ui/EpicScreen.kt:495",
+  "ui/GogScreen.kt:402",
+  "ui/SteamScreen.kt:465"
+ ],
+ "Open in the Steam app": [
+  "ui/SteamScreen.kt:652"
+ ],
+ "Open the desktop": [
+  "ui/SetupScreen.kt:406"
+ ],
+ "Open the menu": [
+  "ingame/LaunchScreen.kt:109"
+ ],
+ "Open this menu from the controller": [
+  "ingame/GameMenu.kt:418"
+ ],
+ "Open web links in your browser": [
+  "ui/PreferencesScreen.kt:176"
+ ],
+ "Opens Epic's own page. Orion never sees your password.": [
+  "ui/EpicScreen.kt:148"
+ ],
+ "Opens GOG's own page. Orion never sees your password.": [
+  "ui/GogScreen.kt:142"
+ ],
+ "OpenXR SDK and Vulkan validation layer": [
+  "ui/SettingsScreen.kt:240"
+ ],
+ "Optimisation barriers": [
+  "library/VulkanWrappers.kt:168"
+ ],
+ "Optimise shaders": [
+  "library/VulkanWrappers.kt:170"
+ ],
+ "Options": [
+  "ui/SaveBackupsScreen.kt:374"
+ ],
+ "Ordering for string copies": [
+  "library/Presets.kt:143"
+ ],
+ "Ordering for vector moves": [
+  "library/Presets.kt:141"
+ ],
+ "Orion and a folder": [
+  "ui/SaveBackupsScreen.kt:384"
+ ],
+ "Orion and phone": [
+  "ui/SaveBackupsScreen.kt:385"
+ ],
+ "Orion asks for": [
+  "ui/FirstStartScreen.kt:224"
+ ],
+ "Orion cannot find the game's program.": [
+  "library/DriveC.kt:148",
+  "library/GameLibrary.kt:412"
+ ],
+ "Orion cannot rewrite this game's shortcut.": [
+  "library/DriveC.kt:180"
+ ],
+ "Orion cannot tell where {1} belongs now.": [
+  "saves/SaveArchive.kt:117"
+ ],
+ "Orion cannot write to {1}": [
+  "library/DriveC.kt:242",
+  "steam/SteamLibrary.kt:141"
+ ],
+ "Orion could not download the game's file list from any of Epic's servers. Check the connection and try again.": [
+  "epic/EpicInstaller.kt:69"
+ ],
+ "Orion could not find what it needs to download": [
+  "library/SystemSetup.kt:241"
+ ],
+ "Orion could not get ready": [
+  "library/SystemSetup.kt:347"
+ ],
+ "Orion could not get ready.": [
+  "ui/FirstStartScreen.kt:206"
+ ],
+ "Orion could not reach the download server. Check the internet connection and try again": [
+  "library/Downloader.kt:250"
+ ],
+ "Orion could not reach {1}'s server. Check the internet connection and try again": [
+  "library/Runtimes.kt:286"
+ ],
+ "Orion creates one by itself when you add your first game.": [
+  "ui/ContainersScreen.kt:80"
+ ],
+ "Orion does not know where this game came from.": [
+  "library/DriveC.kt:150"
+ ],
+ "Orion does not know where this game keeps its saves on the phone.": [
+  "epic/EpicCloudSaves.kt:84",
+  "gog/GogCloudSaves.kt:86"
+ ],
+ "Orion does not know where this goes": [
+  "ui/CloudScreen.kt:259"
+ ],
+ "Orion downloads each one from the server of the people who make it and checks it, then installs it inside this container with a short session that closes by itself.": [
+  "ui/RuntimesDialog.kt:167"
+ ],
+ "Orion Emu": [
+  "epic/EpicDownloadService.kt:67",
+  "gog/GogDownloadService.kt:67",
+  "library/DriveMoveService.kt:60"
+ ],
+ "Orion Emu is running, do not kill or swipe this notification": [
+  "services/NotificationService.java:65"
+ ],
+ "Orion FG": [
+  "hud/HudSettings.kt:13",
+  "ingame/GameMenu.kt:123",
+  "ingame/GameMenu.kt:509"
+ ],
+ "Orion FG, built on ZeroFG": [
+  "ui/SettingsScreen.kt:236"
+ ],
+ "Orion folder": [
+  "ui/PreferencesScreen.kt:198"
+ ],
+ "Orion folder · ": [
+  "library/DriveC.kt:125"
+ ],
+ "Orion forgets the sign-in and the list of your games.": [
+  "ui/EpicScreen.kt:198",
+  "ui/GogScreen.kt:167",
+  "ui/SteamScreen.kt:211"
+ ],
+ "Orion has no information about this game. Open the Steam page once.": [
+  "steam/SteamCloudSaves.kt:53"
+ ],
+ "Orion has not tested it on every phone. If a game stops at once, go back to Orion's wrapper.": [
+  "ui/SetupScreen.kt:562"
+ ],
+ "Orion HUD": [
+  "ingame/GameMenu.kt:123",
+  "ui/GameScreen.kt:566",
+  "ui/SetupScreen.kt:330"
+ ],
+ "Orion in the sky": [
+  "ui/SettingsScreen.kt:159"
+ ],
+ "Orion is ready": [
+  "library/SystemSetup.kt:328",
+  "library/SystemSetup.kt:329",
+  "ui/FirstStartScreen.kt:198"
+ ],
+ "Orion is up to date": [
+  "ui/LibraryViewModel.kt:381"
+ ],
+ "Orion itself": [
+  "ui/SettingsScreen.kt:195"
+ ],
+ "Orion keeps only Epic's sign-in token, locked to this phone, never your password. Orion is not made or endorsed by Epic.": [
+  "ui/EpicScreen.kt:153"
+ ],
+ "Orion keeps only GOG's sign-in token, locked to this phone, never your password. Orion is not made or endorsed by GOG.": [
+  "ui/GogScreen.kt:146"
+ ],
+ "Orion keeps only Steam's sign-in token, locked to this phone, never your password. Games are fetched from Steam and started by Valve's own client with your licences. Orion is not made or endorsed by Valve.": [
+  "ui/SteamScreen.kt:144"
+ ],
+ "Orion looks each time it starts and when it goes online": [
+  "ui/SettingsScreen.kt:152",
+  "ui/UpdatesScreen.kt:216"
+ ],
+ "Orion looks for backups in {1}.": [
+  "ui/BackupScreen.kt:91"
+ ],
+ "Orion may not use the phone's storage yet.": [
+  "saves/SaveBackups.kt:133"
+ ],
+ "Orion needs about {1} free on the phone": [
+  "library/SystemSetup.kt:250"
+ ],
+ "Orion needs file access to see the program.": [
+  "library/GameLibrary.kt:791"
+ ],
+ "Orion needs to download some required packages, about {1}, before it can run games.": [
+  "ui/FirstStartScreen.kt:207"
+ ],
+ "Orion needs to see your files": [
+  "ui/AddGameScreen.kt:121"
+ ],
+ "Orion on {1}": [
+  "steam/SteamCloudSaves.kt:229",
+  "steam/SteamSession.kt:251"
+ ],
+ "Orion only": [
+  "ui/SaveBackupsScreen.kt:383"
+ ],
+ "Orion or a game just stopped unexpectedly. May Orion send a small crash report to its developers, now and when this happens again?": [
+  "ui/ReportsUi.kt:43"
+ ],
+ "Orion reads the game's files from Epic and puts them on the phone. The game's own installer is not used.": [
+  "ui/EpicScreen.kt:541"
+ ],
+ "Orion reads the game's files from GOG and puts them on the phone. The game's own installer is not used.": [
+  "ui/GogScreen.kt:446"
+ ],
+ "Orion reads the program and finds its name and cover.": [
+  "ui/AddGameScreen.kt:153"
+ ],
+ "Orion sets one up the first time": [
+  "ui/Pickers.kt:127"
+ ],
+ "Orion settings": [
+  "ui/PreferencesScreen.kt:96",
+  "ui/SettingsScreen.kt:93"
+ ],
+ "Orion stops holding the processor's clocks up until it has cooled": [
+  "ui/PreferencesScreen.kt:111"
+ ],
+ "Orion tonight": [
+  "ui/SettingsScreen.kt:255"
+ ],
+ "Orion was updated. What's new:": [
+  "ui/OrionApp.kt:335"
+ ],
+ "Orion will not delete this one. {1}": [
+  "ui/GameScreen.kt:778"
+ ],
+ "Orion {1}": [
+  "ui/ContainersScreen.kt:57",
+  "ui/OrionApp.kt:334",
+  "ui/UpdatesScreen.kt:116"
+ ],
+ "Orion {1} is ready": [
+  "ui/OrionApp.kt:362",
+  "ui/SettingsScreen.kt:150",
+  "ui/UpdatesScreen.kt:120"
+ ],
+ "Orion's developers collect nothing. There is no Orion account, and no ads, analytics or tracking in the app. The one exception is a crash report, below, and only if you agree.": [
+  "ui/SettingsScreen.kt:195"
+ ],
+ "Orion's internal Steam folder": [
+  "library/DriveC.kt:106"
+ ],
+ "Orion's Linux files are deleted and unpacked again. Your containers and games stay.": [
+  "ui/PreferencesScreen.kt:277"
+ ],
+ "Orion's own words; game names and the games themselves stay as they are": [
+  "ui/PreferencesScreen.kt:102"
+ ],
+ "Orion's pick could not be found just now. Browse the sources, or try again later.": [
+  "ui/FirstStartScreen.kt:360"
+ ],
+ "Orion's pick from the store": [
+  "ui/Pickers.kt:224"
+ ],
+ "Orion's storage": [
+  "library/StorageVolumes.kt:297"
+ ],
+ "Orion's storage and a folder I choose": [
+  "ui/SaveBackupsScreen.kt:254"
+ ],
+ "Orion's storage and the phone's storage": [
+  "ui/SaveBackupsScreen.kt:254"
+ ],
+ "Orion's storage only": [
+  "ui/SaveBackupsScreen.kt:254"
+ ],
+ "Orion's storage › ": [
+  "ui/SaveBackupsScreen.kt:215"
+ ],
+ "Orion's storage: ": [
+  "library/StorageVolumes.kt:334"
+ ],
+ "Other graphics drivers · BSD-2-Clause and MIT": [
+  "ui/SettingsScreen.kt:231"
+ ],
+ "Otherwise Orion asks first. Big ones wait for Wi-Fi.": [
+  "ui/UpdatesScreen.kt:162"
+ ],
+ "Packages": [
+  "ui/UpdatesScreen.kt:194"
+ ],
+ "Panel": [
+  "hud/PerformanceHud.kt:29"
+ ],
+ "PanVK by chip family": [
+  "library/DriverSource.kt:53"
+ ],
+ "PanVK G615": [
+  "library/DriverSource.kt:49"
+ ],
+ "Passed to {1} when the game starts": [
+  "ui/GameScreen.kt:559",
+  "ui/SetupScreen.kt:337"
+ ],
+ "Password": [
+  "ui/SteamScreen.kt:623"
+ ],
+ "Paste a YouTube link": [
+  "ui/Pickers.kt:217"
+ ],
+ "Paste code or JSON": [
+  "ui/EpicScreen.kt:361"
+ ],
+ "Patches shaders that build a constant from parts; turn off for a game whose shaders break": [
+  "library/VulkanWrappers.kt:97"
+ ],
+ "Pause": [
+  "epic/EpicDownloadService.kt:86",
+  "gog/GogDownloadService.kt:86",
+  "ingame/GameMenu.kt:752"
+ ],
+ "Pause game": [
+  "ingame/GameMenu.kt:292"
+ ],
+ "Pause games in the background": [
+  "ui/PreferencesScreen.kt:109"
+ ],
+ "PAUSE instruction": [
+  "library/Presets.kt:172"
+ ],
+ "Paused": [
+  "ui/EpicScreen.kt:422",
+  "ui/GogScreen.kt:336"
+ ],
+ "paused · heavy": [
+  "hud/PerformanceHud.kt:230"
+ ],
+ "Paused{1}": [
+  "ui/EpicScreen.kt:419",
+  "ui/GogScreen.kt:333",
+  "ui/SteamScreen.kt:271"
+ ],
+ "Phone": [
+  "library/StorageVolumes.kt:69",
+  "library/StorageVolumes.kt:258",
+  "ui/CloudScreen.kt:231"
+ ],
+ "Phone folders inside Wine": [
+  "ui/SetupScreen.kt:810"
+ ],
+ "Phone storage": [
+  "library/DriveC.kt:122",
+  "ui/SaveBackupsScreen.kt:212"
+ ],
+ "Phone storage › ": [
+  "ui/SaveBackupsScreen.kt:213"
+ ],
+ "Phone storage: ": [
+  "library/StorageVolumes.kt:316"
+ ],
+ "Phone's language": [
+  "ui/PreferencesScreen.kt:259",
+  "ui/SteamScreen.kt:176",
+  "ui/SteamScreen.kt:181"
+ ],
+ "Phone's language · {1}": [
+  "ui/PreferencesScreen.kt:103"
+ ],
+ "Phone, SD card, or USB drive": [
+  "ui/DriveMove.kt:88"
+ ],
+ "Pick a program on your phone and Orion finds its name and cover.": [
+  "ui/LibraryScreen.kt:256"
+ ],
+ "Pick a time and Orion lowers the frame rate limit, inside the target's range, as far as it takes for the battery to last that long.": [
+  "ingame/GameMenu.kt:687"
+ ],
+ "Pick one in the download dialog": [
+  "ui/StoreGames.kt:145"
+ ],
+ "Picture": [
+  "ui/SetupScreen.kt:432",
+  "ui/SetupScreen.kt:785"
+ ],
+ "Picture in picture": [
+  "ingame/GameMenu.kt:305"
+ ],
+ "Pictures from the stores need the internet. Your own pictures work without it.": [
+  "ui/ArtworkScreen.kt:136"
+ ],
+ "Pill": [
+  "ControlsEditorActivity.kt:119"
+ ],
+ "Pipelines": [
+  "library/DxvkOverlay.kt:23"
+ ],
+ "Place the buttons yourself": [
+  "ui/ControlsScreen.kt:124"
+ ],
+ "Placed picture images": [
+  "library/VulkanWrappers.kt:99"
+ ],
+ "Play": [
+  "ui/GameScreen.kt:159",
+  "ui/GameScreen.kt:373",
+  "ui/LibraryScreen.kt:147"
+ ],
+ "Play for": [
+  "ingame/GameMenu.kt:674"
+ ],
+ "Play for {1}": [
+  "ingame/GameMenu.kt:508"
+ ],
+ "Play offline": [
+  "ui/GameScreen.kt:498",
+  "ui/GameScreen.kt:520"
+ ],
+ "Play or pause": [
+  "ui/GameScreen.kt:206"
+ ],
+ "Play trailers on game pages": [
+  "ui/SettingsScreen.kt:109"
+ ],
+ "Playing, mouse, presets, sound and files": [
+  "ui/SettingsScreen.kt:93"
+ ],
+ "Please wait": [
+  "ui/OrionApp.kt:365"
+ ],
+ "Pointer speed": [
+  "ui/PreferencesScreen.kt:165"
+ ],
+ "Pools and sets": [
+  "library/DxvkOverlay.kt:24"
+ ],
+ "Porthole authors": [
+  "ui/SettingsScreen.kt:218"
+ ],
+ "Position": [
+  "ingame/GameMenu.kt:434"
+ ],
+ "Power": [
+  "ingame/GameMenu.kt:123",
+  "ingame/GameMenu.kt:508"
+ ],
+ "Power draw": [
+  "hud/HudSettings.kt:20"
+ ],
+ "Power now": [
+  "ingame/GameMenu.kt:654"
+ ],
+ "Preparing": [
+  "library/DriveMoveService.kt:62",
+  "library/PackageDownloadService.kt:74",
+  "library/RuntimeDownloads.kt:188"
+ ],
+ "Preparing Windows": [
+  "XServerDisplayActivity.java:687"
+ ],
+ "Present mode": [
+  "ui/SetupScreen.kt:586"
+ ],
+ "Preset": [
+  "ui/SetupScreen.kt:655",
+  "ui/SetupScreen.kt:666"
+ ],
+ "Press": [
+  "ControlsEditorActivity.kt:444",
+  "ControlsEditorActivity.kt:444"
+ ],
+ "Press a button or move a stick": [
+  "ui/ControllerScreen.kt:170"
+ ],
+ "Privacy and security": [
+  "ui/SettingsScreen.kt:124"
+ ],
+ "Private to Orion, and removed with it": [
+  "ui/EpicScreen.kt:560",
+  "ui/GogScreen.kt:465",
+  "ui/SteamScreen.kt:559"
+ ],
+ "Processor": [
+  "ui/SetupScreen.kt:92",
+  "ui/SetupScreen.kt:720"
+ ],
+ "Processor cores": [
+  "ui/SetupScreen.kt:668"
+ ],
+ "Processor cores shown": [
+  "library/Presets.kt:165"
+ ],
+ "Processor features": [
+  "library/Presets.kt:147"
+ ],
+ "Processor presets": [
+  "ui/PreferencesScreen.kt:181"
+ ],
+ "Program Files (x86)": [
+  "library/Runtimes.kt:126",
+  "steam/SteamClientFiles.kt:148"
+ ],
+ "Proton": [
+  "contents/ContentProfile.java:24",
+  "library/Packages.kt:91"
+ ],
+ "Published by The412Banner, StevenMXZ, whitebelyash, WinNative, Weab-chan and faux123": [
+  "ui/SettingsScreen.kt:234"
+ ],
+ "PulseAudio and Oboe": [
+  "ui/SettingsScreen.kt:238"
+ ],
+ "Punchy": [
+  "ingame/ColorPresets.kt:21"
+ ],
+ "Purple": [
+  "ui/SetupScreen.kt:772"
+ ],
+ "Push descriptors": [
+  "library/VulkanWrappers.kt:107"
+ ],
+ "QR codes and cryptography · Apache-2.0 and MIT": [
+  "ui/SettingsScreen.kt:220"
+ ],
+ "Quality": [
+  "ingame/GameMenu.kt:589"
+ ],
+ "Quiet clicks and chimes. They follow the phone's silent mode and are never heard in a game": [
+  "ui/PreferencesScreen.kt:125"
+ ],
+ "Read my stores again": [
+  "ui/LibraryScreen.kt:164"
+ ],
+ "Read the library again": [
+  "ui/StoreAccount.kt:73"
+ ],
+ "Read-only file system": [
+  "library/StoreQueue.kt:34"
+ ],
+ "Reading game details: {1} of {2}": [
+  "epic/EpicLibrary.kt:76"
+ ],
+ "Reading the package…": [
+  "ui/LibraryViewModel.kt:794"
+ ],
+ "Reading your library: {1} found": [
+  "epic/EpicLibrary.kt:61"
+ ],
+ "Reading your library: {1} of {2}": [
+  "ui/GogModel.kt:118",
+  "ui/SteamModel.kt:106"
+ ],
+ "Reading your Steam, GOG and Epic libraries…": [
+  "ui/LibraryViewModel.kt:1107"
+ ],
+ "Reading {1}": [
+  "ui/AddGameScreen.kt:273"
+ ],
+ "Reading…": [
+  "ui/EpicScreen.kt:534",
+  "ui/GogScreen.kt:439",
+  "ui/StoreAccount.kt:74"
+ ],
+ "Ready": [
+  "ui/FirstStartScreen.kt:259",
+  "ui/GameScreen.kt:465"
+ ],
+ "Ready to install": [
+  "library/RuntimeDownloads.kt:109"
+ ],
+ "Ready to play": [
+  "ui/ContainersScreen.kt:112"
+ ],
+ "Ready-made layouts": [
+  "ui/ControlsScreen.kt:153"
+ ],
+ "Ready-made layouts are downloaded from the internet.": [
+  "ui/ControlsScreen.kt:154"
+ ],
+ "Recent": [
+  "ui/LibraryScreen.kt:297"
+ ],
+ "Recently added": [
+  "library/LibraryView.kt:18"
+ ],
+ "Recently played": [
+  "library/LibraryView.kt:17"
+ ],
+ "Recommended": [
+  "ui/FirstStartScreen.kt:365",
+  "ui/SetupScreen.kt:616",
+  "ui/SetupScreen.kt:639"
+ ],
+ "Recommended. The second copy, in Orion › Save backups on the phone, stays when Orion is removed": [
+  "ui/SaveBackupsScreen.kt:263"
+ ],
+ "Red": [
+  "ui/SetupScreen.kt:772"
+ ],
+ "Redo": [
+  "ControlsEditorActivity.kt:296"
+ ],
+ "Reduced x87 precision": [
+  "library/Presets.kt:144"
+ ],
+ "Reinstall": [
+  "ui/PreferencesScreen.kt:269",
+  "ui/RuntimesDialog.kt:200"
+ ],
+ "Reinstall system files": [
+  "ui/PreferencesScreen.kt:213"
+ ],
+ "Reinstall system files?": [
+  "ui/PreferencesScreen.kt:265"
+ ],
+ "Reinstall {1}": [
+  "ui/RuntimesDialog.kt:155"
+ ],
+ "Reinstalling": [
+  "ui/FirstStartScreen.kt:197"
+ ],
+ "Relative mouse": [
+  "ingame/GameMenu.kt:407",
+  "ui/SetupScreen.kt:342"
+ ],
+ "Relaxed V-Sync": [
+  "ui/SetupScreen.kt:586"
+ ],
+ "Remove": [
+  "ui/ComponentsScreen.kt:305",
+  "ui/ComponentsScreen.kt:308",
+  "ui/GameScreen.kt:726"
+ ],
+ "Remove from library": [
+  "ui/GameScreen.kt:634"
+ ],
+ "Remove from library takes the card away and leaves the files.": [
+  "ui/GameScreen.kt:779"
+ ],
+ "Remove newer files": [
+  "ui/SaveBackupsScreen.kt:460"
+ ],
+ "Remove the older build too": [
+  "ui/UpdatesScreen.kt:59"
+ ],
+ "Remove this drive": [
+  "ui/SetupScreen.kt:820"
+ ],
+ "Remove {1}": [
+  "ui/ComponentsScreen.kt:185",
+  "ui/ComponentsScreen.kt:236",
+  "ui/ControllerScreen.kt:184"
+ ],
+ "Remove {1}?": [
+  "ui/ComponentsScreen.kt:305",
+  "ui/ComponentsScreen.kt:308",
+  "ui/GameScreen.kt:722"
+ ],
+ "Removing the old copy": [
+  "library/DriveMoveService.kt:63"
+ ],
+ "Removing the old copy…": [
+  "ui/DriveMove.kt:176"
+ ],
+ "Removing…": [
+  "ui/LibraryViewModel.kt:811",
+  "ui/LibraryViewModel.kt:901",
+  "ui/LibraryViewModel.kt:1402"
+ ],
+ "Rename": [
+  "ui/CollectionDialogs.kt:102",
+  "ui/CollectionDialogs.kt:105",
+  "ui/ContainersScreen.kt:129"
+ ],
+ "Rename collection": [
+  "ui/CollectionDialogs.kt:105"
+ ],
+ "Repairing": [
+  "steam/SteamDownloadService.kt:73",
+  "ui/SteamScreen.kt:265"
+ ],
+ "Replaced below": [
+  "ui/SetupScreen.kt:859"
+ ],
+ "Resizing first-level code cache": [
+  "library/Presets.kt:154"
+ ],
+ "Resolution": [
+  "hud/HudSettings.kt:23",
+  "ui/GameScreen.kt:557",
+  "ui/GameScreen.kt:654"
+ ],
+ "Restore": [
+  "ui/BackupScreen.kt:125",
+  "ui/SaveBackupsScreen.kt:447"
+ ],
+ "Restore adds what is missing and changes nothing that is there. Containers are made again with the current Wine and their saved settings (component versions are not restored). Games come back when their files are still on the phone.": [
+  "ui/BackupScreen.kt:117"
+ ],
+ "Restore puts these files back where they came from, over the ones there now. What is there now is backed up first.": [
+  "ui/SaveBackupsScreen.kt:455"
+ ],
+ "Restored {1} to where they came from": [
+  "ui/SaveBackupsScreen.kt:120"
+ ],
+ "Restored: {1}": [
+  "ui/BackupScreen.kt:140"
+ ],
+ "Restoring…": [
+  "ui/SaveBackupsScreen.kt:119"
+ ],
+ "Resume": [
+  "ui/EpicScreen.kt:474",
+  "ui/GogScreen.kt:387",
+  "ui/SteamScreen.kt:399"
+ ],
+ "Resume game": [
+  "ingame/GameMenu.kt:292"
+ ],
+ "Resuming": [
+  "ui/SteamScreen.kt:245"
+ ],
+ "Resuming the {1} download": [
+  "ui/LibraryViewModel.kt:938"
+ ],
+ "Resuming where it stopped": [
+  "ui/EpicScreen.kt:407",
+  "ui/GogScreen.kt:321",
+  "ui/SteamScreen.kt:243"
+ ],
+ "Resuming {1} downloads": [
+  "ui/LibraryViewModel.kt:938"
+ ],
+ "Resuming · checking what is on the phone": [
+  "ui/SteamScreen.kt:245"
+ ],
+ "Retro": [
+  "ingame/ColorPresets.kt:28"
+ ],
+ "Rewrites shaders for Mali's driver; off hands them over untouched, to find a fault": [
+  "library/VulkanWrappers.kt:131"
+ ],
+ "Rigel": [
+  "ui/Sky.kt:50"
+ ],
+ "Right": [
+  "ControlsEditorActivity.kt:434",
+  "ControlsEditorActivity.kt:483"
+ ],
+ "Right stick click": [
+  "ui/ControllerScreen.kt:65"
+ ],
+ "Right stick, down": [
+  "ui/ControllerScreen.kt:59"
+ ],
+ "Right stick, left": [
+  "ui/ControllerScreen.kt:56"
+ ],
+ "Right stick, right": [
+  "ui/ControllerScreen.kt:57"
+ ],
+ "Right stick, up": [
+  "ui/ControllerScreen.kt:58"
+ ],
+ "Right trigger": [
+  "ui/ControllerScreen.kt:67"
+ ],
+ "Rises next": [
+  "ui/SettingsScreen.kt:257"
+ ],
+ "Roaming": [
+  "epic/EpicCloud.kt:147"
+ ],
+ "Round": [
+  "ControlsEditorActivity.kt:118"
+ ],
+ "Row of keys": [
+  "ControlsEditorActivity.kt:105"
+ ],
+ "Run with": [
+  "ui/SetupScreen.kt:658"
+ ],
+ "Runs in": [
+  "ui/GameScreen.kt:533"
+ ],
+ "Runs the SPIR-V optimiser on every shader; slower to load": [
+  "library/VulkanWrappers.kt:170"
+ ],
+ "Runtimes were not added": [
+  "library/RuntimeDownloads.kt:114"
+ ],
+ "Rutabaga": [
+  "library/DriverSource.kt:55"
+ ],
+ "Safe device creation": [
+  "library/VulkanWrappers.kt:102"
+ ],
+ "Safe flags": [
+  "library/Presets.kt:155"
+ ],
+ "Saiph": [
+  "ui/Sky.kt:55"
+ ],
+ "Samplers": [
+  "library/DxvkOverlay.kt:26"
+ ],
+ "Save": [
+  "ui/CollectionDialogs.kt:136",
+  "ui/GameScreen.kt:687",
+  "ui/GameScreen.kt:700"
+ ],
+ "Save a copy as a file": [
+  "ui/SaveBackupsScreen.kt:458"
+ ],
+ "Save backups": [
+  "ui/GameScreen.kt:399",
+  "ui/SaveBackupsScreen.kt:304",
+  "ui/SaveBackupsScreen.kt:411"
+ ],
+ "Saved Games": [
+  "epic/EpicCloud.kt:148",
+  "gog/GogCloud.kt:71",
+  "steam/CloudFiles.kt:37"
+ ],
+ "Saved the backup to the file you chose": [
+  "ui/SaveBackupsScreen.kt:116"
+ ],
+ "Saved {1}": [
+  "ui/BackupScreen.kt:81"
+ ],
+ "Saves": [
+  "ui/GameScreen.kt:530"
+ ],
+ "Saves are synced with GOG when it starts and ends": [
+  "ui/GameScreen.kt:500"
+ ],
+ "Saves differ between this phone and Epic's cloud. Choose which to keep under Cloud saves, then play.": [
+  "epic/EpicCloudSaves.kt:374"
+ ],
+ "Saves differ between this phone and GOG's cloud. Choose which to keep under Cloud saves, then play.": [
+  "gog/GogCloudSaves.kt:340"
+ ],
+ "Saves differ between this phone and Steam's cloud. Choose which to keep under Cloud saves, then play.": [
+  "steam/SteamPlay.kt:70"
+ ],
+ "Saving the file…": [
+  "ui/SaveBackupsScreen.kt:114"
+ ],
+ "Saving…": [
+  "ui/SaveBackupsScreen.kt:152"
+ ],
+ "Scale a slow timer": [
+  "library/Presets.kt:148"
+ ],
+ "Scaling": [
+  "ui/SetupScreen.kt:449"
+ ],
+ "Scan it with the Steam app on another device, or open it in the Steam app on this phone.": [
+  "ui/SteamScreen.kt:651"
+ ],
+ "Screen upscaling and sharpening · BSD-3-Clause and MIT": [
+  "ui/SettingsScreen.kt:237"
+ ],
+ "SD card": [
+  "library/StorageVolumes.kt:67"
+ ],
+ "SD card {1}": [
+  "library/StorageVolumes.kt:247"
+ ],
+ "Search": [
+  "ui/ComponentsScreen.kt:209",
+  "ui/ComponentsScreen.kt:265",
+  "ui/ControlsScreen.kt:162"
+ ],
+ "Search for the right game": [
+  "ui/GameScreen.kt:610"
+ ],
+ "Search keys": [
+  "ui/ControllerScreen.kt:218"
+ ],
+ "Search your games": [
+  "ui/CollectionDialogs.kt:143",
+  "ui/LibraryScreen.kt:214"
+ ],
+ "Searching the stores needs the internet.": [
+  "ui/Pickers.kt:173"
+ ],
+ "Sections": [
+  "ui/SetupScreen.kt:223"
+ ],
+ "Seen from about {1}, going by the phone's time zone. Places, brightness, colour and tilt are those of the Hipparcos catalogue for this minute. The figure is set high on the screen to leave the words clear, and the lines are only the usual way of joining it up.": [
+  "ui/SettingsScreen.kt:268"
+ ],
+ "Select": [
+  "ui/ControllerScreen.kt:69",
+  "ui/Pad.kt:232"
+ ],
+ "Self-modifying code checks": [
+  "library/Presets.kt:149"
+ ],
+ "Send": [
+  "ui/CloudScreen.kt:141"
+ ],
+ "Send again": [
+  "ui/CloudScreen.kt:237"
+ ],
+ "Send crash reports": [
+  "ui/ReportsUi.kt:60"
+ ],
+ "Send now": [
+  "ui/ReportsUi.kt:89"
+ ],
+ "Send reports": [
+  "ui/ReportsUi.kt:40"
+ ],
+ "Send to {1}'s cloud?": [
+  "ui/CloudScreen.kt:137"
+ ],
+ "Send {1} to {2}": [
+  "ui/CloudScreen.kt:186"
+ ],
+ "Sending to {1}: {2} of {3}…": [
+  "ui/CloudScreen.kt:89"
+ ],
+ "Sending {1} to {2}…": [
+  "ui/CloudScreen.kt:87"
+ ],
+ "Sends game names to Steam, GOG and SteamGridDB": [
+  "ui/SettingsScreen.kt:99"
+ ],
+ "Sent per frame": [
+  "library/DxvkOverlay.kt:22"
+ ],
+ "Sent to the game": [
+  "steam/DockFriends.kt:130"
+ ],
+ "Separate drawing thread": [
+  "ui/SetupScreen.kt:542"
+ ],
+ "Separate Wine setups": [
+  "ui/ContainersScreen.kt:70"
+ ],
+ "Sepia": [
+  "ingame/ColorPresets.kt:29"
+ ],
+ "Set": [
+  "ControlsEditorActivity.kt:502"
+ ],
+ "Set up": [
+  "ui/FirstStartScreen.kt:259"
+ ],
+ "Set up by hand": [
+  "ui/ContainersScreen.kt:116"
+ ],
+ "Set up this control": [
+  "ControlsEditorActivity.kt:311"
+ ],
+ "Sets next": [
+  "ui/SettingsScreen.kt:258"
+ ],
+ "Sets PROTON_USE_NTSYNC": [
+  "ui/SetupScreen.kt:854"
+ ],
+ "Sets WINE_USE_NTSYNC": [
+  "ui/SetupScreen.kt:853"
+ ],
+ "Setting up": [
+  "library/SystemSetup.kt:313",
+  "library/SystemSetup.kt:316"
+ ],
+ "Setting up a Wine container…": [
+  "ui/LibraryViewModel.kt:1242",
+  "ui/LibraryViewModel.kt:1505",
+  "ui/LibraryViewModel.kt:1509"
+ ],
+ "Setting up graphics": [
+  "XServerDisplayActivity.java:689"
+ ],
+ "Setting up this container for the first time": [
+  "XServerDisplayActivity.java:576"
+ ],
+ "Settings": [
+  "ui/ContainersScreen.kt:103",
+  "ui/OrionApp.kt:270",
+  "ui/SettingsScreen.kt:68"
+ ],
+ "Shader clip planes": [
+  "library/VulkanWrappers.kt:167"
+ ],
+ "Shader compiling": [
+  "library/DxvkOverlay.kt:20"
+ ],
+ "Shader constant fix": [
+  "library/VulkanWrappers.kt:97"
+ ],
+ "Shader preparation for Mali": [
+  "library/VulkanWrappers.kt:131"
+ ],
+ "Shaders too": [
+  "ui/SetupScreen.kt:716"
+ ],
+ "Share the clipboard with games": [
+  "ui/PreferencesScreen.kt:175"
+ ],
+ "Shared memory instead of DRI3; for a picture that stays black or broken": [
+  "ui/SetupScreen.kt:453"
+ ],
+ "Shared memory the processor caches; can be faster on some phones": [
+  "library/VulkanWrappers.kt:105"
+ ],
+ "Shared picture memory": [
+  "ui/SetupScreen.kt:594"
+ ],
+ "Shared with 1 other game": [
+  "ui/GameScreen.kt:538"
+ ],
+ "Shared with {1} other games": [
+  "ui/GameScreen.kt:538"
+ ],
+ "Sharp pixels": [
+  "ui/SetupScreen.kt:449"
+ ],
+ "Sharpen {1}": [
+  "hud/PerformanceHud.kt:545"
+ ],
+ "Show": [
+  "ingame/GameMenu.kt:444",
+  "ui/LibraryScreen.kt:155",
+  "ui/LibraryScreen.kt:168"
+ ],
+ "Show buttons": [
+  "ingame/GameMenu.kt:400"
+ ],
+ "Show only these games": [
+  "ui/CollectionDialogs.kt:98"
+ ],
+ "Show Orion's files to other apps": [
+  "ui/PreferencesScreen.kt:177"
+ ],
+ "Show tall covers": [
+  "ui/LibraryScreen.kt:211"
+ ],
+ "Show the phone's storage too": [
+  "ui/SaveBackupsScreen.kt:503"
+ ],
+ "Show wide covers": [
+  "ui/LibraryScreen.kt:211"
+ ],
+ "Show window": [
+  "ingame/GameMenu.kt:808"
+ ],
+ "Showing the picture": [
+  "ui/SetupScreen.kt:584"
+ ],
+ "Showing {1}": [
+  "ui/LibraryScreen.kt:216"
+ ],
+ "Shown": [
+  "ingame/GameMenu.kt:476"
+ ],
+ "Shown at once": [
+  "ControlsEditorActivity.kt:459"
+ ],
+ "Shows while shaders are built": [
+  "library/DxvkOverlay.kt:20"
+ ],
+ "Sign in": [
+  "ui/EpicScreen.kt:147",
+  "ui/EpicScreen.kt:369",
+  "ui/GogScreen.kt:141"
+ ],
+ "Sign in there until Epic shows JSON with authorizationCode.": [
+  "ui/EpicScreen.kt:351"
+ ],
+ "Sign in to bring your games into the library": [
+  "ui/SettingsScreen.kt:39",
+  "ui/SettingsScreen.kt:76",
+  "ui/SettingsScreen.kt:81"
+ ],
+ "Sign in to Epic again on the Epic page.": [
+  "epic/EpicDownloads.kt:159"
+ ],
+ "Sign in to Epic again.": [
+  "epic/EpicSession.kt:81"
+ ],
+ "Sign in to Epic Games": [
+  "ui/EpicScreen.kt:230"
+ ],
+ "Sign in to GOG": [
+  "ui/GogScreen.kt:198"
+ ],
+ "Sign in to GOG again on the GOG page.": [
+  "gog/GogDownloads.kt:169"
+ ],
+ "Sign in to GOG again.": [
+  "gog/GogSession.kt:83"
+ ],
+ "Sign in to Steam": [
+  "ui/SteamScreen.kt:620",
+  "ui/SteamScreen.kt:640"
+ ],
+ "Sign in to Steam first, on the Steam page.": [
+  "steam/SteamPlay.kt:55"
+ ],
+ "Sign in to Steam first.": [
+  "steam/SteamCloudSaves.kt:49",
+  "steam/SteamSession.kt:234"
+ ],
+ "Sign in with your browser": [
+  "ui/EpicScreen.kt:347"
+ ],
+ "Sign out": [
+  "ui/EpicScreen.kt:202",
+  "ui/GogScreen.kt:171",
+  "ui/SteamScreen.kt:215"
+ ],
+ "Sign out of Epic?": [
+  "ui/EpicScreen.kt:197"
+ ],
+ "Sign out of GOG?": [
+  "ui/GogScreen.kt:166"
+ ],
+ "Sign out of Steam?": [
+  "ui/SteamScreen.kt:210"
+ ],
+ "Sign out. Installed games stay on the phone.": [
+  "ui/StoreAccount.kt:72"
+ ],
+ "Sign-in code": [
+  "ui/SteamScreen.kt:649"
+ ],
+ "signed out during the download": [
+  "steam/SteamDownloads.kt:389"
+ ],
+ "Signing in to Epic needs the internet.": [
+  "ui/EpicScreen.kt:139"
+ ],
+ "Signing in to GOG needs the internet.": [
+  "ui/GogScreen.kt:133"
+ ],
+ "Signing in to Steam": [
+  "steam/SteamLaunchWatch.kt:31"
+ ],
+ "Signing in to Steam needs the internet.": [
+  "ui/SteamScreen.kt:135"
+ ],
+ "Signing in…": [
+  "ui/EpicModel.kt:135",
+  "ui/GogModel.kt:143"
+ ],
+ "Sirius": [
+  "ui/Sky.kt:74"
+ ],
+ "Size": [
+  "ControlsEditorActivity.kt:414",
+  "epic/EpicManifest.kt:315",
+  "ingame/GameMenu.kt:437"
+ ],
+ "Size not listed": [
+  "steam/SteamDownloads.kt:487"
+ ],
+ "Slate": [
+  "ui/SetupScreen.kt:772"
+ ],
+ "Slightly less sharp where things move, about half the GPU time (about 6 ms on a Mali-G615 at 720p ×2)": [
+  "ingame/GameMenu.kt:601"
+ ],
+ "Slower; for a game whose textures come out wrong or hang": [
+  "library/VulkanWrappers.kt:110"
+ ],
+ "Slowest, for games that crash": [
+  "ui/SetupScreen.kt:744"
+ ],
+ "Slows games down and can show file names; turn on only to look into a problem": [
+  "ui/PreferencesScreen.kt:210"
+ ],
+ "Small": [
+  "ControlsEditorActivity.kt:118",
+  "library/DxvkOverlay.kt:33"
+ ],
+ "Smaller depth buffers save memory and bandwidth; some games draw wrongly with them": [
+  "library/VulkanWrappers.kt:71"
+ ],
+ "Smaller textures": [
+  "ui/SetupScreen.kt:626"
+ ],
+ "Smooth": [
+  "ui/SetupScreen.kt:449"
+ ],
+ "Snapdragon GSR and AMD FSR": [
+  "ui/SettingsScreen.kt:237"
+ ],
+ "Snow drifting over the screens; off when the phone saves battery": [
+  "ui/SettingsScreen.kt:156"
+ ],
+ "Snowfall": [
+  "ui/SettingsScreen.kt:156"
+ ],
+ "Soft": [
+  "ingame/ColorPresets.kt:26"
+ ],
+ "Software display": [
+  "ui/SetupScreen.kt:453"
+ ],
+ "Software vertex processing": [
+  "library/DxvkOverlay.kt:29"
+ ],
+ "Some old files could not be deleted: {1}": [
+  "library/DriveC.kt:258"
+ ],
+ "Something went wrong": [
+  "ui/FirstStartScreen.kt:194"
+ ],
+ "SONiVOX EAS wavetable": [
+  "ui/SettingsScreen.kt:239"
+ ],
+ "Sort and filter": [
+  "ui/LibraryScreen.kt:154",
+  "ui/LibraryScreen.kt:210"
+ ],
+ "Sort by": [
+  "ui/LibraryScreen.kt:156",
+  "ui/LibraryScreen.kt:193"
+ ],
+ "Sound": [
+  "ui/GameScreen.kt:207",
+  "ui/SetupScreen.kt:91",
+  "ui/SetupScreen.kt:636"
+ ],
+ "Sound system": [
+  "ui/SetupScreen.kt:638"
+ ],
+ "Sound · LGPL-2.1 or later and Apache-2.0": [
+  "ui/SettingsScreen.kt:238"
+ ],
+ "Source of the adapted game detection · GPL-3.0": [
+  "ui/SettingsScreen.kt:213"
+ ],
+ "Space needed": [
+  "ui/EpicScreen.kt:536",
+  "ui/GogScreen.kt:441",
+  "ui/SteamScreen.kt:497"
+ ],
+ "Space used": [
+  "ui/EpicScreen.kt:510",
+  "ui/GogScreen.kt:417"
+ ],
+ "Star": [
+  "ui/GameScreen.kt:163"
+ ],
+ "Start": [
+  "ui/ControllerScreen.kt:68"
+ ],
+ "Start and Select held together, the Home button and Back. Off leaves every button to the game.": [
+  "ingame/GameMenu.kt:419"
+ ],
+ "Start any Steam game once with a network first": [
+  "ui/GameScreen.kt:463"
+ ],
+ "Start at this resolution": [
+  "ui/GameScreen.kt:559",
+  "ui/SetupScreen.kt:337"
+ ],
+ "Start playing": [
+  "ui/FirstStartScreen.kt:284"
+ ],
+ "Start this game once with a network first": [
+  "ui/GameScreen.kt:462"
+ ],
+ "Starting": [
+  "ui/EpicScreen.kt:413",
+  "ui/GogScreen.kt:327",
+  "ui/SetupScreen.kt:332"
+ ],
+ "Starting Windows": [
+  "XServerDisplayActivity.java:692"
+ ],
+ "Starts": [
+  "ui/SteamScreen.kt:481"
+ ],
+ "Starts as a copy of the one new containers get": [
+  "ui/PresetsScreen.kt:78"
+ ],
+ "Starts DXVK 3 on Mali G52, G71 and G76 although they lack features it asks for": [
+  "library/VulkanWrappers.kt:126"
+ ],
+ "Starts signed in to Epic, so online features and achievements work": [
+  "ui/GameScreen.kt:522"
+ ],
+ "Starts Steam games through Valve's own client · by 125hz · GPL-3.0": [
+  "ui/SettingsScreen.kt:215"
+ ],
+ "Starts without a network": [
+  "ui/GameScreen.kt:461"
+ ],
+ "Starts without signing in to Epic: no online features": [
+  "ui/GameScreen.kt:522"
+ ],
+ "Status changed": [
+  "steam/DockFriends.kt:129"
+ ],
+ "Stays as it is: your saves and user folders, installed games, registry, drive links and settings, and every game folder you added.": [
+  "ui/UpdatesScreen.kt:55"
+ ],
+ "Stays pressed": [
+  "ControlsEditorActivity.kt:446"
+ ],
+ "Steadier on some games, slower": [
+  "ui/SetupScreen.kt:590"
+ ],
+ "Steam asks for a confirmation Orion does not have. Sign in with a code instead.": [
+  "steam/SteamSession.kt:297"
+ ],
+ "Steam could not be asked.": [
+  "ui/AchievementsScreen.kt:73"
+ ],
+ "Steam could not be reached. Check the network and try again.": [
+  "steam/SteamSession.kt:177"
+ ],
+ "Steam could not be reached. Check the network.": [
+  "steam/SteamSession.kt:196"
+ ],
+ "Steam did not accept the account name or password.": [
+  "steam/SteamSession.kt:282"
+ ],
+ "Steam did not accept {1}": [
+  "steam/SteamCloudSaves.kt:282"
+ ],
+ "Steam did not answer": [
+  "steam/SteamSession.kt:229"
+ ],
+ "Steam did not answer in time": [
+  "steam/SteamCloudSaves.kt:84",
+  "steam/SteamSession.kt:226"
+ ],
+ "Steam did not give this game's achievements ({1}).": [
+  "steam/SteamSession.kt:370"
+ ],
+ "Steam did not list the cloud ({1}).": [
+  "steam/SteamSession.kt:385"
+ ],
+ "Steam did not say who is signed in": [
+  "steam/SteamSession.kt:366"
+ ],
+ "Steam did not sign in ({1})": [
+  "steam/SteamSession.kt:218"
+ ],
+ "Steam does not confirm a licence for this game on the signed-in account.": [
+  "steam/SteamData.kt:449"
+ ],
+ "Steam does not offer this version any more": [
+  "steam/SteamDownloads.kt:350"
+ ],
+ "Steam games come back after you sign in to Steam": [
+  "ui/BackupScreen.kt:143"
+ ],
+ "Steam gave no information about this game": [
+  "steam/SteamLibrary.kt:80"
+ ],
+ "Steam gave no safe address for {1}": [
+  "steam/SteamCloudSaves.kt:172",
+  "steam/SteamCloudSaves.kt:261"
+ ],
+ "Steam gave none of this game's files. Is it on this account?": [
+  "steam/SteamFetch.kt:151"
+ ],
+ "Steam Guard is asked for as needed": [
+  "ui/SteamScreen.kt:140"
+ ],
+ "Steam has to update something this game depends on before it can start.": [
+  "steam/SteamData.kt:456"
+ ],
+ "Steam is starting the game": [
+  "steam/SteamLaunchWatch.kt:30"
+ ],
+ "Steam keeps {1} encrypted; Orion cannot fetch it": [
+  "steam/SteamCloudSaves.kt:171"
+ ],
+ "Steam lists nothing to download for Windows in this version": [
+  "steam/SteamDownloads.kt:358"
+ ],
+ "Steam named no download server.": [
+  "steam/SteamFetch.kt:470"
+ ],
+ "Steam names no folder for this game": [
+  "steam/SteamDownloads.kt:352"
+ ],
+ "Steam no longer accepts the saved sign-in. Sign in again.": [
+  "steam/SteamSession.kt:216"
+ ],
+ "Steam no longer accepts this sign-in. Sign out on the Steam page and sign in again.": [
+  "steam/SteamData.kt:445"
+ ],
+ "Steam offered no way to confirm this sign-in.": [
+  "steam/SteamSession.kt:290"
+ ],
+ "Steam refused": [
+  "steam/DockFriends.kt:134"
+ ],
+ "Steam refused the sign-in{1}.": [
+  "steam/SteamSession.kt:285"
+ ],
+ "Steam sign-in, library and downloads · MIT": [
+  "ui/SettingsScreen.kt:219"
+ ],
+ "Steam signed in, but did not confirm the licence in time. Try again.": [
+  "steam/SteamData.kt:444"
+ ],
+ "Steam wants {1} encrypted; Orion cannot send it": [
+  "steam/SteamCloudSaves.kt:259"
+ ],
+ "Steam would not hand out the file list of depot {1}": [
+  "steam/SteamFetch.kt:212"
+ ],
+ "Steam's answer held no account": [
+  "steam/SteamSession.kt:332"
+ ],
+ "Steam's cloud saves could not be checked: {1}. To play anyway, turn automatic sync off under Cloud saves.": [
+  "steam/SteamPlay.kt:67"
+ ],
+ "Steam's entries in the Windows registry could not be written.": [
+  "steam/SteamData.kt:453"
+ ],
+ "Steam's file server answered {1}": [
+  "steam/SteamCloudSaves.kt:178",
+  "steam/SteamCloudSaves.kt:274"
+ ],
+ "Steam's information about this game could not be read": [
+  "steam/SteamLibrary.kt:82"
+ ],
+ "Steam's library could not be read": [
+  "ui/SteamModel.kt:118"
+ ],
+ "Steam's save folder": [
+  "ui/SaveBackupsScreen.kt:214"
+ ],
+ "Steam's servers did not give part of the game.": [
+  "steam/SteamFetch.kt:445"
+ ],
+ "Steam's sign-in did not finish. Check the connection and try again.": [
+  "steam/SteamData.kt:447"
+ ],
+ "StevenMXZ's Adreno drivers": [
+  "library/DriverSource.kt:56"
+ ],
+ "StevenMXZ's Winlator contents": [
+  "library/PackageSource.kt:7"
+ ],
+ "Stick": [
+  "ControlsEditorActivity.kt:106"
+ ],
+ "Stop": [
+  "ingame/GameMenu.kt:812",
+  "ui/DriveMove.kt:182",
+  "ui/SteamScreen.kt:396"
+ ],
+ "Stop backing up {1}": [
+  "ui/SaveBackupsScreen.kt:339"
+ ],
+ "Stopped. Nothing was installed.": [
+  "library/RuntimeDownloads.kt:81"
+ ],
+ "Stopped. Open Orion again to go on.": [
+  "library/SystemSetup.kt:196"
+ ],
+ "Stopping…": [
+  "ui/RuntimesDialog.kt:134",
+  "ui/RuntimesDialog.kt:146"
+ ],
+ "Storage": [
+  "ui/SetupScreen.kt:414"
+ ],
+ "Storage disconnected": [
+  "XServerDisplayActivity.java:1042"
+ ],
+ "Store": [
+  "library/LibraryView.kt:20",
+  "ui/StoreGames.kt:136"
+ ],
+ "Store accounts": [
+  "ui/SettingsScreen.kt:71"
+ ],
+ "Store flat colours smaller": [
+  "ui/SetupScreen.kt:630"
+ ],
+ "Straight into the phone's format": [
+  "ui/SetupScreen.kt:620"
+ ],
+ "Strength": [
+  "ControlsEditorActivity.kt:368",
+  "ingame/GameMenu.kt:535"
+ ],
+ "Stretch to fill the screen": [
+  "ingame/GameMenu.kt:494"
+ ],
+ "Stretch to the screen": [
+  "ui/SetupScreen.kt:448"
+ ],
+ "Strict shader arithmetic": [
+  "ui/SetupScreen.kt:543"
+ ],
+ "Strong memory ordering": [
+  "library/Presets.kt:160"
+ ],
+ "Switch": [
+  "ui/UpdatesScreen.kt:50",
+  "ui/UpdatesScreen.kt:86",
+  "ui/UpdatesScreen.kt:179"
+ ],
+ "Switch on “Find covers online” in Settings to see what the stores have.": [
+  "ui/ArtworkScreen.kt:139"
+ ],
+ "Sync automatically": [
+  "ui/CloudScreen.kt:193"
+ ],
+ "System": [
+  "ui/SetupScreen.kt:758",
+  "XServerDisplayActivity.java:2173"
+ ],
+ "System files": [
+  "ui/UpdatesScreen.kt:136"
+ ],
+ "System files are up to date": [
+  "ui/LibraryViewModel.kt:158"
+ ],
+ "System update": [
+  "ui/OrionApp.kt:341"
+ ],
+ "Tabs": [
+  "ui/Pad.kt:235"
+ ],
+ "Tag": [
+  "ui/LibraryScreen.kt:158",
+  "ui/LibraryScreen.kt:185"
+ ],
+ "Tagged {1}": [
+  "ui/LibraryScreen.kt:233"
+ ],
+ "Tags": [
+  "ui/GameScreen.kt:612",
+  "ui/GameScreen.kt:700"
+ ],
+ "Take from Microsoft instead of Wine": [
+  "ui/SetupScreen.kt:750"
+ ],
+ "Taken and in use": [
+  "library/DxvkOverlay.kt:19"
+ ],
+ "Takes clip distance out of shaders the driver cannot run; turn off to keep them as the game wrote them": [
+  "library/VulkanWrappers.kt:98"
+ ],
+ "takes FEXCore's Unix library": [
+  "library/Packages.kt:130"
+ ],
+ "Taking long?": [
+  "ingame/LaunchScreen.kt:111"
+ ],
+ "Tap again": [
+  "ingame/GameMenu.kt:812",
+  "ui/SaveBackupsScreen.kt:445"
+ ],
+ "Tap the star on a game's page.": [
+  "ui/LibraryScreen.kt:264"
+ ],
+ "Tap to allow Orion to use the phone's storage for the second copy": [
+  "ui/SaveBackupsScreen.kt:389"
+ ],
+ "Tap to check its files again": [
+  "ui/EpicScreen.kt:636"
+ ],
+ "Tap to try again": [
+  "ui/ComponentsScreen.kt:203"
+ ],
+ "Tap to try again. GitHub answers only so many times an hour.": [
+  "ui/ComponentsScreen.kt:259"
+ ],
+ "Taps go where you touch": [
+  "ui/SetupScreen.kt:341"
+ ],
+ "Target": [
+  "ingame/GameMenu.kt:570"
+ ],
+ "Target frame rate": [
+  "ingame/GameMenu.kt:582"
+ ],
+ "Task Manager": [
+  "ingame/GameMenu.kt:123",
+  "ingame/GameMenu.kt:289"
+ ],
+ "Temperature": [
+  "hud/HudSettings.kt:19"
+ ],
+ "test build": [
+  "ui/ComponentsScreen.kt:278"
+ ],
+ "Texture quality": [
+  "library/VulkanWrappers.kt:151"
+ ],
+ "Textures": [
+  "ui/SetupScreen.kt:90"
+ ],
+ "That code was not accepted. ": [
+  "ui/SteamScreen.kt:662"
+ ],
+ "That container is gone": [
+  "library/GameLibrary.kt:1205",
+  "library/Outside.kt:88"
+ ],
+ "That container no longer exists": [
+  "library/GameLibrary.kt:1315"
+ ],
+ "That did not work": [
+  "library/PackageDownloads.kt:98",
+  "library/PackageDownloads.kt:184",
+  "library/RuntimeDownloads.kt:85"
+ ],
+ "That did not work.": [
+  "ui/SaveBackupsScreen.kt:169"
+ ],
+ "That file could not be opened.": [
+  "ui/SaveBackupsScreen.kt:110"
+ ],
+ "That file could not be written.": [
+  "ui/SaveBackupsScreen.kt:115"
+ ],
+ "That file is not a picture": [
+  "ui/LibraryViewModel.kt:1332",
+  "ui/LibraryViewModel.kt:1523"
+ ],
+ "That file is not a save backup made by Orion.": [
+  "saves/SaveBackups.kt:209"
+ ],
+ "That file is not a sound font": [
+  "library/GameLibrary.kt:1081"
+ ],
+ "That file is too big to be a save backup.": [
+  "saves/SaveBackups.kt:205"
+ ],
+ "That game is no longer in Orion": [
+  "ui/LibraryViewModel.kt:493"
+ ],
+ "That is not a driver package, or the driver is already installed": [
+  "library/Packages.kt:294"
+ ],
+ "That is not a touch layout": [
+  "library/Layouts.kt:91",
+  "library/Layouts.kt:93",
+  "library/Layouts.kt:98"
+ ],
+ "That is not a {1} preset": [
+  "library/Presets.kt:129"
+ ],
+ "That layout is gone": [
+  "library/Layouts.kt:39"
+ ],
+ "That picture could not be downloaded": [
+  "ui/LibraryViewModel.kt:1275"
+ ],
+ "That would be the whole storage.": [
+  "library/GameFiles.kt:71"
+ ],
+ "The Adreno drivers Orion brings, built by The412Banner with work by whitebelyash, DVD, Max, DroidDeck, Vauzi-17 and others · MIT and GPL-3.0": [
+  "ui/SettingsScreen.kt:232"
+ ],
+ "The app picks for this GPU and changes it while you play when the GPU is too busy": [
+  "ingame/GameMenu.kt:599"
+ ],
+ "The backup could not be added.": [
+  "saves/SaveBackups.kt:210"
+ ],
+ "The backup could not be deleted.": [
+  "saves/SaveBackups.kt:228"
+ ],
+ "The backup could not be put in place.": [
+  "saves/SaveArchive.kt:99"
+ ],
+ "The backup could not be restored": [
+  "ui/BackupScreen.kt:146"
+ ],
+ "The backup could not be saved": [
+  "library/Backup.kt:210",
+  "ui/BackupScreen.kt:81"
+ ],
+ "The backup folder cannot be made.": [
+  "saves/SaveArchive.kt:81",
+  "saves/SaveBackups.kt:191"
+ ],
+ "The backup holds a name Orion will not use": [
+  "library/Backup.kt:77"
+ ],
+ "The backup holds too many files": [
+  "library/Backup.kt:78"
+ ],
+ "The backup is larger than Orion expects": [
+  "library/Backup.kt:87"
+ ],
+ "The bionic Vulkan wrapper the others are made from; the least it can be told": [
+  "library/VulkanWrappers.kt:181"
+ ],
+ "The collection goes. The games in it stay in your library, with their tags.": [
+  "ui/CollectionDialogs.kt:122"
+ ],
+ "The connection dropped. Check the internet connection and try again": [
+  "library/Downloader.kt:253"
+ ],
+ "The connection to Steam was lost": [
+  "steam/SteamSession.kt:110"
+ ],
+ "The connection to the download server could not be made safely, so nothing was downloaded": [
+  "library/Downloader.kt:252"
+ ],
+ "The connection to {1}'s server could not be made safely, so nothing was downloaded": [
+  "library/Runtimes.kt:288"
+ ],
+ "The connection to {1}'s server dropped. Check the internet connection and try again": [
+  "library/Runtimes.kt:289"
+ ],
+ "The container could not be created": [
+  "library/GameLibrary.kt:1338"
+ ],
+ "The container is gone": [
+  "library/RuntimeDownloads.kt:93"
+ ],
+ "The container {1} goes back from {2} to {3}, put in at the next start.": [
+  "ui/UpdatesScreen.kt:76"
+ ],
+ "The container {1} goes back from {2} to {3}, with the registry it had before.": [
+  "ui/UpdatesScreen.kt:75"
+ ],
+ "The container {1} runs on it. Give it another Wine first, in Containers, then remove this one.": [
+  "ui/ComponentsScreen.kt:300"
+ ],
+ "The copy cannot be finished.": [
+  "saves/SaveBackups.kt:142"
+ ],
+ "The copy could not be put in place": [
+  "library/DriveC.kt:271",
+  "library/DriveC.kt:293",
+  "library/DriveC.kt:298"
+ ],
+ "The copy failed.": [
+  "saves/SaveBackups.kt:149"
+ ],
+ "The default": [
+  "ui/GameScreen.kt:657",
+  "ui/SetupScreen.kt:437"
+ ],
+ "the default version": [
+  "steam/SteamDownloads.kt:484"
+ ],
+ "the dock could not be put into the container": [
+  "steam/SteamClientFiles.kt:167"
+ ],
+ "The download did not work": [
+  "library/Downloader.kt:69",
+  "library/Downloader.kt:254",
+  "library/Runtimes.kt:279"
+ ],
+ "The download failed": [
+  "epic/EpicDownloads.kt:159",
+  "gog/GogDownloads.kt:169",
+  "ui/EpicScreen.kt:418"
+ ],
+ "The download had to start again": [
+  "library/Downloader.kt:121",
+  "library/Downloader.kt:130"
+ ],
+ "The download needs it.": [
+  "ui/LibraryViewModel.kt:326",
+  "ui/LibraryViewModel.kt:358",
+  "ui/LibraryViewModel.kt:460"
+ ],
+ "The download server took too long to answer. Try again": [
+  "library/Downloader.kt:251"
+ ],
+ "The download starts by itself when you are back online.": [
+  "ui/SteamScreen.kt:496"
+ ],
+ "The download stopped early": [
+  "library/Runtimes.kt:338"
+ ],
+ "The download was cut short": [
+  "library/Downloader.kt:158"
+ ],
+ "The driver lists no extensions.": [
+  "ui/SetupEditor.kt:190"
+ ],
+ "The Earth's turning, in 16 seconds": [
+  "ui/SettingsScreen.kt:259"
+ ],
+ "The file cannot be read": [
+  "library/Layouts.kt:83",
+  "library/Presets.kt:123"
+ ],
+ "The file could not be saved": [
+  "library/Downloader.kt:180",
+  "library/Runtimes.kt:342"
+ ],
+ "The file has no name": [
+  "library/GameLibrary.kt:1073"
+ ],
+ "The file is bigger than it should be": [
+  "library/Downloader.kt:136",
+  "library/Downloader.kt:152"
+ ],
+ "The file is far bigger than it should be": [
+  "library/Downloader.kt:151",
+  "library/Runtimes.kt:332"
+ ],
+ "the file list of depot {1} took too long": [
+  "steam/SteamFetch.kt:215"
+ ],
+ "The file still gets every line": [
+  "ingame/GameMenu.kt:752"
+ ],
+ "The files are copied and checked first, and only then deleted from where they are now.": [
+  "ui/DriveMove.kt:132"
+ ],
+ "The files fetched so far are deleted from the phone.": [
+  "ui/EpicScreen.kt:580",
+  "ui/GogScreen.kt:485"
+ ],
+ "The first game also brings Valve's client files, about {1}, straight from Valve.": [
+  "ui/SteamScreen.kt:502"
+ ],
+ "The folder and its files stay": [
+  "ui/SetupScreen.kt:820"
+ ],
+ "The folder could not be read: {1}": [
+  "ui/DriveMove.kt:96"
+ ],
+ "The folder is a drive of a container, or holds one.": [
+  "library/GameFiles.kt:70"
+ ],
+ "The folder {1} cannot be made.": [
+  "saves/SaveBackups.kt:138"
+ ],
+ "The folder {1} could not be made": [
+  "library/Outside.kt:79"
+ ],
+ "The folders end up exactly as they were": [
+  "ui/SaveBackupsScreen.kt:460"
+ ],
+ "The full notices are in the NOTICE file that comes with Orion's source.": [
+  "ui/SettingsScreen.kt:189"
+ ],
+ "The game": [
+  "ui/AddGameScreen.kt:226"
+ ],
+ "The game could not be added": [
+  "ui/LibraryViewModel.kt:1260"
+ ],
+ "The game fits the time as it is": [
+  "ingame/PowerGoal.kt:202"
+ ],
+ "The game has changed meanwhile": [
+  "library/DriveC.kt:237"
+ ],
+ "The game is already there.": [
+  "library/DriveC.kt:194",
+  "library/DriveC.kt:220"
+ ],
+ "The game is no longer in Orion": [
+  "library/Outside.kt:71"
+ ],
+ "The game is no longer in the library": [
+  "library/DriveC.kt:233"
+ ],
+ "The game is on drive C already.": [
+  "library/DriveC.kt:153"
+ ],
+ "The game is uninstalled: its files are deleted from the phone and it goes back to your {1} games, ready to download again. Saves kept inside containers stay.": [
+  "ui/GameScreen.kt:767"
+ ],
+ "The game is uninstalled: its files are deleted from the phone for good and its card leaves the library. Saves kept inside containers stay.": [
+  "ui/GameScreen.kt:768"
+ ],
+ "The game was installed before this began. Keeping the files lets a later Install put it right. Deleting removes the whole game and its card, saves kept inside its folder too.": [
+  "ui/SteamScreen.kt:575"
+ ],
+ "The game's container is not there": [
+  "library/GameLibrary.kt:436"
+ ],
+ "The game's file list from Epic's servers did not match its checksum. Try again later.": [
+  "epic/EpicInstaller.kt:68"
+ ],
+ "The game's files could not be taken along": [
+  "library/GameLibrary.kt:772"
+ ],
+ "The game's files name no program to start. Its folder is {1}: add the program from there.": [
+  "gog/GogDownloads.kt:278"
+ ],
+ "The game's files stay on the phone": [
+  "ui/GameScreen.kt:634"
+ ],
+ "the game's folder could not be made": [
+  "steam/SteamFetch.kt:137",
+  "steam/SteamLibrary.kt:138"
+ ],
+ "The game's folder does not carry its name.": [
+  "library/DriveC.kt:211"
+ ],
+ "The game's folder is a link.": [
+  "library/DriveC.kt:174"
+ ],
+ "The game's old place could not be set aside": [
+  "library/DriveC.kt:295"
+ ],
+ "the game's own": [
+  "hud/GraphicsInUse.kt:46"
+ ],
+ "The game's program ({1}) is not among its files.": [
+  "epic/EpicDownloads.kt:276",
+  "gog/GogDownloads.kt:280"
+ ],
+ "The game's rumble, felt through this phone": [
+  "ingame/GameMenu.kt:405"
+ ],
+ "The game's shortcut could not be rewritten": [
+  "library/GameLibrary.kt:444"
+ ],
+ "The game's shortcut could not be saved": [
+  "library/GameLibrary.kt:447"
+ ],
+ "the games' folder could not be made": [
+  "steam/SteamLibrary.kt:136"
+ ],
+ "the install record could not be written": [
+  "steam/SteamLibrary.kt:171"
+ ],
+ "The instruments old games play their music with": [
+  "ui/SetupScreen.kt:642"
+ ],
+ "The Khronos Group · Apache-2.0": [
+  "ui/SettingsScreen.kt:240"
+ ],
+ "The last lines a game and Orion printed. Without them a report has the trace and the versions only": [
+  "ui/ReportsUi.kt:66"
+ ],
+ "The last try ended with code {1}. {2}": [
+  "ui/RuntimesDialog.kt:192"
+ ],
+ "The layout could not be saved": [
+  "ui/LibraryViewModel.kt:855"
+ ],
+ "The layout could not be written to {1}": [
+  "library/Layouts.kt:77"
+ ],
+ "The library could not be read: {1}": [
+  "ui/LibraryViewModel.kt:1048"
+ ],
+ "The list could not be had": [
+  "ui/ComponentsScreen.kt:203",
+  "ui/ComponentsScreen.kt:259"
+ ],
+ "The list could not be read.": [
+  "ui/ControlsScreen.kt:157"
+ ],
+ "The list of downloads could not be read": [
+  "library/Manifest.kt:163"
+ ],
+ "The list of downloads could not be saved": [
+  "library/ManifestStore.kt:64"
+ ],
+ "The list of downloads is not in a form this Orion understands": [
+  "library/Manifest.kt:168",
+  "library/Manifest.kt:170"
+ ],
+ "The list of downloads is not signed properly, so it was not used": [
+  "library/Manifest.kt:158"
+ ],
+ "The list of downloads is older than one already seen, so it was not used": [
+  "library/Manifest.kt:172"
+ ],
+ "The list of downloads is out of date": [
+  "library/Manifest.kt:173"
+ ],
+ "The list of downloads is signed with a key this Orion does not know": [
+  "library/Manifest.kt:152"
+ ],
+ "The list of layouts could not be read": [
+  "library/Layouts.kt:111"
+ ],
+ "The list of the game's files could not be read from Steam.": [
+  "steam/SteamFetch.kt:224"
+ ],
+ "The logs in the Orion folder stay on the phone, and Orion never sends those files. The Wine log is off unless you turn it on. A crash report, if you agreed to them, holds only the last few hundred lines of a run that went wrong.": [
+  "ui/SettingsScreen.kt:207"
+ ],
+ "The move was stopped. {1} is where it was.": [
+  "library/GameMoves.kt:85"
+ ],
+ "The newest finished frame; no tearing": [
+  "ui/SetupScreen.kt:587"
+ ],
+ "The next report": [
+  "ui/ReportsUi.kt:101"
+ ],
+ "The older way": [
+  "ui/SetupScreen.kt:616"
+ ],
+ "The Orion folder cannot be written. Allow Orion to manage files in its settings.": [
+  "library/Backup.kt:203"
+ ],
+ "The other container's drive C cannot be written": [
+  "library/GameLibrary.kt:770"
+ ],
+ "The phone has no internet now. Connect before you play: the wrapper is fetched when the game starts.": [
+  "ui/SetupScreen.kt:566"
+ ],
+ "The phone ran out of room. Free some and resume.": [
+  "steam/SteamFetch.kt:336"
+ ],
+ "The phone's own": [
+  "ui/SetupScreen.kt:575"
+ ],
+ "The preset was added": [
+  "ui/LibraryViewModel.kt:832"
+ ],
+ "The processor": [
+  "ui/SetupScreen.kt:541"
+ ],
+ "The program did not arrive": [
+  "library/DriveC.kt:274"
+ ],
+ "The program does not lie in the phone's storage, external storage, or a container.": [
+  "library/GameFiles.kt:62"
+ ],
+ "The program file was not found on the phone.": [
+  "library/GameLibrary.kt:790"
+ ],
+ "The program has no folder of its own.": [
+  "library/DriveC.kt:173",
+  "library/GameLibrary.kt:413"
+ ],
+ "The program lies directly in {1}, which holds more than this game.": [
+  "library/GameFiles.kt:64"
+ ],
+ "The program lies in a folder Android manages.": [
+  "library/GameFiles.kt:68"
+ ],
+ "The program lies in a folder Windows itself uses.": [
+  "library/GameFiles.kt:58"
+ ],
+ "The request could not be handed over": [
+  "steam/DockFriends.kt:50"
+ ],
+ "The save from Epic was not what Orion expects.": [
+  "epic/EpicCloudSaves.kt:239"
+ ],
+ "the saved sign-in has to be renewed": [
+  "steam/SteamData.kt:405"
+ ],
+ "The screen acts as the game's own touch screen": [
+  "ui/SetupScreen.kt:341"
+ ],
+ "The SD card or USB drive holding this game was not found.": [
+  "library/GameLibrary.kt:787"
+ ],
+ "The SD card or USB drive holding this game was removed, so the game had to stop.": [
+  "XServerDisplayActivity.java:1044"
+ ],
+ "The SD card or USB drive holding {1} was removed, so the game had to stop.": [
+  "XServerDisplayActivity.java:1043"
+ ],
+ "The second copy goes to a folder you choose; you can copy or sync it": [
+  "ui/SaveBackupsScreen.kt:265"
+ ],
+ "The server answered {1}": [
+  "library/Downloader.kt:123",
+  "library/Downloader.kt:124",
+  "library/Packages.kt:164"
+ ],
+ "The server gave no address": [
+  "library/Downloader.kt:198",
+  "library/Runtimes.kt:309"
+ ],
+ "The server is busy": [
+  "library/Downloader.kt:117"
+ ],
+ "The server sent Orion round in circles": [
+  "library/Downloader.kt:205"
+ ],
+ "The server sent Orion to an address that is not secure": [
+  "library/Downloader.kt:187",
+  "library/Runtimes.kt:302"
+ ],
+ "The sign-in could not be handed to Valve's client.": [
+  "steam/SteamData.kt:450"
+ ],
+ "The sign-in did not finish. Try again.": [
+  "ui/SteamModel.kt:147"
+ ],
+ "The sign-in has run out. Sign in again.": [
+  "steam/SteamSession.kt:237"
+ ],
+ "The sign-in request ran out. Start again.": [
+  "steam/SteamSession.kt:284"
+ ],
+ "The size of the screen Wine shows the game": [
+  "ui/SetupScreen.kt:435"
+ ],
+ "The sound font could not be added": [
+  "library/GameLibrary.kt:1082"
+ ],
+ "The Steam sign-in has run out. Sign in again on the Steam page.": [
+  "steam/SteamPlay.kt:56"
+ ],
+ "The storage that holds this game is not there": [
+  "steam/SteamLibrary.kt:132"
+ ],
+ "The storage that holds this game is not there.": [
+  "library/DriveC.kt:209",
+  "library/DriveC.kt:210"
+ ],
+ "the store": [
+  "ui/CloudScreen.kt:121"
+ ],
+ "The store lists no videos, or could not be reached.": [
+  "ui/Pickers.kt:238"
+ ],
+ "The store's videos need the internet. A video on this phone works without it.": [
+  "ui/Pickers.kt:237"
+ ],
+ "The stores have nothing of this kind. “Wrong or missing art?” on the game page searches under another name.": [
+  "ui/ArtworkScreen.kt:140"
+ ],
+ "The system files could not be unpacked. Check that the phone has a few gigabytes free": [
+  "library/SystemSetup.kt:318"
+ ],
+ "The system files that are online are not for this version of Orion. Update Orion, then try again": [
+  "library/SystemSetup.kt:243"
+ ],
+ "The system files were reinstalled": [
+  "ui/LibraryViewModel.kt:158"
+ ],
+ "The target sets the frame rate limit, as Frame rate does, and keeps it for this game: Battery 20 FPS, Balanced 30, Max none. With a time to play for, the limit moves inside the target's range: Battery 20 to 30, Balanced 20 to 40, Max 20 to 60 and the game's own rate.": [
+  "ingame/GameMenu.kt:681"
+ ],
+ "The update did not work: {1}": [
+  "ui/LibraryViewModel.kt:338",
+  "ui/LibraryViewModel.kt:439"
+ ],
+ "The update starts when you are back online": [
+  "ui/LibraryViewModel.kt:772"
+ ],
+ "The update was not downloaded": [
+  "library/AppUpdate.kt:112"
+ ],
+ "The way the phone's microphone reaches games (a pipe PulseAudio reads as a source), adapted from its microphone component · by utkarshdalal and contributors · GPL-3.0": [
+  "ui/SettingsScreen.kt:214"
+ ],
+ "The whole layout": [
+  "ControlsEditorActivity.kt:316"
+ ],
+ "The Wine, Box64 and FEX logos belong to their projects": [
+  "ui/SettingsScreen.kt:226"
+ ],
+ "The {1} wrapper": [
+  "ui/SetupScreen.kt:598"
+ ],
+ "the {1} wrapper": [
+  "library/VulkanWrappers.kt:207"
+ ],
+ "The {1} wrapper is not on this phone": [
+  "library/VulkanWrappers.kt:260"
+ ],
+ "The {1} wrapper, advanced": [
+  "ui/SetupScreen.kt:598"
+ ],
+ "The412Banner's nightly builds: the largest list": [
+  "library/PackageSource.kt:5"
+ ],
+ "The412Banner's test builds, one for each family": [
+  "library/DriverSource.kt:53"
+ ],
+ "The412Banner's Turnip builds": [
+  "library/DriverSource.kt:54"
+ ],
+ "There is already something at {1}.": [
+  "library/DriveC.kt:196",
+  "library/DriveC.kt:221"
+ ],
+ "There is no room to work in": [
+  "library/PackageDownloads.kt:108"
+ ],
+ "There is not enough free space": [
+  "library/Downloader.kt:104",
+  "library/Packages.kt:176",
+  "library/Runtimes.kt:320"
+ ],
+ "There is not enough room": [
+  "library/DriveC.kt:240"
+ ],
+ "There is not enough room.": [
+  "ui/DriveMove.kt:131"
+ ],
+ "There is nowhere to put the backup.": [
+  "saves/SaveArchive.kt:80"
+ ],
+ "These saves are larger than Orion handles ({1} MB).": [
+  "epic/EpicCloudSaves.kt:218"
+ ],
+ "These saves are larger than Orion sends ({1} MB).": [
+  "epic/EpicCloudSaves.kt:300"
+ ],
+ "They appear under your thumb instead of staying put": [
+  "ui/SetupScreen.kt:343"
+ ],
+ "They are in the library with all your other games. Tap to see them.": [
+  "ui/StoreAccount.kt:49"
+ ],
+ "They come at the first start": [
+  "ui/UpdatesScreen.kt:138"
+ ],
+ "this account name cannot be handed over": [
+  "steam/SteamData.kt:408"
+ ],
+ "This backup cannot be read.": [
+  "saves/SaveArchive.kt:116"
+ ],
+ "This backup is from a newer Orion": [
+  "library/Backup.kt:224"
+ ],
+ "This backup names a file outside its folder.": [
+  "saves/SaveArchive.kt:125"
+ ],
+ "This build of the game is encrypted by Epic (a pre-release download). Orion cannot read it.": [
+  "epic/EpicManifest.kt:148"
+ ],
+ "This build of Valve's client is not one the dock supports. Reinstall the client files on the Steam page.": [
+  "steam/SteamData.kt:442"
+ ],
+ "This build of Valve's client lacks what the dock needs to start games.": [
+  "steam/SteamData.kt:451"
+ ],
+ "This container already has its own Steam in Program Files. Move the game to another container.": [
+  "steam/SteamClientFiles.kt:177"
+ ],
+ "This folder and everything in it is deleted for good:": [
+  "ui/GameScreen.kt:773"
+ ],
+ "This folder is empty.": [
+  "ui/SaveBackupsScreen.kt:517"
+ ],
+ "This game": [
+  "ui/GameScreen.kt:556"
+ ],
+ "This game cannot be started offline yet. Start it once while online.": [
+  "steam/SteamData.kt:458"
+ ],
+ "This game carries {1}. Orion cannot run online anti-cheat, so online play may not start.": [
+  "ui/EpicScreen.kt:491"
+ ],
+ "This game has no Steam achievements.": [
+  "ui/AchievementsScreen.kt:100"
+ ],
+ "This game has no {1} achievements.": [
+  "ui/StoreAchievementsScreen.kt:99"
+ ],
+ "This game is no longer in the library": [
+  "ui/GameScreen.kt:130"
+ ],
+ "This game is no longer in the library.": [
+  "ui/SaveBackupsScreen.kt:157"
+ ],
+ "This game is not fully installed. Install it from the Steam page.": [
+  "steam/SteamPlay.kt:58"
+ ],
+ "This game only has GOG's older kind of download, which Orion does not read yet.": [
+  "gog/GogContent.kt:83"
+ ],
+ "This game uses the {1} wrapper. DXML only runs on Orion's own wrapper, with passthrough on, so it cannot be chosen now.": [
+  "ui/Pickers.kt:59"
+ ],
+ "This game's container is missing.": [
+  "saves/SaveBackups.kt:116",
+  "saves/SaveBackups.kt:175",
+  "ui/CloudScreen.kt:162"
+ ],
+ "This game's download uses a part Orion does not read yet.": [
+  "gog/GogContent.kt:202",
+  "gog/GogContent.kt:224"
+ ],
+ "This game's files are encrypted by Epic (a pre-release download). Orion cannot read them.": [
+  "epic/EpicContent.kt:107"
+ ],
+ "This game's own": [
+  "ui/SetupScreen.kt:862"
+ ],
+ "This game's settings": [
+  "ui/SetupScreen.kt:248"
+ ],
+ "This happens once. You can leave the app: it carries on in the background.": [
+  "ui/FirstStartScreen.kt:210"
+ ],
+ "This home screen does not take shortcuts": [
+  "library/Outside.kt:61"
+ ],
+ "This is an installer. Play it once to install, then add the installed game.": [
+  "ui/AddGameScreen.kt:303"
+ ],
+ "This is not a Steam game": [
+  "steam/SteamPlay.kt:53"
+ ],
+ "this is not a Steam user account": [
+  "steam/SteamData.kt:413"
+ ],
+ "This is not an Orion backup": [
+  "library/Backup.kt:93"
+ ],
+ "This is not the file Orion expected": [
+  "library/Downloader.kt:135",
+  "library/Downloader.kt:169"
+ ],
+ "This is not the file Orion expected, so it was not used": [
+  "library/Downloader.kt:176"
+ ],
+ "This is what the phone last read from Steam.": [
+  "ui/AchievementsScreen.kt:97"
+ ],
+ "This is what the phone last read from {1}.": [
+  "ui/StoreAchievementsScreen.kt:96"
+ ],
+ "This list has nothing more of this kind": [
+  "ui/ComponentsScreen.kt:206"
+ ],
+ "This package also writes files that packages of its kind normally do not. Add it only if you trust where it came from:": [
+  "ui/ComponentsScreen.kt:363"
+ ],
+ "This phone": [
+  "ui/ComponentsScreen.kt:221"
+ ],
+ "This phone does not tell how much energy is left": [
+  "ingame/PowerGoal.kt:185"
+ ],
+ "This phone does not tell what the battery gives, so the goal cannot steer": [
+  "ingame/PowerGoal.kt:186"
+ ],
+ "This phone has something new": [
+  "ui/CloudScreen.kt:213"
+ ],
+ "This session": [
+  "ingame/GameMenu.kt:660"
+ ],
+ "this sign-in cannot be handed over": [
+  "steam/SteamData.kt:410"
+ ],
+ "This source has nothing more": [
+  "ui/ComponentsScreen.kt:262"
+ ],
+ "This store has no achievements Orion can read.": [
+  "ui/StoreAchievementsScreen.kt:67"
+ ],
+ "This version of Orion does not know where to download from": [
+  "library/ManifestStore.kt:56"
+ ],
+ "This version of Orion does not know where to look": [
+  "ui/LibraryViewModel.kt:367"
+ ],
+ "This Wine comes without the Windows folder a container is made from": [
+  "library/Packages.kt:219"
+ ],
+ "Tick the circles; tap a folder's name to open it": [
+  "ui/SaveBackupsScreen.kt:529"
+ ],
+ "Time of day": [
+  "hud/HudSettings.kt:25"
+ ],
+ "Tiếng Việt (Vietnamese)": [
+  "steam/SteamLanguages.kt:18"
+ ],
+ "To": [
+  "ui/DriveMove.kt:128"
+ ],
+ "To add it. Everything not listed keeps working as a gamepad.": [
+  "ui/ControllerScreen.kt:172"
+ ],
+ "To download · {1}": [
+  "ui/ComponentsScreen.kt:208",
+  "ui/ComponentsScreen.kt:264"
+ ],
+ "To find games and read their files": [
+  "ui/FirstStartScreen.kt:226"
+ ],
+ "to get": [
+  "ui/ComponentsScreen.kt:208",
+  "ui/ComponentsScreen.kt:264"
+ ],
+ "To keep it elsewhere or take it to another phone; Import puts it back": [
+  "ui/SaveBackupsScreen.kt:458"
+ ],
+ "To the Orion folder": [
+  "ui/ControlsScreen.kt:212",
+  "ui/PresetsScreen.kt:171"
+ ],
+ "To use DXML, first choose Orion's wrapper under Driver > Wrapper.": [
+  "ui/Pickers.kt:63"
+ ],
+ "Together with": [
+  "ControlsEditorActivity.kt:445",
+  "ControlsEditorActivity.kt:445"
+ ],
+ "Too many sign-in tries. Wait a while, then try again.": [
+  "steam/SteamSession.kt:283"
+ ],
+ "Too much for a save backup": [
+  "ui/SaveBackupsScreen.kt:334"
+ ],
+ "Touch": [
+  "ingame/GameMenu.kt:398"
+ ],
+ "Touch controls": [
+  "ui/GameScreen.kt:573",
+  "ui/GameScreen.kt:683",
+  "ui/SetupScreen.kt:340"
+ ],
+ "Touch layout": [
+  "ingame/GameMenu.kt:387",
+  "ui/ControlsScreen.kt:203"
+ ],
+ "Touch layouts for your games": [
+  "ui/ControlsScreen.kt:85"
+ ],
+ "Touch moves the mouse": [
+  "ingame/GameMenu.kt:406"
+ ],
+ "Trackpad": [
+  "ControlsEditorActivity.kt:107"
+ ],
+ "Trailer": [
+  "ui/GameScreen.kt:200",
+  "ui/GameScreen.kt:203",
+  "ui/Pickers.kt:213"
+ ],
+ "Trailers": [
+  "ui/SettingsScreen.kt:201"
+ ],
+ "Translation": [
+  "ui/SetupScreen.kt:463"
+ ],
+ "Troubleshooting": [
+  "ui/PreferencesScreen.kt:209"
+ ],
+ "Try again": [
+  "ui/ControlsScreen.kt:160",
+  "ui/EpicScreen.kt:474",
+  "ui/FirstStartScreen.kt:278"
+ ],
+ "Try another name.": [
+  "ui/LibraryScreen.kt:259"
+ ],
+ "Turn left and right around": [
+  "ControlsEditorActivity.kt:357"
+ ],
+ "Turn off for a driver that cannot share memory as file descriptors": [
+  "library/VulkanWrappers.kt:172"
+ ],
+ "Turn off for a picture that stays black or breaks": [
+  "library/VulkanWrappers.kt:99"
+ ],
+ "Turn off to convert on the thread that asks; slower, for a hang while loading": [
+  "library/VulkanWrappers.kt:100"
+ ],
+ "Turnip 27 · 6xx and 7xx": [
+  "contents/BundledTurnip.java:81"
+ ],
+ "Turnip 27 · 710 to 722": [
+  "contents/BundledTurnip.java:82"
+ ],
+ "Turnip 27 · 8 Gen 2 One UI": [
+  "contents/BundledTurnip.java:83"
+ ],
+ "Turnip 27 · 8xx": [
+  "contents/BundledTurnip.java:84"
+ ],
+ "Turnip 27 · every Adreno": [
+  "contents/BundledTurnip.java:85"
+ ],
+ "Turnip builds in the Bannerlator list": [
+  "library/DriverSource.kt:55"
+ ],
+ "Turnip builds, some for single phones": [
+  "library/DriverSource.kt:59"
+ ],
+ "Turnip for Adreno 6xx to 8xx": [
+  "library/DriverSource.kt:60"
+ ],
+ "Turns the driver's present wait off": [
+  "ui/SetupScreen.kt:591"
+ ],
+ "Typeface · SIL Open Font License 1.1": [
+  "ui/SettingsScreen.kt:241"
+ ],
+ "under a minute left": [
+  "steam/SteamDownloads.kt:497"
+ ],
+ "Undo": [
+  "ControlsEditorActivity.kt:294",
+  "ui/UpdatesScreen.kt:172"
+ ],
+ "Undo for {1}": [
+  "ui/UpdatesScreen.kt:172"
+ ],
+ "Undoes everything since you opened this": [
+  "ControlsEditorActivity.kt:361"
+ ],
+ "unexpected file in Valve's package": [
+  "steam/SteamClientFiles.kt:132"
+ ],
+ "Uninstall": [
+  "ui/EpicScreen.kt:523",
+  "ui/EpicScreen.kt:585",
+  "ui/GogScreen.kt:429"
+ ],
+ "Uninstall {1}?": [
+  "ui/EpicScreen.kt:577",
+  "ui/GogScreen.kt:482",
+  "ui/SteamScreen.kt:592"
+ ],
+ "Uninstalls it and deletes its files": [
+  "ui/GameScreen.kt:636"
+ ],
+ "Unity player workarounds": [
+  "library/Presets.kt:166"
+ ],
+ "Unless a game sets its own": [
+  "ui/SetupScreen.kt:671",
+  "ui/SetupScreen.kt:672"
+ ],
+ "Unlocked": [
+  "ui/AchievementsScreen.kt:129",
+  "ui/StoreAchievementsScreen.kt:132"
+ ],
+ "Unlocked ": [
+  "ui/AchievementsScreen.kt:129",
+  "ui/StoreAchievementsScreen.kt:132"
+ ],
+ "Unpacking": [
+  "library/PackageDownloadService.kt:73",
+  "ui/ComponentsScreen.kt:418"
+ ],
+ "Unpacks Orion's Linux files again": [
+  "ui/PreferencesScreen.kt:213"
+ ],
+ "unreadable app information": [
+  "steam/SteamData.kt:182"
+ ],
+ "Until it is tapped again": [
+  "ControlsEditorActivity.kt:446"
+ ],
+ "Up": [
+  "ControlsEditorActivity.kt:430",
+  "ControlsEditorActivity.kt:483"
+ ],
+ "Up one folder": [
+  "ui/AddGameScreen.kt:135",
+  "ui/Pickers.kt:291",
+  "ui/SaveBackupsScreen.kt:507"
+ ],
+ "Up to 8 letters": [
+  "ControlsEditorActivity.kt:502"
+ ],
+ "Up to date": [
+  "ui/UpdatesScreen.kt:158"
+ ],
+ "Update": [
+  "ui/EpicScreen.kt:501",
+  "ui/GogScreen.kt:408",
+  "ui/LibraryScreen.kt:398"
+ ],
+ "Update available": [
+  "ui/EpicScreen.kt:384",
+  "ui/GameScreen.kt:429",
+  "ui/GogScreen.kt:298"
+ ],
+ "Update now": [
+  "ui/OrionApp.kt:365"
+ ],
+ "Update or repair": [
+  "ui/EpicScreen.kt:517",
+  "ui/GogScreen.kt:423"
+ ],
+ "Update system files": [
+  "ui/UpdatesScreen.kt:149"
+ ],
+ "Update system files by itself": [
+  "ui/UpdatesScreen.kt:161"
+ ],
+ "Updated": [
+  "steam/SteamDownloads.kt:416"
+ ],
+ "Updated ": [
+  "ui/LibraryViewModel.kt:335"
+ ],
+ "Updates": [
+  "ui/SettingsScreen.kt:148",
+  "ui/UpdatesScreen.kt:110"
+ ],
+ "Updating and verifying wait for the internet.": [
+  "ui/SteamScreen.kt:453"
+ ],
+ "Updating…": [
+  "ui/OrionApp.kt:344",
+  "ui/UpdatesScreen.kt:149"
+ ],
+ "Upscaler": [
+  "hud/HudSettings.kt:12"
+ ],
+ "USB drive": [
+  "library/StorageVolumes.kt:66"
+ ],
+ "Use": [
+  "ui/ComponentsScreen.kt:341",
+  "ui/Pickers.kt:219"
+ ],
+ "Use Chrome or your default browser if Epic's in-app page gives an error, then paste the code it shows.": [
+  "ui/EpicScreen.kt:149"
+ ],
+ "Use DXML": [
+  "ui/Pickers.kt:76"
+ ],
+ "Use for new containers": [
+  "ui/PresetsScreen.kt:157"
+ ],
+ "Use for new games": [
+  "ui/ContainersScreen.kt:134"
+ ],
+ "Use it": [
+  "ui/Pickers.kt:117",
+  "ui/SetupEditor.kt:87"
+ ],
+ "Use the container's": [
+  "ui/Glass.kt:454"
+ ],
+ "Use the container's settings": [
+  "ui/GameScreen.kt:581"
+ ],
+ "Use the container's settings for everything": [
+  "ui/SetupScreen.kt:346"
+ ],
+ "Use this folder": [
+  "ui/Pickers.kt:281"
+ ],
+ "Use {1}": [
+  "ui/UpdatesScreen.kt:179",
+  "ui/UpdatesScreen.kt:186"
+ ],
+ "Use {1}?": [
+  "ui/UpdatesScreen.kt:47",
+  "ui/UpdatesScreen.kt:83"
+ ],
+ "Uses as many as your screen can show, up to 4×": [
+  "ingame/GameMenu.kt:579"
+ ],
+ "Uses {1}": [
+  "ui/Pickers.kt:127"
+ ],
+ "Usual channels": [
+  "ui/PreferencesScreen.kt:248"
+ ],
+ "Validation too": [
+  "ui/SetupScreen.kt:716"
+ ],
+ "Value": [
+  "ui/SetupScreen.kt:907"
+ ],
+ "Valve's client could not prepare this game's program for this account.": [
+  "steam/SteamData.kt:457"
+ ],
+ "Valve's client could not reach Steam. Check the network, VPN and DNS filters.": [
+  "steam/SteamData.kt:446"
+ ],
+ "Valve's client could not start the game (code {1}).": [
+  "steam/SteamData.kt:459"
+ ],
+ "Valve's client did not pass the check": [
+  "steam/SteamClientFiles.kt:52"
+ ],
+ "Valve's client did not take the request to start the game.": [
+  "steam/SteamData.kt:454"
+ ],
+ "Valve's client does not see the game in its folder. Verify the files on the Steam page.": [
+  "steam/SteamData.kt:452"
+ ],
+ "Valve's client files are not installed yet": [
+  "steam/SteamClientFiles.kt:146"
+ ],
+ "Valve's client refused to start the game.": [
+  "steam/SteamData.kt:455"
+ ],
+ "Valve's file is larger than expected": [
+  "steam/SteamClientFiles.kt:94"
+ ],
+ "Valve's package held no files": [
+  "steam/SteamClientFiles.kt:139"
+ ],
+ "Valve's package is larger than expected": [
+  "steam/SteamClientFiles.kt:136"
+ ],
+ "Valve's package is not a zip": [
+  "steam/SteamClientFiles.kt:117"
+ ],
+ "Valve's server answered {1}": [
+  "steam/SteamClientFiles.kt:83"
+ ],
+ "Variables": [
+  "ui/SetupScreen.kt:96"
+ ],
+ "Verified": [
+  "ui/SteamScreen.kt:280",
+  "ui/SteamScreen.kt:280"
+ ],
+ "Verified {1}: all {2} files are correct": [
+  "steam/SteamVerified.kt:36"
+ ],
+ "Verified {1}: {2} of {3} files were put right": [
+  "steam/SteamVerified.kt:37"
+ ],
+ "Verified: all {1} files are correct": [
+  "library/StoreFiles.kt:15",
+  "steam/SteamDownloads.kt:413"
+ ],
+ "Verified: {1} of {2} files put right ({3})": [
+  "library/StoreFiles.kt:16",
+  "steam/SteamDownloads.kt:414"
+ ],
+ "Verify": [
+  "ui/RuntimesDialog.kt:145"
+ ],
+ "Verify files": [
+  "ui/GameScreen.kt:446",
+  "ui/SteamScreen.kt:487"
+ ],
+ "Verifying": [
+  "ui/SteamScreen.kt:261"
+ ],
+ "Verifying files": [
+  "steam/SteamDownloadService.kt:72"
+ ],
+ "Version": [
+  "ui/EpicScreen.kt:537",
+  "ui/GogScreen.kt:442",
+  "ui/SetupScreen.kt:490"
+ ],
+ "Version code {1}": [
+  "ui/UpdatesScreen.kt:201"
+ ],
+ "Version code {1} · {2} channel": [
+  "ui/UpdatesScreen.kt:117"
+ ],
+ "Version {1}. {2}": [
+  "library/Runtimes.kt:155"
+ ],
+ "Versions": [
+  "ui/StoreGames.kt:145"
+ ],
+ "Vibrate on press": [
+  "ingame/GameMenu.kt:402"
+ ],
+ "Video": [
+  "library/ArtFinder.kt:162",
+  "ui/SetupScreen.kt:754"
+ ],
+ "Video memory": [
+  "library/DxvkOverlay.kt:19"
+ ],
+ "Video memory it claims": [
+  "ui/SetupScreen.kt:546"
+ ],
+ "Video memory limit": [
+  "ui/SetupScreen.kt:579"
+ ],
+ "Visual C++, PhysX, OpenAL, Wine Mono and Wine Gecko, from the makers' own servers": [
+  "ui/RuntimesDialog.kt:70"
+ ],
+ "Vivid": [
+  "ingame/ColorPresets.kt:20"
+ ],
+ "Voice chat": [
+  "ui/PreferencesScreen.kt:132"
+ ],
+ "Volatile metadata": [
+  "library/Presets.kt:150"
+ ],
+ "Vulkan driver wrapper and texture conversion, from Pipetto-crypto and leegao, adapted for Orion · MIT": [
+  "ui/SettingsScreen.kt:229"
+ ],
+ "Vulkan version games see": [
+  "ui/SetupScreen.kt:572"
+ ],
+ "Vulkan wrapper": [
+  "ui/SetupScreen.kt:713"
+ ],
+ "Wait": [
+  "ui/RuntimesDialog.kt:150"
+ ],
+ "Wait for blocks": [
+  "library/Presets.kt:163"
+ ],
+ "Wait for every frame": [
+  "ui/SetupScreen.kt:590"
+ ],
+ "Waiting between threads": [
+  "ui/SetupScreen.kt:850"
+ ],
+ "Waiting for Steam's friends list…": [
+  "ingame/FriendsPage.kt:84"
+ ],
+ "Waiting for the desktop": [
+  "XServerDisplayActivity.java:702"
+ ],
+ "Waiting for the game": [
+  "XServerDisplayActivity.java:702"
+ ],
+ "Waiting for the game's frames": [
+  "ingame/GameMenu.kt:608"
+ ],
+ "Waiting for the network": [
+  "epic/EpicDownloadService.kt:72",
+  "gog/GogDownloadService.kt:72",
+  "steam/SteamDownloadService.kt:75"
+ ],
+ "Waiting for you to confirm the install": [
+  "ui/LibraryViewModel.kt:436"
+ ],
+ "Waiting for your yes": [
+  "ui/ComponentsScreen.kt:419"
+ ],
+ "Waiting its turn": [
+  "epic/EpicDownloadService.kt:74",
+  "gog/GogDownloadService.kt:74",
+  "ui/ComponentsScreen.kt:413"
+ ],
+ "Waits for more between steps; for flicker and torn pictures, slower": [
+  "library/VulkanWrappers.kt:125"
+ ],
+ "Warm": [
+  "ingame/ColorPresets.kt:23"
+ ],
+ "Warnings": [
+  "ui/SetupScreen.kt:679",
+  "ui/SetupScreen.kt:682"
+ ],
+ "Watch a whole day": [
+  "ui/SettingsScreen.kt:259"
+ ],
+ "Watch a year of parallax": [
+  "ui/SettingsScreen.kt:263"
+ ],
+ "Watches memory pages, the usual way": [
+  "library/Presets.kt:138"
+ ],
+ "Weak barriers": [
+  "library/Presets.kt:167"
+ ],
+ "Welcome to Orion": [
+  "ui/FirstStartScreen.kt:317"
+ ],
+ "What \"Automatic\" means": [
+  "ui/ContainersScreen.kt:134"
+ ],
+ "What gets backed up": [
+  "ui/SaveBackupsScreen.kt:330"
+ ],
+ "What is here stays. Resume fetches only the rest, after a restart of the phone too.": [
+  "ui/SteamScreen.kt:437"
+ ],
+ "What is here stays. Try again goes on from it.": [
+  "ui/SteamScreen.kt:438"
+ ],
+ "What is installed inside this container": [
+  "ui/SetupScreen.kt:415"
+ ],
+ "What new containers start with, and your own": [
+  "ui/PreferencesScreen.kt:183"
+ ],
+ "What new downloads are in. A game that lacks it comes in English.": [
+  "ui/SteamScreen.kt:177"
+ ],
+ "What Orion brings and what you add": [
+  "ui/ComponentsScreen.kt:150"
+ ],
+ "What Orion shares": [
+  "ui/SettingsScreen.kt:125",
+  "ui/SettingsScreen.kt:169"
+ ],
+ "What Play starts": [
+  "ui/SteamScreen.kt:482"
+ ],
+ "What the game asked for": [
+  "library/DxvkOverlay.kt:15"
+ ],
+ "What Wine itself prints; the channels are chosen in Settings, Troubleshooting": [
+  "ui/SetupScreen.kt:699"
+ ],
+ "What's new in {1}": [
+  "ui/UpdatesScreen.kt:130"
+ ],
+ "When a game asks": [
+  "ui/SetupScreen.kt:766"
+ ],
+ "Where exports and logs are written": [
+  "ui/PreferencesScreen.kt:198"
+ ],
+ "Where it stands now, and a whole day of it": [
+  "ui/SettingsScreen.kt:159"
+ ],
+ "Where to keep backups": [
+  "ui/SaveBackupsScreen.kt:253"
+ ],
+ "Which": [
+  "ControlsEditorActivity.kt:458"
+ ],
+ "Which keys": [
+  "ControlsEditorActivity.kt:497"
+ ],
+ "While playing": [
+  "ui/PreferencesScreen.kt:108"
+ ],
+ "Whitebelyash": [
+  "library/DriverSource.kt:57"
+ ],
+ "Whole layout": [
+  "ControlsEditorActivity.kt:355"
+ ],
+ "Wide": [
+  "ControlsEditorActivity.kt:119",
+  "ui/ArtworkScreen.kt:62"
+ ],
+ "Will reinstall": [
+  "ui/RuntimesDialog.kt:200"
+ ],
+ "Windows": [
+  "ui/SaveBackupsScreen.kt:472"
+ ],
+ "Windows compatibility layer · LGPL-2.1 or later": [
+  "ui/SettingsScreen.kt:224"
+ ],
+ "Windows libraries": [
+  "library/Packages.kt:136"
+ ],
+ "Windows runtimes": [
+  "library/RuntimeDownloads.kt:187",
+  "ui/RuntimesDialog.kt:68",
+  "ui/RuntimesDialog.kt:129"
+ ],
+ "Windows user": [
+  "ui/SaveBackupsScreen.kt:200"
+ ],
+ "Wine": [
+  "contents/ContentProfile.java:23",
+  "library/Packages.kt:35",
+  "library/Packages.kt:91"
+ ],
+ "Wine and Proton": [
+  "ui/SettingsScreen.kt:224"
+ ],
+ "Wine builds from Orion's own releases": [
+  "library/PackageSource.kt:8"
+ ],
+ "Wine colours": [
+  "ui/SetupScreen.kt:784"
+ ],
+ "Wine log": [
+  "ui/PreferencesScreen.kt:210"
+ ],
+ "Wine log channels": [
+  "ui/PreferencesScreen.kt:211",
+  "ui/PreferencesScreen.kt:243"
+ ],
+ "Wine services": [
+  "ui/SetupScreen.kt:761"
+ ],
+ "Wine version": [
+  "ui/SetupScreen.kt:403"
+ ],
+ "Wine's own": [
+  "ui/SetupScreen.kt:536"
+ ],
+ "Wine's own Direct3D 12 stays": [
+  "ui/SetupScreen.kt:527"
+ ],
+ "Wine's own NT synchronisation, which this phone's kernel offers": [
+  "ui/SetupScreen.kt:846"
+ ],
+ "Wine's own; for very old games": [
+  "ui/SetupScreen.kt:469"
+ ],
+ "Wine, Direct3D, emulator and graphics packages": [
+  "ui/SettingsScreen.kt:92"
+ ],
+ "Wine, DXML, DXVK, Box64 and the rest": [
+  "ui/UpdatesScreen.kt:196"
+ ],
+ "Winlator": [
+  "ui/SettingsScreen.kt:212"
+ ],
+ "WinNative's Turnip builds": [
+  "library/DriverSource.kt:58"
+ ],
+ "With a code": [
+  "ui/SteamScreen.kt:139"
+ ],
+ "with a Unix library, for a Wine that takes one": [
+  "library/Packages.kt:136"
+ ],
+ "With Epic's sign-in page": [
+  "ui/EpicScreen.kt:148"
+ ],
+ "With GOG's sign-in page": [
+  "ui/GogScreen.kt:142"
+ ],
+ "With name and password": [
+  "ui/SteamScreen.kt:140"
+ ],
+ "With your phone's browser": [
+  "ui/EpicScreen.kt:149"
+ ],
+ "Without Force: never more than 4× the game's own frame rate, nor what your screen can show": [
+  "ingame/GameMenu.kt:581"
+ ],
+ "Worker thread": [
+  "library/DxvkOverlay.kt:25"
+ ],
+ "Working": [
+  "ui/GogScreen.kt:542"
+ ],
+ "Working on it now": [
+  "ui/StoreGames.kt:258"
+ ],
+ "Wrapper": [
+  "ui/SetupScreen.kt:557",
+  "ui/SetupScreen.kt:560"
+ ],
+ "Wrappers Orion fetches from their own releases when a game uses one, not bundled: GameNative's (utkarshdalal and contributors), FristOneRR's, and leegao's bionic-vulkan-wrapper": [
+  "ui/SettingsScreen.kt:228"
+ ],
+ "Write a number of frames per second": [
+  "ui/SetupScreen.kt:495"
+ ],
+ "Write a size such as 1280x720": [
+  "ui/SetupScreen.kt:443"
+ ],
+ "Writes its shortcut file into the Orion folder": [
+  "ui/GameScreen.kt:630"
+ ],
+ "Written by the wrapper itself; slows a game down": [
+  "ui/SetupScreen.kt:717"
+ ],
+ "Written to {1}": [
+  "ui/LibraryViewModel.kt:500",
+  "ui/LibraryViewModel.kt:837",
+  "ui/LibraryViewModel.kt:883"
+ ],
+ "Wrong or missing art?": [
+  "ui/GameScreen.kt:610"
+ ],
+ "x86 and x64 emulation · MIT": [
+  "ui/SettingsScreen.kt:225"
+ ],
+ "x86 memory ordering": [
+  "library/Presets.kt:140"
+ ],
+ "x86_64, runs with Box64": [
+  "library/Packages.kt:128"
+ ],
+ "x87 as double": [
+  "library/Presets.kt:158"
+ ],
+ "You already have a collection called \"{1}\".": [
+  "ui/CollectionDialogs.kt:31"
+ ],
+ "You are on mobile data or a metered network. A game can be many gigabytes.": [
+  "ui/EpicScreen.kt:530",
+  "ui/GogScreen.kt:436"
+ ],
+ "You can add the game now. Its name, cover and trailer are looked up when you are back online.": [
+  "ui/AddGameScreen.kt:292"
+ ],
+ "You can change this in Settings under Privacy and security, and read the report there before it goes.": [
+  "ui/ReportsUi.kt:46"
+ ],
+ "You can close this. The download goes on, and Orion tells you when it is ready.": [
+  "ui/RuntimesDialog.kt:138"
+ ],
+ "You can undo this from here afterwards: the registry and the older files are put back.": [
+  "ui/UpdatesScreen.kt:57"
+ ],
+ "You have it": [
+  "ui/EpicScreen.kt:511",
+  "ui/GogScreen.kt:418"
+ ],
+ "You see friends; they see you offline": [
+  "steam/FriendsStatus.kt:13"
+ ],
+ "Your Epic games, in the library": [
+  "ui/AddGameScreen.kt:115"
+ ],
+ "Your games": [
+  "ui/StoreAccount.kt:48"
+ ],
+ "Your GOG games, in the library": [
+  "ui/AddGameScreen.kt:114"
+ ],
+ "Your library, container settings, Orion's settings and controls": [
+  "ui/BackupScreen.kt:74"
+ ],
+ "Your own labels, to filter the library by": [
+  "ui/GameScreen.kt:612"
+ ],
+ "Your own list": [
+  "library/PackageSource.kt:9",
+  "ui/ComponentsScreen.kt:341"
+ ],
+ "Your phone is about to do something it was never meant to.": [
+  "ui/FirstStartScreen.kt:333"
+ ],
+ "Your phone's files": [
+  "ui/FirstStartScreen.kt:226"
+ ],
+ "Your Steam games, in the library": [
+  "ui/AddGameScreen.kt:113"
+ ],
+ "Yours": [
+  "ui/PresetsScreen.kt:62"
+ ],
+ "ZXing and SpongyCastle": [
+  "ui/SettingsScreen.kt:220"
+ ],
+ "{1} % left": [
+  "ingame/GameMenu.kt:661"
+ ],
+ "{1} (Wine's own is in its place)": [
+  "library/Runtimes.kt:208"
+ ],
+ "{1} added": [
+  "ui/RuntimesDialog.kt:73"
+ ],
+ "{1} ago": [
+  "ui/GameScreen.kt:351",
+  "ui/GameScreen.kt:352",
+  "ui/GameScreen.kt:353"
+ ],
+ "{1} another {2}": [
+  "ingame/GameMenu.kt:683"
+ ],
+ "{1} are on an older build. Games and saves stay.": [
+  "ui/UpdatesScreen.kt:180",
+  "ui/UpdatesScreen.kt:187"
+ ],
+ "{1} backups": [
+  "ui/GameScreen.kt:400"
+ ],
+ "{1} bindings": [
+  "ui/ControlsScreen.kt:223"
+ ],
+ "{1} button": [
+  "ui/ControllerScreen.kt:71"
+ ],
+ "{1} cannot be made.": [
+  "saves/SaveArchive.kt:128"
+ ],
+ "{1} chosen": [
+  "ui/SaveBackupsScreen.kt:529",
+  "ui/SaveBackupsScreen.kt:546"
+ ],
+ "{1} containers": [
+  "ui/BackupScreen.kt:98",
+  "ui/BackupScreen.kt:136"
+ ],
+ "{1} containers ({2}) run on it. Give them another Wine first, in Containers, then remove this one.": [
+  "ui/ComponentsScreen.kt:301"
+ ],
+ "{1} containers now use {2}": [
+  "ui/LibraryViewModel.kt:276",
+  "ui/LibraryViewModel.kt:308"
+ ],
+ "{1} controls": [
+  "ui/ControlsScreen.kt:64"
+ ],
+ "{1} could not be asked.": [
+  "ui/StoreAchievementsScreen.kt:74"
+ ],
+ "{1} could not be replaced": [
+  "steam/SteamFetch.kt:130"
+ ],
+ "{1} could not be written": [
+  "epic/EpicCloudSaves.kt:266",
+  "gog/GogCloudSaves.kt:196",
+  "steam/SteamCloudSaves.kt:146"
+ ],
+ "{1} could not be written: {2}": [
+  "steam/SteamFetch.kt:336"
+ ],
+ "{1} days": [
+  "ui/GameScreen.kt:353"
+ ],
+ "{1} did not arrive as Steam described it": [
+  "steam/SteamCloudSaves.kt:184"
+ ],
+ "{1} did not arrive whole": [
+  "library/FolderCopy.kt:75"
+ ],
+ "{1} downloaded. Open Orion to install.": [
+  "library/RuntimeDownloads.kt:109"
+ ],
+ "{1} fetched from {2}. The files replaced were kept aside.": [
+  "ui/CloudScreen.kt:84"
+ ],
+ "{1} files": [
+  "ui/ComponentsScreen.kt:450",
+  "ui/DriveMove.kt:130",
+  "ui/GameScreen.kt:775"
+ ],
+ "{1} from Epic was damaged.": [
+  "epic/EpicCloudSaves.kt:243"
+ ],
+ "{1} from this phone will be put into your {2} account's cloud, where your other computers get them. What the cloud holds now is copied to this phone first.": [
+  "ui/CloudScreen.kt:149"
+ ],
+ "{1} games": [
+  "ui/BackupScreen.kt:98",
+  "ui/BackupScreen.kt:137",
+  "ui/BackupScreen.kt:142"
+ ],
+ "{1} games have updates": [
+  "ui/LibraryViewModel.kt:742",
+  "ui/LibraryViewModel.kt:766"
+ ],
+ "{1} Give the game a folder of its own first.": [
+  "library/DriveC.kt:178"
+ ],
+ "{1} goes back to whatever its container has. Its own resolution, Direct3D and other values are lost.": [
+  "ui/Pickers.kt:318"
+ ],
+ "{1} h": [
+  "ingame/GameMenu.kt:691"
+ ],
+ "{1} h {2} min": [
+  "ingame/GameMenu.kt:691",
+  "ui/GameScreen.kt:342"
+ ],
+ "{1} has an update": [
+  "ui/LibraryViewModel.kt:765"
+ ],
+ "{1} holds too much for a save backup. Choose the folders the saves are in.": [
+  "saves/SaveArchive.kt:61"
+ ],
+ "{1} hours": [
+  "ui/GameScreen.kt:352"
+ ],
+ "{1} is already installed": [
+  "library/PackageDownloads.kt:77"
+ ],
+ "{1} is already there": [
+  "library/FolderCopy.kt:27"
+ ],
+ "{1} is back on {2}": [
+  "ui/LibraryViewModel.kt:289"
+ ],
+ "{1} is back where it was": [
+  "library/GameMoves.kt:78"
+ ],
+ "{1} is in use": [
+  "ui/ComponentsScreen.kt:295"
+ ],
+ "{1} is in your library": [
+  "ui/SteamScreen.kt:381"
+ ],
+ "{1} is made with this Wine, so it stays": [
+  "library/Packages.kt:271"
+ ],
+ "{1} is not in the {2} wrapper's file": [
+  "library/VulkanWrappers.kt:266"
+ ],
+ "{1} is not in {2}": [
+  "library/Runtimes.kt:366"
+ ],
+ "{1} is not installed any more": [
+  "library/GameLibrary.kt:1209"
+ ],
+ "{1} is not on this phone yet and could not be downloaded: {2}": [
+  "library/OptionalPacks.kt:121"
+ ],
+ "{1} is not the file Orion expected, so it was not used": [
+  "library/Runtimes.kt:341"
+ ],
+ "{1} is on an older build. Games and saves stay.": [
+  "ui/UpdatesScreen.kt:180",
+  "ui/UpdatesScreen.kt:187"
+ ],
+ "{1} is on drive C now": [
+  "library/GameMoves.kt:79"
+ ],
+ "{1} is too large to be a save file": [
+  "epic/EpicCloudSaves.kt:297",
+  "gog/GogCloudSaves.kt:238",
+  "steam/SteamCloudSaves.kt:124"
+ ],
+ "{1} items": [
+  "library/DxvkOverlay.kt:66"
+ ],
+ "{1} kept from a game you removed": [
+  "ui/SteamScreen.kt:165"
+ ],
+ "{1} log files": [
+  "ui/SettingsScreen.kt:185"
+ ],
+ "{1} min": [
+  "ingame/GameMenu.kt:691",
+  "ui/GameScreen.kt:343"
+ ],
+ "{1} minutes": [
+  "ui/GameScreen.kt:351"
+ ],
+ "{1} moved to {2}": [
+  "library/GameMoves.kt:80"
+ ],
+ "{1} must be downloaded before this game can start, and the phone has no internet connection. Connect to the internet and try again, or choose another version in the game's settings.": [
+  "library/OptionalPacks.kt:112"
+ ],
+ "{1} new": [
+  "ui/SettingsScreen.kt:154"
+ ],
+ "{1} not on the phone any more": [
+  "ui/BackupScreen.kt:142"
+ ],
+ "{1} now use {2}; {3} could not be updated and stay on the older build": [
+  "ui/LibraryViewModel.kt:275"
+ ],
+ "{1} of {2}": [
+  "ui/ComponentsScreen.kt:415",
+  "ui/DriveMove.kt:177",
+  "ui/EpicScreen.kt:467"
+ ],
+ "{1} of {2} installed": [
+  "ui/EpicScreen.kt:514",
+  "ui/GogScreen.kt:420"
+ ],
+ "{1} of {2} on the phone": [
+  "ui/SteamScreen.kt:430"
+ ],
+ "{1} offered": [
+  "ui/StoreGames.kt:145"
+ ],
+ "{1} owned": [
+  "ui/EpicScreen.kt:538",
+  "ui/GogScreen.kt:443",
+  "ui/StoreGames.kt:160"
+ ],
+ "{1} owned or offered": [
+  "ui/StoreGames.kt:144"
+ ],
+ "{1} places are copied": [
+  "ui/SaveBackupsScreen.kt:421"
+ ],
+ "{1} played": [
+  "ui/GameScreen.kt:357"
+ ],
+ "{1} preset": [
+  "ui/PresetsScreen.kt:120"
+ ],
+ "{1} presets": [
+  "ui/PreferencesScreen.kt:183",
+  "ui/PresetsScreen.kt:56"
+ ],
+ "{1} processes": [
+  "ingame/GameMenu.kt:718"
+ ],
+ "{1} s": [
+  "library/Reports.kt:256"
+ ],
+ "{1} save files": [
+  "ui/CloudScreen.kt:115"
+ ],
+ "{1} saves": [
+  "ui/LibraryViewModel.kt:1463"
+ ],
+ "{1} sent to {2}": [
+  "ui/CloudScreen.kt:92"
+ ],
+ "{1} This is what the phone knows.": [
+  "ui/AchievementsScreen.kt:98",
+  "ui/StoreAchievementsScreen.kt:97"
+ ],
+ "{1} to choose between": [
+  "ui/CloudScreen.kt:210"
+ ],
+ "{1} to Orion's storage": [
+  "ui/SaveBackupsScreen.kt:105"
+ ],
+ "{1} to Orion's storage and the phone's storage": [
+  "ui/SaveBackupsScreen.kt:103"
+ ],
+ "{1} to Orion's storage. The second copy on the phone's storage was not made: {2}": [
+  "ui/SaveBackupsScreen.kt:104"
+ ],
+ "{1} to update, {2}": [
+  "ui/UpdatesScreen.kt:150"
+ ],
+ "{1} W on average": [
+  "ingame/GameMenu.kt:660"
+ ],
+ "{1} waiting for your answer": [
+  "ui/ReportsUi.kt:77"
+ ],
+ "{1} waiting to be sent": [
+  "ui/ReportsUi.kt:77"
+ ],
+ "{1} waiting: system files and packages": [
+  "ui/SettingsScreen.kt:151"
+ ],
+ "{1} was added": [
+  "library/PackageDownloads.kt:164",
+  "ui/LibraryViewModel.kt:802",
+  "ui/LibraryViewModel.kt:898"
+ ],
+ "{1} was moved": [
+  "library/GameMoves.kt:81"
+ ],
+ "{1} was not added": [
+  "library/PackageDownloads.kt:99"
+ ],
+ "{1} when installed": [
+  "ui/SteamScreen.kt:429"
+ ],
+ "{1} will run on the newer build, put in at the next start.": [
+  "ui/UpdatesScreen.kt:90"
+ ],
+ "{1} will run on the newer build.": [
+  "ui/UpdatesScreen.kt:54"
+ ],
+ "{1} wrapper": [
+  "library/VulkanWrappers.kt:204"
+ ],
+ "{1} · version code {2}": [
+  "ui/ComponentsScreen.kt:74"
+ ],
+ "{1} · {2} download": [
+  "library/OptionalPacks.kt:52"
+ ],
+ "{1} · {2} GHz": [
+  "ui/SetupEditor.kt:157"
+ ],
+ "{1} · {2} · {3} free there": [
+  "ui/DriveMove.kt:130"
+ ],
+ "{1} · {2}. Saved games kept inside it go too.": [
+  "ui/GameScreen.kt:775"
+ ],
+ "{1}'s cloud could not be reached.": [
+  "ui/CloudScreen.kt:106"
+ ],
+ "{1}'s cloud has something new": [
+  "ui/CloudScreen.kt:212"
+ ],
+ "{1}'s server took too long to answer. Try again": [
+  "library/Runtimes.kt:287"
+ ],
+ "{1}, fetched when the game starts.": [
+  "ui/SetupScreen.kt:567"
+ ],
+ "{1}, the shape of this screen": [
+  "ui/GameScreen.kt:658",
+  "ui/SetupScreen.kt:436"
+ ],
+ "{1}, {2}. They may show file names; look before sharing one.": [
+  "ui/SettingsScreen.kt:137"
+ ],
+ "{1}. It starts when you are back online.": [
+  "ui/GameScreen.kt:430"
+ ],
+ "{1}. Update when you are back online.": [
+  "ui/StoreGames.kt:254"
+ ],
+ "{1}: saves backed up": [
+  "ui/LibraryViewModel.kt:1449"
+ ],
+ "{1}: saves changed on both sides. Choose under Cloud saves.": [
+  "ui/LibraryViewModel.kt:1462"
+ ],
+ "{1}: the saves could not be backed up. {2}": [
+  "ui/LibraryViewModel.kt:1450"
+ ],
+ "{1}: the saves could not be sent to {2}. {3}": [
+  "ui/LibraryViewModel.kt:1466"
+ ],
+ "{1}: {2} sent to {3}": [
+  "ui/LibraryViewModel.kt:1463"
+ ],
+ "{1}; sets WINENTSYNC": [
+  "ui/SetupScreen.kt:852"
+ ],
+ "{1}{2} h {3} min{4}": [
+  "steam/SteamDownloads.kt:499"
+ ],
+ "{1}° up in the east": [
+  "ui/Sky.kt:294"
+ ],
+ "{1}° up in the north": [
+  "ui/Sky.kt:292"
+ ],
+ "{1}° up in the north-east": [
+  "ui/Sky.kt:293"
+ ],
+ "{1}° up in the north-west": [
+  "ui/Sky.kt:299"
+ ],
+ "{1}° up in the south": [
+  "ui/Sky.kt:296"
+ ],
+ "{1}° up in the south-east": [
+  "ui/Sky.kt:295"
+ ],
+ "{1}° up in the south-west": [
+  "ui/Sky.kt:297"
+ ],
+ "{1}° up in the west": [
+  "ui/Sky.kt:298"
+ ]
+}

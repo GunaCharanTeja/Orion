@@ -75,7 +75,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.orion.emu.i18n.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -488,7 +488,7 @@ fun ScreenTitle(
         Column(Modifier.weight(1f)) {
             val type = MaterialTheme.typography
             val large = if (short) type.headlineSmall.copy(fontSize = 24.sp, lineHeight = 30.sp) else type.displaySmall.copy(fontSize = 30.sp, lineHeight = 36.sp)
-            val style = if (onBack == null) large.copy(fontWeight = FontWeight.Bold, letterSpacing = (-0.8).sp) else type.titleLarge
+            val style = if (onBack == null) large.copy(fontWeight = FontWeight.Bold, letterSpacing = if (com.orion.emu.i18n.Tr.current.rtl) 0.sp else (-0.8).sp) else type.titleLarge
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (mark != null) Icon(mark, null, Modifier.padding(end = 10.dp).size(24.dp), tint = Ink)
                 Text(title, Modifier.weight(1f, fill = false), color = Ink, style = style.copy(shadow = Halo), maxLines = 1, overflow = TextOverflow.Ellipsis)

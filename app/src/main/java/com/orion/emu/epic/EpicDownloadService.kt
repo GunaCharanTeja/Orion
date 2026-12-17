@@ -65,7 +65,7 @@ class EpicDownloadService : Service() {
         val builder = NotificationCompat.Builder(this, NotificationService.CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_download)
             .setContentTitle(download?.name ?: "Orion Emu")
-            .setContentText(
+            .setContentText(com.orion.emu.i18n.Tr.t(
                 when (download?.step) {
                     EpicDownload.Step.DOWNLOADING -> "Downloading from Epic" + (percent?.let { " · $it%" } ?: "") + if (download.speed > 0) " · ${EpicDownloads.speed(download.speed)}" +
                         (if (download.secondsLeft > 0) " · ${com.orion.emu.steam.SteamDownloads.timeLeft(download.secondsLeft)}" else "") else ""
@@ -75,7 +75,7 @@ class EpicDownloadService : Service() {
                     EpicDownload.Step.FINISHING -> "Finishing"
                     else -> "Asking Epic"
                 },
-            )
+            ))
             .setContentIntent(open)
             .setOnlyAlertOnce(true)
             .setOngoing(true)
@@ -107,8 +107,8 @@ class EpicDownloadService : Service() {
                 NotificationService.createChannel(applicationContext)
                 val open = PendingIntent.getActivity(applicationContext, 0, applicationContext.packageManager.getLaunchIntentForPackage(applicationContext.packageName), PendingIntent.FLAG_IMMUTABLE)
                 val notice = NotificationCompat.Builder(applicationContext, NotificationService.CHANNEL_ID)
-                    .setSmallIcon(R.drawable.ic_stat_download).setContentTitle(name).setContentText(what)
-                    .setStyle(NotificationCompat.BigTextStyle().bigText(what))
+                    .setSmallIcon(R.drawable.ic_stat_download).setContentTitle(name).setContentText(com.orion.emu.i18n.Tr.t(what))
+                    .setStyle(NotificationCompat.BigTextStyle().bigText(com.orion.emu.i18n.Tr.t(what)))
                     .setContentIntent(open).setAutoCancel(true).build()
                 NotificationManagerCompat.from(applicationContext).notify(ENDED + (app.hashCode() and 0xfffff), notice)
             }

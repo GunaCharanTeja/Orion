@@ -15,7 +15,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.orion.emu.i18n.Text
+import com.orion.emu.i18n.Tr
+import com.orion.emu.i18n.counted
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -93,7 +95,7 @@ fun BackupScreen(model: LibraryViewModel, host: Host) {
                         SettingRow(
                             summary?.let { DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(it.created)) } ?: file.name,
                             icon = Icons.Clock,
-                            detail = if (summary == null) "Not readable" else "${count(summary.containers, "container")} · ${count(summary.games, "game")} · ${com.orion.emu.core.StringUtils.formatBytes(file.length())}",
+                            detail = if (summary == null) "Not readable" else "${counted(summary.containers, "container", "containers")} · ${counted(summary.games, "game", "games")} · ${com.orion.emu.core.StringUtils.formatBytes(file.length())}",
                             onClick = if (summary != null && working == null) ({ chosen = file }) else null,
                         )
                     }
@@ -130,14 +132,15 @@ fun BackupScreen(model: LibraryViewModel, host: Host) {
                         model.message = result.fold(
                             { r ->
                                 buildString {
-                                    append("Restored: ")
-                                    append(listOf(
-                                        count(r.containersMade, "container").takeIf { r.containersMade > 0 },
-                                        count(r.gamesAdded, "game").takeIf { r.gamesAdded > 0 },
+                                    val restored = listOf(
+                                        counted(r.containersMade, "container", "containers").takeIf { r.containersMade > 0 },
+                                        counted(r.gamesAdded, "game", "games").takeIf { r.gamesAdded > 0 },
                                         "settings".takeIf { r.settings > 0 },
-                                    ).filterNotNull().joinToString(", ").ifEmpty { "nothing was missing" })
-                                    if (r.gamesMissing > 0) append(". ${count(r.gamesMissing, "game")} not on the phone any more")
-                                    if (r.steamLeft > 0) append(". Steam games come back after you sign in to Steam")
+                                    ).filterNotNull().map { Tr.t(it) }.joinToString(", ").ifEmpty { Tr.t("nothing was missing") }
+                                    val line = Tr.t("Restored: {1}")
+                                    append(line.replace("{1}", restored))
+                                    if (r.gamesMissing > 0) append(". ", Tr.t("${counted(r.gamesMissing, "game", "games")} not on the phone any more"))
+                                    if (r.steamLeft > 0) append(". ", Tr.t("Steam games come back after you sign in to Steam"))
                                 }
                             },
                             { it.message ?: "The backup could not be restored" },
@@ -163,4 +166,3 @@ fun BackupScreen(model: LibraryViewModel, host: Host) {
     }
 }
 
-private fun count(n: Int, what: String) = "$n $what" + if (n == 1) "" else "s"

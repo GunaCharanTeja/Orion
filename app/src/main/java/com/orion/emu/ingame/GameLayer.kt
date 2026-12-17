@@ -53,7 +53,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.orion.emu.i18n.Text
 import com.orion.emu.ui.GlassButton
 import com.orion.emu.ui.GlassDialog
 import com.orion.emu.ui.InkSoft

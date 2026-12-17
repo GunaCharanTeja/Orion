@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
+import com.orion.emu.i18n.Text
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -42,7 +42,6 @@ fun UpdatesScreen(model: LibraryViewModel, host: Host) {
     val context = LocalContext.current
     val list = rememberLazyListState()
     model.switchAsked?.let { switch ->
-        val many = switch.containers.size > 1
         var removeOld by remember(switch) { mutableStateOf(false) }
         val oldSize by produceState(0L, switch) { value = withContext(Dispatchers.IO) { model.library.wineSize(switch.from) } }
         GlassDialog("Use ${switch.name}?", { model.switchAsked = null }, actions = {
@@ -52,7 +51,7 @@ fun UpdatesScreen(model: LibraryViewModel, host: Host) {
             }
         }) {
             val pad = Modifier.padding(horizontal = 6.dp, vertical = 5.dp)
-            Text(switch.containers.joinToString(", ") + (if (many) " will run" else " will run") + " on the newer build.", pad, color = Ink)
+            Text("${switch.containers.joinToString(", ")} will run on the newer build.", pad, color = Ink)
             Text("Stays as it is: your saves and user folders, installed games, registry, drive links and settings, and every game folder you added.", pad, color = InkSoft)
             Text("Changes: the new build's Windows files and libraries replace the container's system files, and the next start sets up the graphics wrapper and Windows components again. Orion keeps a copy of the registry from before. A container updated this way may not start well on the older build again, so test a game before you rely on it.", pad, color = InkSoft)
             Text("You can undo this from here afterwards: the registry and the older files are put back.", pad, color = InkSoft)
@@ -73,8 +72,8 @@ fun UpdatesScreen(model: LibraryViewModel, host: Host) {
         }) {
             val pad = Modifier.padding(horizontal = 6.dp, vertical = 5.dp)
             Text(
-                "The container ${entry.containerName} goes back from " + entry.to + " to " + entry.from +
-                    if (entry.kind == com.orion.emu.library.SwitchUndo.WINE) ", with the registry it had before." else ", put in at the next start.",
+                if (entry.kind == com.orion.emu.library.SwitchUndo.WINE) "The container ${entry.containerName} goes back from ${entry.to} to ${entry.from}, with the registry it had before."
+                else "The container ${entry.containerName} goes back from ${entry.to} to ${entry.from}, put in at the next start.",
                 pad, color = Ink,
             )
             Text("Games, saves and settings stay as they are.", pad, color = InkSoft)
@@ -88,7 +87,7 @@ fun UpdatesScreen(model: LibraryViewModel, host: Host) {
             }
         }) {
             val pad = Modifier.padding(horizontal = 6.dp, vertical = 5.dp)
-            Text(switch.containers.joinToString(", ") + " will run on the newer build, put in at the next start.", pad, color = Ink)
+            Text("${switch.containers.joinToString(", ")} will run on the newer build, put in at the next start.", pad, color = Ink)
             Text("Games, saves and settings stay as they are. The older build stays installed; pick it again in the container's setup to go back.", pad, color = InkSoft)
         }
     }
@@ -178,14 +177,14 @@ fun UpdatesScreen(model: LibraryViewModel, host: Host) {
                     for (switch in model.componentSwitches) {
                         SettingRow(
                             "Use ${switch.name}", icon = Icons.Package, value = "Switch",
-                            detail = switch.containers.joinToString(", ") + " " + (if (switch.containers.size == 1) "is" else "are") + " on an older build. Games and saves stay.",
+                            detail = switch.containers.joinToString(", ").let { if (switch.containers.size == 1) "$it is on an older build. Games and saves stay." else "$it are on an older build. Games and saves stay." },
                             onClick = { model.componentSwitchAsked = switch },
                         )
                     }
                     for (switch in model.wineSwitches) {
                         SettingRow(
                             "Use ${switch.name}", icon = Icons.Wine, value = "Switch",
-                            detail = switch.containers.joinToString(", ") + " " + (if (switch.containers.size == 1) "is" else "are") + " on an older build. Games and saves stay.",
+                            detail = switch.containers.joinToString(", ").let { if (switch.containers.size == 1) "$it is on an older build. Games and saves stay." else "$it are on an older build. Games and saves stay." },
                             onClick = { model.switchAsked = switch },
                         )
                     }

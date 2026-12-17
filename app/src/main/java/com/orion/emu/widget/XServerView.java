@@ -101,9 +101,9 @@ public class XServerView extends SurfaceView implements SurfaceHolder.Callback, 
         nativeToggleFullscreen();
     }
 
-    /** Shows only this much of the screen, from its top left corner, filling the view with it; 0 x 0 shows all of it. */
-    public void setScreenArea(int width, int height) {
-        nativeSetScreenArea(width, height);
+    /** Shows only this part of the screen, filling the view with it; 0 x 0 shows all of it. */
+    public void setScreenArea(int x, int y, int width, int height) {
+        nativeSetScreenArea(x, y, width, height);
     }
     
     public void setCursorVisible(boolean cursorVisible) {
@@ -273,16 +273,21 @@ public class XServerView extends SurfaceView implements SurfaceHolder.Callback, 
     /** A colour preset as the 20 numbers of ColorPresets.values; null shows the picture as it is. */
     public native void nativeSetColorGrade(float[] values);
 
+    /** The screen's refresh rate in hertz now. */
+    public native void nativeSetRefreshRate(float hertz);
+
     /** Frame generation. mode: 0 automatic, 1 fixed multiplier, 2 target frame rate; multiplier 2..4 (the most the automatic mode may use); target in frames a second. */
-    public native void nativeSetFrameGen(boolean enabled, int mode, int multiplier, int target, boolean quality);
+    public native void nativeSetFrameGenPaused(boolean paused);
+    public native void nativeSetFrameGen(boolean enabled, int mode, int multiplier, int target, boolean quality, int cost, boolean force);
     /** {state (0 off, 1 on but not generating, 2 generating, 3 not available), frames shown per game frame, the game's frame rate, the frame rate shown, GPU ms per generated frame}. */
     public native float[] nativeFrameGenStats();
     /** A made-up game presenting at this many frames a second (0 stops it), for testing frame generation. Debug builds only. */
     public native void nativeSetTestSource(int fps, int pattern);
+    public native void nativeSetTestLoad(int gpuLoad, int cpuThreads, int cpuPercent);
     /** Why frame generation is not available on this phone, when the state says so. */
     public native String nativeFrameGenReason();
     @FastNative
-    public native void nativeSetScreenArea(int width, int height);
+    public native void nativeSetScreenArea(int x, int y, int width, int height);
     @FastNative
     public native void nativeSetUnviewableWMClass(String unviewableWMName);
     @FastNative

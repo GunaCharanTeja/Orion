@@ -65,7 +65,7 @@ class GogDownloadService : Service() {
         val builder = NotificationCompat.Builder(this, NotificationService.CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_download)
             .setContentTitle(download?.name ?: "Orion Emu")
-            .setContentText(
+            .setContentText(com.orion.emu.i18n.Tr.t(
                 when (download?.step) {
                     GogDownload.Step.DOWNLOADING -> "Downloading from GOG" + (percent?.let { " · $it%" } ?: "") + if (download.speed > 0) " · ${GogDownloads.speed(download.speed)}" +
                         (if (download.secondsLeft > 0) " · ${com.orion.emu.steam.SteamDownloads.timeLeft(download.secondsLeft)}" else "") else ""
@@ -75,7 +75,7 @@ class GogDownloadService : Service() {
                     GogDownload.Step.FINISHING -> "Finishing"
                     else -> "Asking GOG"
                 },
-            )
+            ))
             .setContentIntent(open)
             .setOnlyAlertOnce(true)
             .setOngoing(true)
@@ -107,8 +107,8 @@ class GogDownloadService : Service() {
                 NotificationService.createChannel(app)
                 val open = PendingIntent.getActivity(app, 0, app.packageManager.getLaunchIntentForPackage(app.packageName), PendingIntent.FLAG_IMMUTABLE)
                 val notice = NotificationCompat.Builder(app, NotificationService.CHANNEL_ID)
-                    .setSmallIcon(R.drawable.ic_stat_download).setContentTitle(name).setContentText(what)
-                    .setStyle(NotificationCompat.BigTextStyle().bigText(what))
+                    .setSmallIcon(R.drawable.ic_stat_download).setContentTitle(name).setContentText(com.orion.emu.i18n.Tr.t(what))
+                    .setStyle(NotificationCompat.BigTextStyle().bigText(com.orion.emu.i18n.Tr.t(what)))
                     .setContentIntent(open).setAutoCancel(true).build()
                 NotificationManagerCompat.from(app).notify(ENDED + (product.toLongOrNull()?.rem(1_000_000)?.toInt() ?: 0), notice)
             }

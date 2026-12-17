@@ -19,19 +19,25 @@ data class Controls(
     val hideTouchOnExternal: Boolean = true,
     /** What a captured mouse's movement is multiplied by. */
     val mouseSpeed: Float = 1f,
+    /** Whether the game's rumble makes this phone vibrate (a controller's own motors are not touched by it). */
+    val phoneRumble: Boolean = true,
 )
 
 /** Frame generation. [mode]: 0 automatic (as many as the display can show, up to [multiplier]), 1 fixed multiplier, 2 target frame rate. */
-data class FrameGenSettings(
+data class FrameGenSettings @JvmOverloads constructor(
     val enabled: Boolean = false,
     val mode: Int = 0,
     val multiplier: Int = 4,
     val target: Int = 60,
     val quality: Boolean = false,
+    /** The cost of a generated frame, Balanced engine only: 0 automatic (the app picks and moves it), 1 full, 2 balanced, 3 fast. */
+    val cost: Int = 0,
+    /** Keep the multiplier or target even when the cost guard finds the GPU too busy for it (the game may stutter or slow down). */
+    val force: Boolean = false,
 )
 
-/** What frame generation is doing now: [state] 0 off, 1 on but not generating, 2 generating, 3 not available (see the reason). */
-data class FrameGenStats(val state: Int, val multiplier: Float, val gameFps: Float, val shownFps: Float, val ms: Float)
+/** What frame generation is doing now: [state] 0 off, 1 on but not generating, 2 generating, 3 not available, 4 paused for now: too heavy (see the reason). */
+data class FrameGenStats @JvmOverloads constructor(val state: Int, val multiplier: Float, val gameFps: Float, val shownFps: Float, val ms: Float, val tier: Int = 0)
 
 fun interface ProcessListener {
     fun found(processes: List<ProcessInfo>)
@@ -63,6 +69,7 @@ interface GameSession {
     fun setButtonsShown(shown: Boolean)
     fun setAutoHide(on: Boolean)
     fun setHaptics(on: Boolean)
+    fun setPhoneRumble(on: Boolean)
     fun setMenuByController(on: Boolean)
     fun setHideTouchOnExternal(on: Boolean)
     fun setMouseSpeed(speed: Float)
@@ -71,7 +78,7 @@ interface GameSession {
     fun setRelativeMouse(on: Boolean)
     fun editControls()
 
-    /** A game that changes the resolution is shown as large as it fits. */
+    /** A game that runs in a window, or changes the resolution, is shown as large as it fits. */
     var followsGame: Boolean
     var stretched: Boolean
     var zoom: Float
@@ -107,5 +114,7 @@ interface GameSession {
 
     fun menuOpened()
     fun menuClosed()
+    /** The Orion FG page is open (true) or not: frame generation is paused behind the menu, except while this page shows its numbers. */
+    fun frameGenPageOpen(open: Boolean)
     fun leave()
 }

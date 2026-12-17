@@ -143,7 +143,7 @@ public abstract class AppUtils {
         }
 
         View view = LayoutInflater.from(context).inflate(R.layout.custom_toast, null);
-        ((TextView)view.findViewById(R.id.TextView)).setText(text);
+        ((TextView)view.findViewById(R.id.TextView)).setText(com.orion.emu.i18n.Tr.t(text));
 
         Toast toast = new Toast(context);
         toast.setGravity(Gravity.CENTER | Gravity.BOTTOM, 0, 50);

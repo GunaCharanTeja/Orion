@@ -109,7 +109,7 @@ class SteamModel(application: Application) : AndroidViewModel(application) {
                 val taken = withContext(Dispatchers.IO) { runCatching { com.orion.emu.steam.SteamAdopt(getApplication()).adoptAll() }.getOrDefault(emptyList()) }
                 if (taken.isNotEmpty()) {
                     installed = withContext(Dispatchers.IO) { library.installed() }
-                    message = "Found on this phone: " + taken.joinToString(", ")
+                    message = "Found on this phone: ${taken.joinToString(", ")}"
                 }
                 com.orion.emu.library.StoreSync.notifyChanged()
             } catch (e: Exception) {

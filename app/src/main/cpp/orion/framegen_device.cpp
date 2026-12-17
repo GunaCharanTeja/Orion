@@ -103,11 +103,27 @@ bool FgDevice::open(const Options &options, std::string &why) {
     sync2 = options.sync2 && (sync2Core || sync2Extension) && sync2Features.synchronization2;
     if (sync2 && !sync2Core) enabled.push_back(VK_KHR_SYNCHRONIZATION_2_EXTENSION_NAME);
 
+    // Half-precision shader maths for the engine's half forms. On a Mali they keep the final pass within 32 work registers (full occupancy:
+    // malioc, Mali-G615 64 -> 32), so that is where they are used; elsewhere the float forms stay, which have the phone-tested record.
+    half = false;
+    VkPhysicalDeviceShaderFloat16Int8Features half16{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_FLOAT16_INT8_FEATURES};
+    if (options.half && vendorId == 0x13B5 && (has(extensions, VK_KHR_SHADER_FLOAT16_INT8_EXTENSION_NAME) || apiVersion >= VK_API_VERSION_1_2)) {
+        VkPhysicalDeviceFeatures2 query{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2};
+        query.pNext = &half16;
+        getFeatures2(physical, &query);
+        half = half16.shaderFloat16 == VK_TRUE;
+        if (half && apiVersion < VK_API_VERSION_1_2) enabled.push_back(VK_KHR_SHADER_FLOAT16_INT8_EXTENSION_NAME);
+    }
+    VkPhysicalDeviceShaderFloat16Int8Features halfEnable{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_FLOAT16_INT8_FEATURES};
+    halfEnable.shaderFloat16 = VK_TRUE;
     VkPhysicalDeviceSynchronization2Features sync2Enable{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SYNCHRONIZATION_2_FEATURES};
     sync2Enable.synchronization2 = VK_TRUE;
     VkPhysicalDeviceFeatures2 enable{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2};
     enable.features.shaderStorageImageExtendedFormats = VK_TRUE;
-    if (sync2) enable.pNext = &sync2Enable;
+    void *chain = nullptr;
+    if (sync2) { sync2Enable.pNext = chain; chain = &sync2Enable; }
+    if (half) { halfEnable.pNext = chain; chain = &halfEnable; }
+    enable.pNext = chain;
 
     float queuePriority = 1.0f;
     VkDeviceQueueGlobalPriorityCreateInfoKHR global{VK_STRUCTURE_TYPE_DEVICE_QUEUE_GLOBAL_PRIORITY_CREATE_INFO_KHR};
@@ -154,6 +170,7 @@ bool FgDevice::open(const Options &options, std::string &why) {
     capabilities = zerofg::Capabilities{};
     capabilities.effective_api_version = apiVersion;
     capabilities.synchronization2_enabled = sync2;
+    capabilities.shader_float16_enabled = half;
     capabilities.shader_storage_image_extended_formats_enabled = true;
     capabilities.subgroup_size = subgroup.subgroupSize;
     capabilities.subgroup_min_size = subgroup.subgroupSize;
@@ -174,7 +191,7 @@ void FgDevice::close() {
     instance = VK_NULL_HANDLE;
     physical = VK_NULL_HANDLE;
     queue = VK_NULL_HANDLE;
-    external = syncFiles = sync2 = highPriority = false;
+    external = syncFiles = sync2 = half = highPriority = false;
     foreignFamily = VK_QUEUE_FAMILY_EXTERNAL;
     getBufferProperties = nullptr;
     importSemaphoreFd = nullptr;

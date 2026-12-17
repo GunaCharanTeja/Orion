@@ -32,6 +32,9 @@ class AlgorithmContext {
   virtual void SetPairRepeat(bool /*repeat*/) {}
 
   virtual void DebugSurfaces(std::vector<DebugSurface>* /*out*/) const {}
+
+  // Orion: the engine runs its half-precision shader forms (shaderFloat16 enabled by the caller, and the driver took them).
+  virtual bool HalfPrecision() const { return false; }
 };
 
 // ReallyZero, the dense flow (Mode::kReallyZero): one context whatever the frame context index.

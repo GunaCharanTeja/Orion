@@ -62,7 +62,7 @@ public class NotificationService extends Service {
 		NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
 			.setSmallIcon(R.drawable.ic_stat_ab_gear_0011)
 			.setContentTitle("Orion Emu")
-			.setContentText("Orion Emu is running, do not kill or swipe this notification")
+			.setContentText(com.orion.emu.i18n.Tr.t("Orion Emu is running, do not kill or swipe this notification"))
 			.setPriority(NotificationCompat.PRIORITY_LOW)
         	.setContentIntent(pendingIntent)
 		    .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)

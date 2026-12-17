@@ -19,6 +19,7 @@ struct FgDevice {
         bool external = false;                                   // shared hardware buffers and sync files (the renderer needs them, the self-test does not)
         bool sync2 = true;                                       // use synchronization2 where the driver has it
         zerofg::Backend backend = zerofg::Backend::kAuto;        // kAuto: the engine's fast paths where the device has what they need
+        bool half = true;                                        // the engine's half-precision shader forms where the GPU suits them (a Mali) and has shaderFloat16
     };
 
     VkInstance instance = VK_NULL_HANDLE;
@@ -32,6 +33,7 @@ struct FgDevice {
     bool external = false;                                       // the shared buffer extensions are on
     bool syncFiles = false;                                      // GPU-side fences shared with GL (sync fds) are on
     bool sync2 = false;
+    bool half = false;                                           // shaderFloat16 is on: the engine runs its half-precision forms
     float timestampPeriod = 1.0f;
     uint32_t vendorId = 0;
     char name[VK_MAX_PHYSICAL_DEVICE_NAME_SIZE] = {};

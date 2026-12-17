@@ -120,6 +120,7 @@ import com.orion.emu.xserver.ScreenInfo;
 import com.orion.emu.xserver.Window;
 import com.orion.emu.xserver.Drawable;
 import com.orion.emu.xserver.WindowManager;
+import com.orion.emu.xserver.XLock;
 import com.orion.emu.xserver.XServer;
 
 import org.json.JSONArray;
@@ -135,6 +136,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Iterator;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.regex.Matcher;
@@ -151,8 +153,8 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
     private boolean logsEnabled;
     private boolean stretched;
     // Wine's desktop window, and the display mode it was last given by a game
-    private int desktopWindowId;
-    private int modeWidth, modeHeight;
+    /** The part of Wine's screen that the game is in (null: all of it), as the windows last said. */
+    private volatile GameArea.Rect gameArea;
     private ContainerManager containerManager;
     protected Container container;
     private XServer xServer;
@@ -261,6 +263,33 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
     }
     
      
+    // Frame generation shows no more frames than the screen's rate: the rate is read again whenever the system changes it (an adaptive screen moves
+    // between 60, 90 and 120), and while generation is on the screen is asked for its fastest mode, as the 'Highest refresh rate' setting does.
+    private final android.hardware.display.DisplayManager.DisplayListener displayListener = new android.hardware.display.DisplayManager.DisplayListener() {
+        @Override public void onDisplayAdded(int displayId) {}
+        @Override public void onDisplayRemoved(int displayId) {}
+        @Override public void onDisplayChanged(int displayId) { readRefreshRate(); }
+    };
+
+    private void readRefreshRate() {
+        float hertz = getWindowManager().getDefaultDisplay().getRefreshRate();
+        if (hertz < 20f || hertz == refreshRate) return;
+        refreshRate = hertz;
+        if (xServerView != null) xServerView.nativeSetRefreshRate(hertz);
+    }
+
+    private void askForFastestMode() {
+        android.view.Display display = getWindowManager().getDefaultDisplay();
+        android.view.Display.Mode current = display.getMode(), best = current;
+        for (android.view.Display.Mode mode : display.getSupportedModes())
+            if (mode.getPhysicalWidth() == current.getPhysicalWidth() && mode.getPhysicalHeight() == current.getPhysicalHeight() && mode.getRefreshRate() > best.getRefreshRate())
+                best = mode;
+        android.view.WindowManager.LayoutParams params = getWindow().getAttributes();
+        if (params.preferredDisplayModeId == best.getModeId()) return;
+        params.preferredDisplayModeId = best.getModeId();
+        getWindow().setAttributes(params);
+    }
+
     public void setRefreshRate(float refreshRate) {
         this.refreshRate = refreshRate;
     }
@@ -338,7 +367,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
         // hides the on-screen buttons after a while without touches, if that is switched on
         hideControlsRunnable = () -> {
             // never while the layout is being edited: the editor would lose what it edits
-            if (preferences.getBoolean("touchscreen_timeout_enabled", false) && !inputControlsView.isEditMode()) inputControlsView.setVisibility(View.GONE);
+            if (autoHideControls() && !inputControlsView.isEditMode()) inputControlsView.setVisibility(View.GONE);
         };
 
         contentsManager = new ContentsManager(this);
@@ -590,12 +619,17 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
            
             @Override
             public void onUpdateWindowGeometry(Window window, boolean resized) {
-                followDisplayMode(window);
+                followGameArea(0);
+            }
+
+            @Override
+            public void onUnmapWindow(Window window) {
+                followGameArea(window.id);
             }
 
             @Override
             public void onMapWindow(Window window) {
-                followDisplayMode(window);
+                followGameArea(0);
                 // Log the class name of the mapped window
                 Log.d("XServerDisplayActivity", "onMapWindow: Mapping window: " + window.getClassName());
                 assignTaskAffinity(window);
@@ -606,13 +640,14 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
                 String name = (property != null) ? property.nameAsString() : "";
                 Log.d("XServerDisplayActivity", "onModifyWindowProperty: Changed property " + name + " for window " + window.id);
                 if (property != null) layer.getFrames().property(window.id, name);
-                if (name.equals("WM_CLASS")) followDisplayMode(window);
+                if (name.equals("WM_CLASS")) followGameArea(0);
             }
 
             @Override
             public void onDestroyWindow(Window window) {
                 Log.d("XServerDisplayActivity", "onDestroyWindow: Destroying window " + window.getClassName());
                 layer.getFrames().destroyed(window.id);
+                followGameArea(window.id);
             }
         });
 
@@ -838,6 +873,8 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
     @Override
     public void onResume() {
         super.onResume();
+        ((android.hardware.display.DisplayManager) getSystemService(DISPLAY_SERVICE)).registerDisplayListener(displayListener, handler);
+        readRefreshRate();
         checkExternalStorageLost();
         if (storageLost) return;
 
@@ -866,6 +903,8 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
     @Override
     public void onPause() {
         super.onPause();
+        saveKept.run();
+        ((android.hardware.display.DisplayManager) getSystemService(DISPLAY_SERVICE)).unregisterDisplayListener(displayListener);
         menuChord.forget();
         if (inputControlsView != null) inputControlsView.releaseTouches();
 
@@ -991,7 +1030,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
         storageLost = true;
         closing = true;
         unregisterStorageWatch();
-        String title = (shortcutName != null && !shortcutName.isEmpty()) ? shortcutName : "the game";
+        boolean named = shortcutName != null && !shortcutName.isEmpty();
         ExecutorService stopExec = Executors.newSingleThreadExecutor();
         stopExec.execute(() -> {
             if (environment != null) environment.stopEnvironmentComponents();
@@ -1001,7 +1040,8 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
         if (!isFinishing() && !isDestroyed()) {
             layer.showMessage(
                     "Storage disconnected",
-                    "The SD card or USB drive holding " + title + " was removed, so the game had to stop.",
+                    named ? String.format("The SD card or USB drive holding %s was removed, so the game had to stop.", shortcutName)
+                            : "The SD card or USB drive holding this game was removed, so the game had to stop.",
                     "Close",
                     () -> { exit(); return kotlin.Unit.INSTANCE; }
             );
@@ -1072,44 +1112,119 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
     }
 
     /**
-     * A game that picks its own resolution shrinks Wine's desktop to it, and the picture would sit in the top left
-     * corner of the screen. The desktop is recognised while it covers the whole screen; from then on its size is the
-     * game's display mode, and that much of the screen is shown, as large as it fits.
+     * What is shown of Wine's screen: the game, as large as it fits, instead of a small picture in a corner of a bigger screen. The game is a
+     * window of its own on that screen: a game that picks a lower resolution shrinks the desktop around its window, and one that runs windowed
+     * (a 1024x768 window on a 1600x900 container) sits in the middle of an empty desktop. GameArea picks the window out of the screen's windows;
+     * this reads them (the shell's own windows are told by their class, and the game's are inside the desktop's) and shows what it picked.
      */
-    private void followDisplayMode(Window window) {
-        if (window.getParent() != xServer.windowManager.rootWindow || !window.getClassName().toLowerCase(Locale.ROOT).contains("explorer.exe")) return;
-        int width = window.getWidth(), height = window.getHeight();
-        boolean cornered = window.getX() == 0 && window.getY() == 0;
-        boolean whole = cornered && width == xServer.screenInfo.width && height == xServer.screenInfo.height;
-        if (whole) desktopWindowId = window.id;
-        else if (window.id != desktopWindowId) return;
-        boolean smaller = !whole && cornered && width >= 320 && height >= 200
-                && width <= xServer.screenInfo.width && height <= xServer.screenInfo.height;
-        int nextWidth = smaller ? width : 0, nextHeight = smaller ? height : 0;
-        if (nextWidth == modeWidth && nextHeight == modeHeight) return;
-        modeWidth = nextWidth;
-        modeHeight = nextHeight;
-        Log.i("XServerDisplayActivity", "Display mode: " + (smaller ? width + "x" + height : "whole screen"));
-        runOnUiThread(this::showDisplayMode);
+    private void followGameArea(int leaving) {
+        try {
+            Window root = xServer.windowManager.rootWindow;
+            List<GameArea.Win> windows = new ArrayList<>();
+            GameArea.Rect bounds = null;
+            int screenWidth = xServer.screenInfo.width, screenHeight = xServer.screenInfo.height;
+            for (Window top : root.getChildren()) {
+                collectWindow(top, windows, leaving, true);
+                // a game that picks a lower resolution shrinks the desktop, in the corner of the screen
+                boolean desktop = top.id != leaving && top.getClassName().toLowerCase(Locale.ROOT).contains("explorer.exe");
+                if (desktop && top.getX() == 0 && top.getY() == 0 && top.getWidth() >= 320 && top.getHeight() >= 200
+                        && top.getWidth() <= screenWidth && top.getHeight() <= screenHeight
+                        && (top.getWidth() < screenWidth || top.getHeight() < screenHeight))
+                    bounds = new GameArea.Rect(0, 0, top.getWidth(), top.getHeight());
+            }
+            GameArea.Rect next = GameArea.choose(windows, screenWidth, screenHeight, bounds, xServerView != null ? xServerView.getWidth() : 0, xServerView != null ? xServerView.getHeight() : 0);
+            if (GameArea.sameArea(next, gameArea)) return;
+            gameArea = next;
+            // a window that comes and goes in a moment (a splash, a tooltip) does not move the picture: what stands for a moment is shown
+            handler.removeCallbacks(showGameAreaRunnable);
+            handler.postDelayed(showGameAreaRunnable, 150);
+        } catch (RuntimeException e) {
+            // the windows changed while they were read; the next change reads them again
+            Log.w("XServerDisplayActivity", "Game area not read: " + e);
+        }
     }
 
-    private void showDisplayMode() {
-        boolean follow = getFollowsGame();
-        if (xServerView != null) xServerView.setScreenArea(follow ? modeWidth : 0, follow ? modeHeight : 0);
-        if (touchpadView != null) touchpadView.setScreenArea(follow ? modeWidth : 0, follow ? modeHeight : 0);
+    private final Runnable showGameAreaRunnable = this::showGameArea;
+
+    private void collectWindow(Window window, List<GameArea.Win> into, int leaving, boolean top) {
+        if (window.id == leaving) return;
+        boolean shell = window.getClassName().toLowerCase(Locale.ROOT).contains("explorer.exe");
+        into.add(new GameArea.Win(window.id, window.getRootX(), window.getRootY(), window.getWidth(), window.getHeight(),
+                window.getMapState() == Window.MapState.VIEWABLE, shell, window.attributes.isOverrideRedirect()));
+        if (shell && top) for (Window child : window.getChildren()) collectWindow(child, into, leaving, false);
+    }
+
+    private void showGameArea() {
+        GameArea.Rect area = getFollowsGame() ? gameArea : null;
+        int x = area != null ? area.x : 0, y = area != null ? area.y : 0;
+        int width = area != null ? area.width : 0, height = area != null ? area.height : 0;
+        Log.i("XServerDisplayActivity", "Game area: " + (area != null && width > 0 ? area : "whole screen") + (getFollowsGame() ? "" : " (off)"));
+        if (xServerView != null) xServerView.setScreenArea(x, y, width, height);
+        if (touchpadView != null) touchpadView.setScreenArea(x, y, width, height);
     }
 
     // ---- what the game menu works with
 
+    // What the menu changes is remembered with the game (its shortcut's extras), so the next start finds it as it was left. A setting the game
+    // has no choice of its own for follows the app's setting; with no shortcut nothing is remembered and the app's setting is what changes.
+    private boolean restoringLook, keptDirty;
+    private final Runnable saveKept = () -> {
+        if (keptDirty && shortcut != null) {
+            keptDirty = false;
+            shortcut.saveData();
+        }
+    };
+
+    private String own(String key) {
+        return shortcut != null ? shortcut.getExtra(key) : "";
+    }
+
+    private boolean ownFlag(String key, boolean otherwise) {
+        String value = own(key);
+        return value.isEmpty() ? otherwise : value.equals("1");
+    }
+
+    private boolean autoHideControls() {
+        return ownFlag("orionAutoHide", preferences.getBoolean("touchscreen_timeout_enabled", false));
+    }
+
+    /** Remembers one value with the game (written a moment later, so a slider does not write on every step). False when there is no game to keep it for. */
+    private boolean keep(String key, String value) {
+        if (shortcut == null) return false;
+        if (restoringLook) return true;
+        shortcut.putExtra(key, value);
+        keptDirty = true;
+        handler.removeCallbacks(saveKept);
+        handler.postDelayed(saveKept, 400);
+        return true;
+    }
+
+    /** What the menu left with the game that the start itself does not read (the rest is read where it is used). */
+    private void restoreMenuChoices() {
+        restoringLook = true;
+        try {
+            if (!own("orionTouchMouse").isEmpty()) xServer.setMouseDisabled(!own("orionTouchMouse").equals("1"));
+            if (!own("orionButtons").isEmpty()) setButtonsShown(own("orionButtons").equals("1"));
+            if (!own("orionHaptics").isEmpty()) inputControlsView.setHapticsOverride(own("orionHaptics").equals("1"));
+            if (winHandler != null) winHandler.setPhoneRumble(phoneRumble());
+            try {
+                if (!own("orionMouseSpeed").isEmpty()) mouseSpeed = Float.parseFloat(own("orionMouseSpeed"));
+                if (!own("orionZoom").isEmpty()) setZoom(Float.parseFloat(own("orionZoom")));
+            } catch (NumberFormatException ignored) {}
+        } finally {
+            restoringLook = false;
+        }
+    }
+
     @Override
     public boolean getFollowsGame() {
-        return preferences.getBoolean("follow_game_resolution", true);
+        return ownFlag("orionFollow", preferences.getBoolean("follow_game_resolution", true));
     }
 
     @Override
     public void setFollowsGame(boolean on) {
-        preferences.edit().putBoolean("follow_game_resolution", on).apply();
-        showDisplayMode();
+        if (!keep("orionFollow", on ? "1" : "0")) preferences.edit().putBoolean("follow_game_resolution", on).apply();
+        showGameArea();
     }
 
     @Override
@@ -1152,9 +1267,9 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
         for (ControlsProfile profile : inputControlsManager.getProfiles(true)) profiles.add(new kotlin.Pair<>(profile.id, profile.getName()));
         ControlsProfile current = inputControlsView.getProfile();
         return new Controls(profiles, current != null ? current.id : null, inputControlsView.isShowTouchscreenControls(),
-                preferences.getBoolean("touchscreen_timeout_enabled", false), preferences.getBoolean("touchscreen_haptics_enabled", false),
+                autoHideControls(), ownFlag("orionHaptics", preferences.getBoolean("touchscreen_haptics_enabled", false)),
                 inputControlsView.isDynamicJoysticks(), !xServer.isMouseDisabled(), xServer.isRelativeMouseMovement(), menuByController(),
-                preferences.getBoolean("hide_touch_with_external_input", true), mouseSpeed);
+                preferences.getBoolean("hide_touch_with_external_input", true), mouseSpeed, phoneRumble());
     }
 
     @Override
@@ -1162,17 +1277,19 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
         ControlsProfile profile = id != null ? inputControlsManager.getProfile(id) : null;
         if (profile != null) showInputControls(profile);
         else hideInputControls();
+        keep("controlsProfile", profile != null ? String.valueOf(profile.id) : "");
     }
 
     @Override
     public void setButtonsShown(boolean shown) {
         inputControlsView.setShowTouchscreenControls(shown);
         inputControlsView.invalidate();
+        keep("orionButtons", shown ? "1" : "0");
     }
 
     @Override
     public void setAutoHide(boolean on) {
-        preferences.edit().putBoolean("touchscreen_timeout_enabled", on).apply();
+        if (!keep("orionAutoHide", on ? "1" : "0")) preferences.edit().putBoolean("touchscreen_timeout_enabled", on).apply();
         startTouchscreenTimeout();
     }
 
@@ -1186,7 +1303,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
     public void setMouseSpeed(float speed) {
         mouseSpeed = speed;
         mouseCarryX = mouseCarryY = 0;
-        preferences.edit().putFloat("mouse_speed", speed).apply();
+        if (!keep("orionMouseSpeed", String.valueOf(speed))) preferences.edit().putFloat("mouse_speed", speed).apply();
     }
 
     @Override
@@ -1194,26 +1311,52 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
         preferences.edit().putBoolean("menu_by_controller", on).apply();
     }
 
+    private boolean menuUp, frameGenPageUp;
+
+    // while the menu is up the GPU is left to it, except on the page that shows what frame generation does
+    private void applyFrameGenPause() {
+        if (xServerView != null) xServerView.nativeSetFrameGenPaused(menuUp && !frameGenPageUp);
+    }
+
+    @Override
+    public void frameGenPageOpen(boolean open) {
+        frameGenPageUp = open;
+        applyFrameGenPause();
+    }
+
+    private boolean phoneRumble() {
+        return ownFlag("orionRumble", true);
+    }
+
+    @Override
+    public void setPhoneRumble(boolean on) {
+        if (winHandler != null) winHandler.setPhoneRumble(on);
+        keep("orionRumble", on ? "1" : "0");
+    }
+
     @Override
     public void setHaptics(boolean on) {
-        preferences.edit().putBoolean("touchscreen_haptics_enabled", on).apply();
+        inputControlsView.setHapticsOverride(on);
+        if (!keep("orionHaptics", on ? "1" : "0")) preferences.edit().putBoolean("touchscreen_haptics_enabled", on).apply();
     }
 
     @Override
     public void setFloatingSticks(boolean on) {
-        preferences.edit().putBoolean("dynamic_joysticks", on).apply();
+        if (!keep("dynamicJoysticks", on ? "1" : "0")) preferences.edit().putBoolean("dynamic_joysticks", on).apply();
         inputControlsView.setDynamicJoysticksOverride(on);
     }
 
     @Override
     public void setTouchMouse(boolean on) {
         xServer.setMouseDisabled(!on);
+        keep("orionTouchMouse", on ? "1" : "0");
     }
 
     @Override
     public void setRelativeMouse(boolean on) {
         isRelativeMouseMovement = on;
         xServer.setRelativeMouseMovement(on);
+        keep("relativeMouse", on ? "1" : "0");
     }
 
     @Override
@@ -1235,6 +1378,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
         stretched = on;
         xServerView.toggleFullscreen();
         touchpadView.toggleFullscreen();
+        if (!restoringLook) keep("fullscreenStretched", on ? "1" : "0");
     }
 
     @Override
@@ -1245,6 +1389,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
     @Override
     public void setZoom(float zoom) {
         xServerView.setMagnifierZoom(zoom);
+        if (!restoringLook) keep("orionZoom", String.valueOf(zoom));
     }
 
     private String colorPreset = "off";
@@ -1263,8 +1408,8 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
             }
             try {
                 String[] fg = shortcut.getExtra("orionFg").split(":");
-                if (fg.length == 5) {
-                    frameGen = new com.orion.emu.ingame.FrameGenSettings(fg[0].equals("1"), Integer.parseInt(fg[1]), Integer.parseInt(fg[2]), Integer.parseInt(fg[3]), fg[4].equals("1"));
+                if (fg.length >= 5) {
+                    frameGen = new com.orion.emu.ingame.FrameGenSettings(fg[0].equals("1"), Integer.parseInt(fg[1]), Integer.parseInt(fg[2]), Integer.parseInt(fg[3]), fg[4].equals("1"), fg.length > 5 ? Integer.parseInt(fg[5]) : 0, fg.length > 6 && fg[6].equals("1"));
                 }
             } catch (NumberFormatException ignored) {}
             try {
@@ -1280,10 +1425,10 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
         }
         showColor();
         xServer.setFpsLimit(fpsLimit);
-        if (BuildConfig.DEBUG && getIntent().hasExtra("orion_fg")) {   // for testing from adb: "enabled:mode:multiplier:target:quality"
+        if (BuildConfig.DEBUG && getIntent().hasExtra("orion_fg")) {   // for testing from adb: "enabled:mode:multiplier:target:quality[:cost[:force]]"
             String[] fg = getIntent().getStringExtra("orion_fg").split(":");
             try {
-                frameGen = new com.orion.emu.ingame.FrameGenSettings(fg[0].equals("1"), Integer.parseInt(fg[1]), Integer.parseInt(fg[2]), Integer.parseInt(fg[3]), fg[4].equals("1"));
+                frameGen = new com.orion.emu.ingame.FrameGenSettings(fg[0].equals("1"), Integer.parseInt(fg[1]), Integer.parseInt(fg[2]), Integer.parseInt(fg[3]), fg[4].equals("1"), fg.length > 5 ? Integer.parseInt(fg[5]) : 0, fg.length > 6 && fg[6].equals("1"));
             } catch (RuntimeException ignored) {}
         }
         if (BuildConfig.DEBUG && getIntent().hasExtra("orion_fps")) {   // for testing from adb: the frame rate limit
@@ -1296,7 +1441,8 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
     }
 
     private void showFrameGen() {
-        xServerView.nativeSetFrameGen(frameGen.getEnabled(), frameGen.getMode(), frameGen.getMultiplier(), frameGen.getTarget(), frameGen.getQuality());
+        if (frameGen.getEnabled()) askForFastestMode();
+        xServerView.nativeSetFrameGen(frameGen.getEnabled(), frameGen.getMode(), frameGen.getMultiplier(), frameGen.getTarget(), frameGen.getQuality(), frameGen.getCost(), frameGen.getForce());
     }
 
     private void showColor() {
@@ -1308,7 +1454,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
         shortcut.putExtra("orionColor", colorPreset + ":" + colorStrength);
         shortcut.putExtra("orionFps", fpsLimit + ":" + fpsLimitChoice);
         shortcut.putExtra("orionPower", String.valueOf(powerPreset));
-        shortcut.putExtra("orionFg", (frameGen.getEnabled() ? "1" : "0") + ":" + frameGen.getMode() + ":" + frameGen.getMultiplier() + ":" + frameGen.getTarget() + ":" + (frameGen.getQuality() ? "1" : "0"));
+        shortcut.putExtra("orionFg", (frameGen.getEnabled() ? "1" : "0") + ":" + frameGen.getMode() + ":" + frameGen.getMultiplier() + ":" + frameGen.getTarget() + ":" + (frameGen.getQuality() ? "1" : "0") + ":" + frameGen.getCost() + ":" + (frameGen.getForce() ? "1" : "0"));
         shortcut.saveData();
     }
 
@@ -1399,7 +1545,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
     @Override
     public com.orion.emu.ingame.FrameGenStats frameGenStats() {
         float[] v = xServerView.nativeFrameGenStats();
-        return new com.orion.emu.ingame.FrameGenStats((int) v[0], v[1], v[2], v[3], v[4]);
+        return new com.orion.emu.ingame.FrameGenStats((int) v[0], v[1], v[2], v[3], v[4], (int) v[5]);
     }
 
     @Override
@@ -1489,6 +1635,8 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
 
     @Override
     public void menuOpened() {
+        menuUp = true;
+        applyFrameGenPause();
         if (inputControlsView != null) inputControlsView.releaseHeld();
         if (winHandler != null) winHandler.releaseControllers();
         if (touchpadView != null) touchpadView.releasePointerCapture();
@@ -1496,6 +1644,8 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
 
     @Override
     public void menuClosed() {
+        menuUp = false;
+        applyFrameGenPause();
         // the game does not stay frozen behind a menu that is gone
         setPaused(false);
         if (touchpadView != null) {
@@ -1527,7 +1677,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
         runOnUiThread(() -> {
             layer.getHud().setLayers(layers);
             layer.getHud().setScaling(() -> xServerView != null ? xServerView.nativeFilterState() : 0);
-            layer.getHud().setFrameGen(() -> xServerView != null ? xServerView.nativeFrameGenStats() : new float[5]);
+            layer.getHud().setFrameGen(() -> xServerView != null ? xServerView.nativeFrameGenStats() : new float[6]);
             layer.getHud().setGpu(gpu != null ? gpu : "");
             layer.getHud().setResolution(size);
         });
@@ -1561,12 +1711,14 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
             String dxmlWrapper = "dxml-" + DXMLPolicy.versionFor(this, dxwrapperConfig.get("dxmlVersion", DefaultVersion.DXML), wineInfo.isArm64EC());
             // DXML runs with passthrough on, which VKD3D cannot use: it is never paired with DXML (Direct3D 12 comes with our own DX12 later). Wine's own d3d12 stays in place.
             String vkd3dWrapper = "vkd3d-None";
-            String ddrawrapper = dxwrapperConfig.get("ddrawrapper");
+            String ddrawrapper = dxwrapperConfig.get("ddrawrapper", Container.DEFAULT_DDRAWRAPPER);
             dxwrapper = dxmlWrapper + ";" + vkd3dWrapper + ";" + ddrawrapper;
         } else if (dxwrapper.contains("dxvk")) {
             String dxvkWrapper = "dxvk-" + dxwrapperConfig.get("version");
-            String vkd3dWrapper = "vkd3d-" + dxwrapperConfig.get("vkd3dVersion");
-            String ddrawrapper = dxwrapperConfig.get("ddrawrapper");
+            // a game or container saved before these existed has no such entry: the defaults stand in
+            String vkd3dVersion = dxwrapperConfig.get("vkd3dVersion");
+            String vkd3dWrapper = "vkd3d-" + (vkd3dVersion.isEmpty() ? DefaultVersion.VKD3D : vkd3dVersion);
+            String ddrawrapper = dxwrapperConfig.get("ddrawrapper", Container.DEFAULT_DDRAWRAPPER);
             dxwrapper = dxvkWrapper + ";" + vkd3dWrapper + ";" + ddrawrapper;
         }
 
@@ -1790,6 +1942,14 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
         FrameLayout rootView = findViewById(R.id.FLXServerDisplay);
         xServerView = new XServerView(this, xServer);
         xServerView.setCursorVisible(false);
+        // how much enlarging gains depends on the display's shape, which a turn of the phone changes
+        xServerView.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+            if (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop) {
+                try (XLock lock = xServer.lock(XServer.Lockable.WINDOW_MANAGER)) {
+                    followGameArea(0);
+                }
+            }
+        });
 
         if (shortcut != null) {
             xServerView.setUnviewableWMClass("explorer.exe");
@@ -1834,7 +1994,9 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
 
         if (shouldStretch) {
             // Toggle fullscreen mode based on the final decision
+            restoringLook = true;
             setStretched(true);
+            restoringLook = false;
         }
         restoreLook();
 
@@ -1854,6 +2016,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
 
             String dynamicJoysticks = shortcut.getExtra("dynamicJoysticks", "");
             if (inputControlsView != null && !dynamicJoysticks.isEmpty()) inputControlsView.setDynamicJoysticksOverride(dynamicJoysticks.equals("1"));
+            restoreMenuChoices();
         }
 
         AppUtils.observeSoftKeyboardVisibility(findViewById(R.id.GameRoot), xServerView::setScreenOffsetYRelativeToCursor);
@@ -1890,7 +2053,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
     }
 
     private void startTouchscreenTimeout() {
-        boolean isTimeoutEnabled = preferences.getBoolean("touchscreen_timeout_enabled", false);
+        boolean isTimeoutEnabled = autoHideControls();
 
         if (isTimeoutEnabled) {
             // Show controls initially and set up touch event listeners
@@ -2210,9 +2373,11 @@ public class XServerDisplayActivity extends AppCompatActivity implements GameSes
         if (dxwrapper.contains("dxvk") || dxml) {
             Log.d(TAG, "Extracting " + (dxml ? "DXML" : "DXVK") + " wrapper files, version: " + dxwrapper);
 
-            String dxvkWrapper = dxwrapper.split(";")[0];
-            String vkd3dWrapper = dxwrapper.split(";")[1];
-            String ddrawrapper = dxwrapper.split(";")[2];
+            // split keeps empty parts: a setting that was never stored leaves its part empty, and must not take the others with it
+            String[] wrapperParts = dxwrapper.split(";", -1);
+            String dxvkWrapper = wrapperParts[0];
+            String vkd3dWrapper = wrapperParts.length > 1 && !wrapperParts[1].isEmpty() ? wrapperParts[1] : "vkd3d-" + DefaultVersion.VKD3D;
+            String ddrawrapper = wrapperParts.length > 2 && !wrapperParts[2].isEmpty() ? wrapperParts[2] : Container.DEFAULT_DDRAWRAPPER;
 
             // Direct3D 10 is d3d10core.dll for DXML and DXVK 2.x; d3d10.dll and d3d10_1.dll are Wine's own then (DXVK 1.x brings others, whose leftovers would not find our d3d10core)
             restoreOriginalDllFiles(new String[]{"d3d10.dll", "d3d10_1.dll"});

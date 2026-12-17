@@ -80,7 +80,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.orion.emu.i18n.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -120,7 +120,7 @@ import kotlinx.coroutines.delay
 
 /** A page that has a [parent] goes back to it, the others to the main page. */
 enum class Page(val title: String, val parent: Page? = null) {
-    MAIN(""), CONTROLS("Input controls"), HUD("Orion HUD"), SCREEN("Display"), COLOUR("Colour", SCREEN), FRAMES("Frame rate", SCREEN), POWER("Power", SCREEN), FRAMEGEN("Frame generation", SCREEN), TASKS("Task Manager"), FRIENDS("Friends"), LOGS("Logs")
+    MAIN(""), CONTROLS("Input controls"), HUD("Orion HUD"), SCREEN("Display"), COLOUR("Colour", SCREEN), FRAMES("Frame rate", SCREEN), POWER("Power", SCREEN), FRAMEGEN("Orion FG", SCREEN), TASKS("Task Manager"), FRIENDS("Friends"), LOGS("Logs")
 }
 
 /** What the menu asks of the layer that holds it. */
@@ -402,6 +402,7 @@ private fun ControlsPage(session: GameSession, actions: MenuActions) {
             SwitchRow("Vibrate on press", Icons.Vibrate, controls.haptics) { then { session.setHaptics(it) } }
             SwitchRow("Floating sticks", Icons.Stick, controls.floatingSticks) { then { session.setFloatingSticks(it) } }
         }
+        SwitchRow("Game vibration", Icons.Vibrate, controls.phoneRumble, detail = "The game's rumble, felt through this phone") { then { session.setPhoneRumble(it) } }
         SwitchRow("Touch moves the mouse", Icons.Pointer, controls.touchMouse) { then { session.setTouchMouse(it) } }
         SwitchRow("Relative mouse", Icons.Mouse, controls.relativeMouse, detail = "For games that turn the camera with the mouse") { then { session.setRelativeMouse(it) } }
     }
@@ -486,7 +487,7 @@ private fun ScreenPage(session: GameSession, actions: MenuActions) {
     var follows by remember { mutableStateOf(session.followsGame) }
     var zoom by remember { mutableStateOf(session.zoom) }
     SettingsGroup(null) {
-        SwitchRow("Enlarge to the game's resolution", Icons.Stretch, follows, detail = "A game that picks a lower one fills the screen") {
+        SwitchRow("Enlarge to the game", Icons.Stretch, follows, detail = "A windowed game, or one that picks a lower resolution, fills the screen") {
             follows = it
             session.followsGame = it
         }
@@ -505,7 +506,7 @@ private fun ScreenPage(session: GameSession, actions: MenuActions) {
         SettingRow("Colour", Modifier.padReturn(Page.COLOUR.name), icon = Icons.Palette, value = preset?.let { "${it.label} ${session.colorStrength} %" } ?: "Off", onClick = { open(Page.COLOUR) })
         SettingRow("Frame rate", Modifier.padReturn(Page.FRAMES.name), icon = Icons.Timer, value = if (session.fpsLimit > 0) "${session.fpsLimit} FPS" else "No limit", onClick = { open(Page.FRAMES) })
         SettingRow("Power", Modifier.padReturn(Page.POWER.name), icon = Icons.Sun, value = session.power.state().let { st -> if (st.goalMinutes > 0) "Play for ${duration(st.goalMinutes)}" else PowerPlan.NAMES.getOrNull(st.preset) }, onClick = { open(Page.POWER) })
-        SettingRow("Frame generation", Modifier.padReturn(Page.FRAMEGEN.name), icon = Icons.Bolt, value = session.frameGen.let { if (it.enabled) "On" else "Off" }, onClick = { open(Page.FRAMEGEN) })
+        SettingRow("Orion FG", Modifier.padReturn(Page.FRAMEGEN.name), icon = Icons.Bolt, value = session.frameGen.let { if (it.enabled) "On" else "Off" }, onClick = { open(Page.FRAMEGEN) })
     }
     Label("Magnifier")
     Segmented(ZOOMS.map { it.first }, nearest(ZOOMS, zoom), Modifier.fillMaxWidth()) {
@@ -544,6 +545,10 @@ private val FRAME_CHOICES = listOf(30, 45, 60, 90, 120)
 private fun FrameGenPage(session: GameSession) {
     var fg by remember { mutableStateOf(session.frameGen) }
     var stats by remember { mutableStateOf(session.frameGenStats()) }
+    DisposableEffect(Unit) {
+        session.frameGenPageOpen(true)
+        onDispose { session.frameGenPageOpen(false) }
+    }
     fun change(next: FrameGenSettings) {
         fg = next
         session.frameGen = next
@@ -555,9 +560,9 @@ private fun FrameGenPage(session: GameSession) {
         }
     }
     SettingsGroup(null) {
-        SwitchRow("Frame generation", Icons.Bolt, fg.enabled, detail = "Makes frames between the game's own, on the GPU") { change(fg.copy(enabled = it)) }
+        SwitchRow("Orion FG", Icons.Bolt, fg.enabled, detail = "Frame generation: makes frames between the game's own, on the GPU") { change(fg.copy(enabled = it)) }
     }
-    if (stats.state == 3) {
+    if (stats.state == 3 || stats.state == 4) {
         Text(session.frameGenReason().ifEmpty { "Not available on this phone" }, color = InkSoft, style = MaterialTheme.typography.bodySmall)
     }
     if (fg.enabled) {
@@ -573,17 +578,35 @@ private fun FrameGenPage(session: GameSession) {
         }
         if (fg.mode == 0) Text("Uses as many as your screen can show, up to 4×", color = InkSoft, style = MaterialTheme.typography.bodySmall)
         if (fg.mode == 2) {
+            Text("Without Force: never more than 4× the game's own frame rate, nor what your screen can show", color = InkSoft, style = MaterialTheme.typography.bodySmall)
             LabelledSlider("Target frame rate", "${fg.target} FPS", (fg.target - 30) / 150f, 0f..1f) { change(fg.copy(target = 30 + (it * 30).roundToInt() * 5)) }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(60, 90, 120, 144).forEach { Pick("$it", fg.target == it, Modifier.weight(1f)) { change(fg.copy(target = it)) } }
             }
         }
+        SwitchRow("Force the setting", Icons.Bolt, fg.force, detail = if (fg.mode == 2) "Keep aiming at the target frame rate even when the GPU is too busy for it (it may stutter or slow the game)" else "Keep this many frames even when the GPU is too busy for it (it may stutter or slow the game)") { change(fg.copy(force = it)) }
         Label("Engine")
         Segmented(listOf("Balanced", "Quality"), if (fg.quality) 1 else 0, Modifier.fillMaxWidth()) { change(fg.copy(quality = it == 1)) }
         Text(if (fg.quality) "More careful where things cross, and costs the GPU more (about 40 % more on a Snapdragon 888)" else "Lighter on the GPU: the right one for most games", color = InkSoft, style = MaterialTheme.typography.bodySmall)
+        if (!fg.quality) {
+            Label("GPU cost of a generated frame")
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf("Auto", "Full", "Mid", "Fast").forEachIndexed { i, name -> Pick(name, fg.cost == i, Modifier.weight(1f)) { change(fg.copy(cost = i)) } }
+            }
+            val tierNames = listOf("full", "mid", "fast")
+            val now = tierNames.getOrElse(stats.tier) { "" }
+            Text(when (fg.cost) {
+                0 -> "The app picks for this GPU and changes it while you play when the GPU is too busy" + (if (stats.state == 2 && now.isNotEmpty()) " (now: $now)" else "")
+                1 -> "Best picture, most GPU time (about 7 to 10 ms on a Mali-G615 at 720p ×2)"
+                2 -> "Slightly less sharp where things move, about half the GPU time (about 6 ms on a Mali-G615 at 720p ×2)"
+                else -> "Least GPU time, a little softer in fast motion (about 2.7 ms on a Mali-G615 at 720p ×2)"
+            }, color = InkSoft, style = MaterialTheme.typography.bodySmall)
+        }
+        val gameFps = "%.0f".format(stats.gameFps)
         val line = when (stats.state) {
-            2 -> "Game %.0f FPS  →  shown %.0f FPS  (%.1f×, %.1f ms a frame)".format(stats.gameFps, stats.shownFps, stats.multiplier, stats.ms)
-            1 -> if (stats.gameFps > 0) "Game %.0f FPS: not generating (too slow, too fast or paused)".format(stats.gameFps) else "Waiting for the game's frames"
+            2 -> "Game $gameFps FPS  →  shown ${"%.0f".format(stats.shownFps)} FPS  (${"%.1f".format(stats.multiplier)}×, ${"%.1f".format(stats.ms)} ms a frame)"
+            1 -> if (stats.gameFps > 0) "Game $gameFps FPS: not generating (too slow, too fast or paused)" else "Waiting for the game's frames"
+            4 -> "Game $gameFps FPS: paused for a while, the GPU is too busy for generated frames at this pace. It tries again by itself; Force the setting keeps it on"
             else -> ""
         }
         if (line.isNotEmpty()) Text(line, color = InkSoft, style = MaterialTheme.typography.bodySmall)
@@ -631,9 +654,10 @@ private fun PowerPage(session: GameSession) {
         SettingRow("Power now", icon = Icons.Bolt, value = when {
             state.charging -> "Charging"
             watts != null -> "%.1f W".format(Locale.US, watts)
+            state.unavailable -> "Not given by this phone"
             else -> "Measuring"
-        }, trailing = {})
-        state.sessionWatts?.let { SettingRow("This session", icon = Icons.Timer, value = "%.1f W on average".format(Locale.US, it), trailing = {}) }
+        }, detail = if (watts == null && state.unavailable) "Android does not give this app the battery's current here, so the draw cannot be shown" else null, trailing = {})
+        state.sessionWatts?.let { SettingRow("This session", icon = Icons.Timer, value = "${"%.1f".format(Locale.US, it)} W on average", trailing = {}) }
         state.minutesLeft?.let { SettingRow("Battery lasts", icon = Icons.Sun, value = "about ${duration(it)} at this draw", detail = state.percent?.let { p -> "$p % left" }, trailing = {}) }
     }
     Label("Battery target")

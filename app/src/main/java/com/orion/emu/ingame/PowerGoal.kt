@@ -1,13 +1,10 @@
 package com.orion.emu.ingame
 
 import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
-import android.os.BatteryManager
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import com.orion.emu.hud.DeviceReadings
+import com.orion.emu.hud.BatteryPower
 
 /**
  * What the battery gives while a game runs, the power preset (Battery, Balanced, Max: a frame rate limit and the range the goal may move it in) and the
@@ -39,10 +36,13 @@ class PowerGoal(context: Context, private val host: Host) {
         /** The limit the goal holds now (0 none yet). */
         val cap: Int,
         val note: String,
+        /** The phone gave no draw in a while of trying (not charging): there is nothing to wait for. */
+        val unavailable: Boolean = false,
     )
 
     private val app = context.applicationContext
-    private val battery = app.getSystemService(BatteryManager::class.java)
+    private val power = BatteryPower(app)
+    private var misses = 0
     private val ui = Handler(Looper.getMainLooper())
 
     private val recent = FloatArray(RECENT)
@@ -133,6 +133,7 @@ class PowerGoal(context: Context, private val host: Host) {
             goalLeftMinutes = Math.ceil(left / 60_000.0).toInt(),
             cap = cap,
             note = note,
+            unavailable = !charging && watts.isNaN() && misses >= GIVE_UP_SAMPLES,
         )
     }
 
@@ -147,22 +148,21 @@ class PowerGoal(context: Context, private val host: Host) {
     private fun leftMs(): Long = if (goal <= 0) 0 else (goal * 60_000L - (SystemClock.elapsedRealtime() - goalFrom)).coerceAtLeast(0)
 
     private fun sample() {
-        val status: Intent? = app.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-        val millivolts = status?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0) ?: 0
-        val level = status?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
-        val scale = status?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
-        percent = if (level >= 0 && scale > 0) level * 100 / scale else percent
-        val nowCharging = (status?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) != 0
-        if (nowCharging != charging) recentCount = 0
-        charging = nowCharging
-        whLeft = PowerPlan.energyWh(battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER), millivolts)
-        val w = if (charging) null else DeviceReadings.watts(battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW), millivolts)
+        val reading = power.read()
+        percent = reading.percent ?: percent
+        if (reading.charging != charging) recentCount = 0
+        charging = reading.charging
+        whLeft = reading.whLeft ?: Double.NaN
+        val w = reading.watts
         watts = w ?: Float.NaN
         if (w != null) {
+            misses = 0
             if (recentCount == RECENT) System.arraycopy(recent, 1, recent, 0, RECENT - 1) else recentCount++
             recent[recentCount - 1] = w
             sessionSum += w
             sessionCount++
+        } else if (!charging) {
+            misses++
         }
     }
 
@@ -181,7 +181,11 @@ class PowerGoal(context: Context, private val host: Host) {
             return
         }
         if (recentCount < RECENT / 2 || whLeft.isNaN()) {
-            note = if (whLeft.isNaN()) "This phone does not tell how much energy is left" else "Measuring the draw"
+            note = when {
+                whLeft.isNaN() -> "This phone does not tell how much energy is left"
+                misses >= GIVE_UP_SAMPLES -> "This phone does not tell what the battery gives, so the goal cannot steer"
+                else -> "Measuring the draw"
+            }
             return
         }
         val average = recent.take(recentCount).average().toFloat()
@@ -205,5 +209,6 @@ class PowerGoal(context: Context, private val host: Host) {
         const val SAMPLE_MS = 2_000L
         const val STEP_TICKS = 10      // a step every 20 seconds
         const val RECENT = 10          // the draw of the last 20 seconds
+        const val GIVE_UP_SAMPLES = 15 // 30 seconds without a reading: the phone does not give one
     }
 }

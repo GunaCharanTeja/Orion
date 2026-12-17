@@ -4,8 +4,12 @@
 #include <unistd.h>
 
 #include <algorithm>
+#include <cstdio>
 #include <cstring>
+#include <sys/stat.h>
 #include <vector>
+
+#include "fg_pacing.hpp"
 
 #define FG_LOG(...) __android_log_print(ANDROID_LOG_INFO, "FrameGen", __VA_ARGS__)
 
@@ -83,7 +87,72 @@ bool FrameGen::openVulkan() {
         if (vkCreateSemaphore(device.device, &semInfo, nullptr, &glDone) != VK_SUCCESS) gpuSync = false;
     }
     FG_LOG("GPU-side hand-offs between GL and Vulkan: %s", gpuSync ? "on" : "off (the CPU waits)");
+    openCache();
+    // a GPU known to be slow starts at a cheaper tier (the Quality engine has none)
+    if (!quality && !tierChosen && wantTier < fgpace::startTier(device.name))
+        wantTier = fgpace::startTier(device.name);
     return createEngine();
+}
+
+// The pipeline cache: Mali and Adreno compile the engine's ~15 compute shaders when a pipeline is made (hundreds of milliseconds in all, a visible
+// hitch on every start of generation and every change of cost tier). The driver validates the data against its own build and device, so a file from
+// another driver is simply ignored.
+void FrameGen::openCache() {
+    cachePath.clear();
+    cacheBytes = 0;
+    char name[256] = {0};
+    if (FILE *f = fopen("/proc/self/cmdline", "r")) {
+        size_t n = fread(name, 1, sizeof name - 1, f);
+        name[n] = 0;
+        fclose(f);
+    }
+    if (char *colon = strchr(name, ':')) *colon = 0;      // a service process: the package is before the colon
+    if (!strchr(name, '.')) return;                       // not a package name (a test program)
+    std::string dir = std::string("/data/data/") + name + "/cache";
+    mkdir(dir.c_str(), 0700);
+    dir += "/orion-fg";
+    mkdir(dir.c_str(), 0700);
+    cachePath = dir + "/pipelines.bin";
+    std::vector<char> data;
+    if (FILE *f = fopen(cachePath.c_str(), "rb")) {
+        fseek(f, 0, SEEK_END);
+        long size = ftell(f);
+        fseek(f, 0, SEEK_SET);
+        if (size > 0 && size <= (16L << 20)) {
+            data.resize((size_t) size);
+            if (fread(data.data(), 1, data.size(), f) != data.size()) data.clear();
+        }
+        fclose(f);
+    }
+    VkPipelineCacheCreateInfo info{VK_STRUCTURE_TYPE_PIPELINE_CACHE_CREATE_INFO};
+    info.initialDataSize = data.size();
+    info.pInitialData = data.empty() ? nullptr : data.data();
+    if (vkCreatePipelineCache(device.device, &info, nullptr, &pipelineCache) != VK_SUCCESS && !data.empty()) {
+        info.initialDataSize = 0;
+        info.pInitialData = nullptr;
+        if (vkCreatePipelineCache(device.device, &info, nullptr, &pipelineCache) != VK_SUCCESS) pipelineCache = VK_NULL_HANDLE;
+    }
+    cacheBytes = data.size();
+    FG_LOG("pipeline cache: %s, %zu bytes read", pipelineCache ? "on" : "off", data.size());
+}
+
+void FrameGen::saveCache() {
+    if (!pipelineCache || cachePath.empty()) return;
+    size_t size = 0;
+    if (vkGetPipelineCacheData(device.device, pipelineCache, &size, nullptr) != VK_SUCCESS || size == 0 || size == cacheBytes || size > (16u << 20)) return;
+    std::vector<char> data(size);
+    if (vkGetPipelineCacheData(device.device, pipelineCache, &size, data.data()) != VK_SUCCESS) return;
+    const std::string tmp = cachePath + ".tmp";
+    FILE *f = fopen(tmp.c_str(), "wb");
+    if (!f) return;
+    const bool ok = fwrite(data.data(), 1, size, f) == size;
+    fclose(f);
+    if (ok && rename(tmp.c_str(), cachePath.c_str()) == 0) {
+        cacheBytes = size;
+        FG_LOG("pipeline cache: %zu bytes written", size);
+    } else {
+        remove(tmp.c_str());
+    }
 }
 
 bool FrameGen::createEngine() {
@@ -92,10 +161,14 @@ bool FrameGen::createEngine() {
     info.vulkan.physical_device = device.physical;
     info.vulkan.device = device.device;
     info.vulkan.get_instance_proc_addr = vkGetInstanceProcAddr;
+    info.vulkan.pipeline_cache = pipelineCache;
     info.mode = quality ? zerofg::Mode::kZero : zerofg::Mode::kReallyZero;
     info.backend = device.backend;
     info.capabilities = device.capabilities;
     info.frame_context_count = kOutputs + 1;    // one more than the most phases of a pair
+    // cost tiers: the dense-flow engine gives up a little picture for GPU time (zerofg.h DfOption; the lab put it at -0.1 dB or less on real footage)
+    static const uint32_t tierOptions[3] = { 0, zerofg::kDfCoarseFlow | zerofg::kDfTwoSteps, zerofg::kDfFast };
+    info.df_options = tierOptions[std::clamp(wantTier, 0, 2)];
     zerofg::Status status = zerofg::Status::kSuccess;
     engine = zerofg::Interpolator::Create(info, &status);
     if (!engine) {
@@ -112,7 +185,9 @@ bool FrameGen::createEngine() {
         }
     }
     engineQuality = quality;
-    FG_LOG("engine: %s, %s forms", engineName(), backendName());
+    engineTier = wantTier;
+    saveCache();
+    FG_LOG("engine: %s, tier %d, %s forms, %s precision", engineName(), engineTier, backendName(), engine->HalfPrecision() ? "half" : "float");
     return true;
 }
 
@@ -240,9 +315,19 @@ void FrameGen::destroySized() {
         o.submitted = o.timed = false;
         o.ms = 0;
     }
+    width = height = 0;
+    resetPairs();
+}
+
+void FrameGen::resetPairs() {
+    for (Output &o : outputs) {
+        if (o.syncFd >= 0) close(o.syncFd);
+        o.syncFd = -1;
+        o.submitted = o.timed = false;
+        o.ms = 0;
+    }
     if (lastDoneFd >= 0) close(lastDoneFd);
     lastDoneFd = -1;
-    width = height = 0;
     haveNewest = havePair = false;
     cutPending = true;
 }
@@ -264,22 +349,36 @@ bool FrameGen::resize(int w, int h) {
     return true;
 }
 
-bool FrameGen::prepare(EGLDisplay eglDisplay, int w, int h, bool wantQuality) {
+bool FrameGen::prepare(EGLDisplay eglDisplay, int w, int h, bool wantQuality, int tier, bool tierFixed) {
     if (broken) return false;
     display = eglDisplay;
     quality = wantQuality;
+    wantTier = tier;
+    tierChosen = tierFixed;
     if (!vulkanReady) {
         vulkanReady = true;
         if (!openVulkan()) return false;
     }
-    if (quality != engineQuality) {
+    if (quality != engineQuality || (engineTier != wantTier && vulkanReady && engine)) {
         // the other engine: a new one, and its working resources are made again by the resize below
         vkDeviceWaitIdle(device.device);
         engine.reset();
         if (!createEngine()) return false;
-        FG_LOG("engine changed to %s", engineName());
-        width = height = 0;
+        FG_LOG("engine changed to %s, tier %d", engineName(), engineTier);
+        if (width > 0 && width == w && height == h) {
+            // the shared frames do not depend on the engine: only its own working images are made again, and the pair in flight is dropped
+            resetPairs();
+            if (engine->Resize((uint32_t) w, (uint32_t) h, kFormat, kFormat) != zerofg::Status::kSuccess) {
+                destroySized();
+                fail("the engine could not be resized");
+                return false;
+            }
+        } else {
+            width = height = 0;
+        }
     }
+    // the engine makes the pipelines of the other phases (x3, x4) when they are first used: the cache is written once they have been
+    if (++prepared == 240) saveCache();
     if (w != width || h != height) {
         if (!resize(w, h)) {
             destroySized();
@@ -482,6 +581,7 @@ void FrameGen::dropOutputs(int from) {
 
 void FrameGen::destroy() {
     if (device.device != VK_NULL_HANDLE) vkDeviceWaitIdle(device.device);
+    saveCache();
     engine.reset();
     destroySized();
     if (device.device != VK_NULL_HANDLE) {
@@ -495,7 +595,9 @@ void FrameGen::destroy() {
         if (glDone) vkDestroySemaphore(device.device, glDone, nullptr);
         if (timestamps) vkDestroyQueryPool(device.device, timestamps, nullptr);
         if (pool) vkDestroyCommandPool(device.device, pool, nullptr);
+        if (pipelineCache) vkDestroyPipelineCache(device.device, pipelineCache, nullptr);
     }
+    pipelineCache = VK_NULL_HANDLE;
     glDone = VK_NULL_HANDLE;
     timestamps = VK_NULL_HANDLE;
     pool = VK_NULL_HANDLE;

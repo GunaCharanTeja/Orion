@@ -741,7 +741,7 @@ class Rc7Context final : public AlgorithmContext {
     cpi.stage.pName = "main";
     cpi.stage.pSpecializationInfo = &spec_info;
     cpi.layout = pipe == kCrop ? crop_layout_ : layout_;
-    const VkResult result = dispatch_.create_compute_pipelines(vulkan_.device, VK_NULL_HANDLE, 1, &cpi, vulkan_.allocator, &pipelines_[pipe]);
+    const VkResult result = dispatch_.create_compute_pipelines(vulkan_.device, vulkan_.pipeline_cache, 1, &cpi, vulkan_.allocator, &pipelines_[pipe]);
     dispatch_.destroy_shader_module(vulkan_.device, module, vulkan_.allocator);
     return result == VK_SUCCESS;
   }

@@ -14,6 +14,11 @@
 #include "df_final_phase.h"
 #include "df_clean_t.h"
 #include "df_patch_q8.h"
+#include "df_final_h.h"
+#include "df_final_phase_h.h"
+#include "df_final_lite.h"
+#include "df_cam_fast.h"
+#include "df_patch_q8_fast.h"
 #include "rc7_half.h"
 #include "rc7_quarter.h"
 #include "rc7_flist.h"
@@ -81,6 +86,11 @@ static const ZeroFgShader kZeroFgShaders[] = {
     {"df_final_phase", zerofg_df_final_phase_spv, sizeof(zerofg_df_final_phase_spv) / 4},
     {"df_clean_t", zerofg_df_clean_t_spv, sizeof(zerofg_df_clean_t_spv) / 4},
     {"df_patch_q8", zerofg_df_patch_q8_spv, sizeof(zerofg_df_patch_q8_spv) / 4},
+    {"df_final_h", zerofg_df_final_h_spv, sizeof(zerofg_df_final_h_spv) / 4},
+    {"df_final_phase_h", zerofg_df_final_phase_h_spv, sizeof(zerofg_df_final_phase_h_spv) / 4},
+    {"df_final_lite", zerofg_df_final_lite_spv, sizeof(zerofg_df_final_lite_spv) / 4},
+    {"df_cam_fast", zerofg_df_cam_fast_spv, sizeof(zerofg_df_cam_fast_spv) / 4},
+    {"df_patch_q8_fast", zerofg_df_patch_q8_fast_spv, sizeof(zerofg_df_patch_q8_fast_spv) / 4},
     {"rc7_half", zerofg_rc7_half_spv, sizeof(zerofg_rc7_half_spv) / 4},
     {"rc7_quarter", zerofg_rc7_quarter_spv, sizeof(zerofg_rc7_quarter_spv) / 4},
     {"rc7_flist", zerofg_rc7_flist_spv, sizeof(zerofg_rc7_flist_spv) / 4},

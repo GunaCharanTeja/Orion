@@ -52,7 +52,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.orion.emu.i18n.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -323,10 +323,11 @@ private fun Featured(game: Game, tall: Dp, modifier: Modifier, playable: Boolean
             Column(Modifier.weight(1f)) {
                 TitleArt(game, Modifier.height(if (screen.roomy) 108.dp else if (screen.shallow) 62.dp else 76.dp).fillMaxWidth(0.8f))
                 // beside the button there is room for two short lines, not for one long one broken anywhere
-                val played = playedText(game)?.replace(" · ", "\n")
+                // translated first, as a whole, and only then broken into its two lines
+                val played = playedText(game)?.let { com.orion.emu.i18n.Tr.t(it).replace(" · ", "\n") }
                 if (played != null) Text(
                     played, Modifier.padding(top = 8.dp), color = InkSoft,
-                    style = MaterialTheme.typography.bodySmall.copy(shadow = Halo), maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.bodySmall.copy(shadow = Halo), maxLines = 3, overflow = TextOverflow.Ellipsis,
                 )
             }
             Spacer(Modifier.width(12.dp))

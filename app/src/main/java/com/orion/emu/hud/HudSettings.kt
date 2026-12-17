@@ -10,7 +10,7 @@ enum class HudItem(val key: String, val label: String, val usual: Boolean = true
     FRAMETIME("frametime", "Frame time"),
     API("api", "Graphics API"),
     UPSCALER("upscaler", "Upscaler"),
-    FRAMEGEN("framegen", "Frame generation"),
+    FRAMEGEN("framegen", "Orion FG"),
     GPU("gpu", "GPU load"),
     GPU_CLOCK("gpuclock", "GPU clock"),
     CPU("cpu", "CPU load"),

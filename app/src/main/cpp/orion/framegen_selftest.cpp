@@ -6,12 +6,14 @@
 #include <jni.h>
 #include <android/log.h>
 #include <vulkan/vulkan.h>
+#include <zerofg/pass_timing.h>
 #include <zerofg/zerofg.h>
 #include <algorithm>
 #include <cmath>
 #include <cstdarg>
 #include <cstdio>
 #include <cstring>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -19,7 +21,7 @@ namespace {
 
 void say(std::string &out, const char *format, ...) __attribute__((format(printf, 2, 3)));
 void say(std::string &out, const char *format, ...) {
-    char buffer[400];
+    char buffer[1200];
     va_list args;
     va_start(args, format);
     vsnprintf(buffer, sizeof buffer, format, args);
@@ -65,6 +67,9 @@ struct Gpu {
     float timestampPeriod = 1;
     uint32_t effectiveApi = VK_API_VERSION_1_0;
     bool sync2 = false;
+    bool half = false;       // shaderFloat16 is on (the engine's half-precision forms can run)
+    uint32_t vendor = 0;
+    char name[VK_MAX_PHYSICAL_DEVICE_NAME_SIZE] = {0};
 };
 
 struct Picture {
@@ -156,6 +161,8 @@ bool openGpu(Gpu &gpu, bool wantSync2, std::string &out) {
     VkPhysicalDeviceProperties props;
     vkGetPhysicalDeviceProperties(gpu.physical, &props);
     gpu.timestampPeriod = props.limits.timestampPeriod;
+    gpu.vendor = props.vendorID;
+    snprintf(gpu.name, sizeof gpu.name, "%s", props.deviceName);
     gpu.effectiveApi = std::min(app.apiVersion, props.apiVersion);
     vkGetPhysicalDeviceMemoryProperties(gpu.physical, &gpu.memory);
 
@@ -171,24 +178,38 @@ bool openGpu(Gpu &gpu, bool wantSync2, std::string &out) {
     std::vector<VkExtensionProperties> extensions(extensionCount);
     vkEnumerateDeviceExtensionProperties(gpu.physical, nullptr, &extensionCount, extensions.data());
     bool hasSync2Extension = false;
-    for (auto &e : extensions) if (!strcmp(e.extensionName, "VK_KHR_synchronization2")) hasSync2Extension = true;
+    bool hasF16Extension = false;
+    for (auto &e : extensions) {
+        if (!strcmp(e.extensionName, "VK_KHR_synchronization2")) hasSync2Extension = true;
+        if (!strcmp(e.extensionName, "VK_KHR_shader_float16_int8")) hasF16Extension = true;
+    }
 
     VkPhysicalDeviceSynchronization2Features sync2{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SYNCHRONIZATION_2_FEATURES};
+    VkPhysicalDeviceShaderFloat16Int8Features f16{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_FLOAT16_INT8_FEATURES};
     VkPhysicalDeviceFeatures2 features{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2};
     features.pNext = &sync2;
+    sync2.pNext = &f16;
     auto getFeatures2 = (PFN_vkGetPhysicalDeviceFeatures2) vkGetInstanceProcAddr(gpu.instance, "vkGetPhysicalDeviceFeatures2");
-    if (hasSync2Extension && getFeatures2) getFeatures2(gpu.physical, &features);
+    if (getFeatures2 && (hasSync2Extension || hasF16Extension || gpu.effectiveApi >= VK_API_VERSION_1_2)) getFeatures2(gpu.physical, &features);
     VkPhysicalDeviceFeatures supported;
     vkGetPhysicalDeviceFeatures(gpu.physical, &supported);
     if (!supported.shaderStorageImageExtendedFormats) { say(out, "  the GPU has no extended storage image formats"); return false; }
 
     gpu.sync2 = wantSync2 && hasSync2Extension && sync2.synchronization2;
+    gpu.half = f16.shaderFloat16 && (hasF16Extension || gpu.effectiveApi >= VK_API_VERSION_1_2);
     VkPhysicalDeviceSynchronization2Features enable{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SYNCHRONIZATION_2_FEATURES};
     enable.synchronization2 = VK_TRUE;
+    VkPhysicalDeviceShaderFloat16Int8Features enableHalf{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_FLOAT16_INT8_FEATURES};
+    enableHalf.shaderFloat16 = VK_TRUE;
     VkPhysicalDeviceFeatures2 enabled{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2};
     enabled.features.shaderStorageImageExtendedFormats = VK_TRUE;
-    if (gpu.sync2) enabled.pNext = &enable;
-    const char *names[] = {"VK_KHR_synchronization2"};
+    const void *chain = nullptr;
+    if (gpu.half) { enableHalf.pNext = (void *) chain; chain = &enableHalf; }
+    if (gpu.sync2) { enable.pNext = (void *) chain; chain = &enable; }
+    enabled.pNext = (void *) chain;
+    std::vector<const char *> names;
+    if (gpu.sync2) names.push_back("VK_KHR_synchronization2");
+    if (gpu.half && gpu.effectiveApi < VK_API_VERSION_1_2) names.push_back("VK_KHR_shader_float16_int8");
     float priority = 1;
     VkDeviceQueueCreateInfo queue{VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO};
     queue.queueFamilyIndex = gpu.family;
@@ -198,7 +219,8 @@ bool openGpu(Gpu &gpu, bool wantSync2, std::string &out) {
     device.pNext = &enabled;
     device.queueCreateInfoCount = 1;
     device.pQueueCreateInfos = &queue;
-    if (gpu.sync2) { device.enabledExtensionCount = 1; device.ppEnabledExtensionNames = names; }
+    device.enabledExtensionCount = (uint32_t) names.size();
+    device.ppEnabledExtensionNames = names.empty() ? nullptr : names.data();
     if (vkCreateDevice(gpu.physical, &device, nullptr, &gpu.device) != VK_SUCCESS) { say(out, "  could not create a device"); return false; }
     vkGetDeviceQueue(gpu.device, gpu.family, 0, &gpu.queue);
     return true;
@@ -231,6 +253,7 @@ void runVariant(bool wantSync2, std::string &out) {
     Gpu gpu;
     if (!openGpu(gpu, wantSync2, out)) return;
     say(out, "-- %s barriers (Vulkan %u.%u effective)", gpu.sync2 ? "synchronization2" : "Vulkan 1.1 (translated)", VK_VERSION_MAJOR(gpu.effectiveApi), VK_VERSION_MINOR(gpu.effectiveApi));
+    say(out, "   GPU: %s (vendor 0x%x), shaderFloat16 %s", gpu.name, gpu.vendor, gpu.half ? "yes" : "no");
     if (wantSync2 && !gpu.sync2) { say(out, "   (this driver has no synchronization2: the translated barriers are the only path; skipping the duplicate)"); return; }
 
     {
@@ -323,8 +346,21 @@ void runVariant(bool wantSync2, std::string &out) {
     vkEndCommandBuffer(cmd);
     submit();
 
-    struct Run { zerofg::Mode mode; const char *name; };
-    const Run runs[] = {{zerofg::Mode::kReallyZero, "ReallyZero (economy)"}, {zerofg::Mode::kZero, "Zero (quality)"}};
+    // the two engines as the app builds them, then Orion FG's cost tiers of the economy engine (zerofg.h DfOption) in float and, where the GPU has
+    // shaderFloat16, in half precision: per-pass GPU times and the picture's score for each
+    struct Run { zerofg::Mode mode; const char *name; uint32_t df; bool half; };
+    std::vector<Run> runs = {{zerofg::Mode::kReallyZero, "ReallyZero (economy)", 0, false}, {zerofg::Mode::kZero, "Zero (quality)", 0, false}};
+    const uint32_t tiers[4] = {0, zerofg::kDfCoarseFlow | zerofg::kDfTwoSteps, zerofg::kDfCoarseFlow | zerofg::kDfTwoSteps | zerofg::kDfPlainColour, zerofg::kDfFast};
+    static const char *const tierNames[2][4] = {{"economy tier 0 float", "economy tier 1 float", "economy tier 2 float", "economy tier 3 float"}, {"economy tier 0 half", "economy tier 1 half", "economy tier 2 half", "economy tier 3 half"}};
+    for (int h = 0; h < (gpu.half ? 2 : 1); h++)
+        for (int t = 0; t < 4; t++) runs.push_back({zerofg::Mode::kReallyZero, tierNames[h][t], tiers[t], h == 1});
+    VkQueryPool passPool = VK_NULL_HANDLE;
+    {
+        VkQueryPoolCreateInfo pi{VK_STRUCTURE_TYPE_QUERY_POOL_CREATE_INFO};
+        pi.queryType = VK_QUERY_TYPE_TIMESTAMP;
+        pi.queryCount = 256;
+        vkCreateQueryPool(gpu.device, &pi, nullptr, &passPool);
+    }
     for (const Run &run : runs) {
         zerofg::CreateInfo create;
         create.vulkan.instance = gpu.instance;
@@ -336,6 +372,8 @@ void runVariant(bool wantSync2, std::string &out) {
         create.capabilities.effective_api_version = gpu.effectiveApi;
         create.capabilities.synchronization2_enabled = gpu.sync2;
         create.capabilities.shader_storage_image_extended_formats_enabled = true;
+        create.capabilities.shader_float16_enabled = run.half;
+        create.df_options = run.df;
         zerofg::Status status = zerofg::Status::kSuccess;
         auto engine = zerofg::Interpolator::Create(create, &status);
         if (!engine) { say(out, "   %-22s could not be created (status %d)", run.name, (int) status); continue; }
@@ -364,7 +402,13 @@ void runVariant(bool wantSync2, std::string &out) {
         std::vector<zerofg::DebugSurface> surfaces;
         std::vector<Buffer> dumps;
         bool failed = false;
-        for (int round = 0; round < 12 && !failed; round++) {
+        zerofg::PassTiming timing;
+        timing.pool = passPool;
+        timing.capacity = 256;
+        std::map<std::string, double> passSums;     // pass name -> total ms over the pass-timing rounds
+        int passRounds = 0;
+        for (int round = 0; round < 20 && !failed; round++) {
+            const bool timedPasses = round >= 12 && passPool != VK_NULL_HANDLE;
             begin();
             // fill the output with a marker colour first: what is still the marker afterwards was never written
             barrier(cmd, result.image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_ACCESS_TRANSFER_READ_BIT, VK_ACCESS_TRANSFER_WRITE_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT);
@@ -374,7 +418,15 @@ void runVariant(bool wantSync2, std::string &out) {
             barrier(cmd, result.image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, VK_ACCESS_TRANSFER_WRITE_BIT, VK_ACCESS_TRANSFER_READ_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT);
             vkCmdResetQueryPool(cmd, queries, 0, 2);
             vkCmdWriteTimestamp(cmd, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT, queries, 0);
+            if (timedPasses) {
+                vkCmdResetQueryPool(cmd, timing.pool, 0, timing.capacity);
+                timing.used = 1;
+                timing.names.clear();
+                vkCmdWriteTimestamp(cmd, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, timing.pool, 0);
+                zerofg::ActivePassTiming() = &timing;
+            }
             status = engine->Interpolate(cmd, (uint32_t) (round % 3), in[0], in[1], 0.5f, target);
+            zerofg::ActivePassTiming() = nullptr;
             vkCmdWriteTimestamp(cmd, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, queries, 1);
             if (round == 11 && status == zerofg::Status::kSuccess) {
                 VkBufferImageCopy copy{};
@@ -409,12 +461,18 @@ void runVariant(bool wantSync2, std::string &out) {
             submit();
             uint64_t stamps[2] = {};
             vkGetQueryPoolResults(gpu.device, queries, 0, 2, sizeof stamps, stamps, sizeof(uint64_t), VK_QUERY_RESULT_64_BIT | VK_QUERY_RESULT_WAIT_BIT);
-            if (round >= 2) times.push_back((stamps[1] - stamps[0]) * gpu.timestampPeriod / 1e6);
+            if (round >= 2 && round < 12) times.push_back((stamps[1] - stamps[0]) * gpu.timestampPeriod / 1e6);
+            if (timedPasses && timing.used > 1 && timing.names.size() + 1 >= timing.used) {
+                std::vector<uint64_t> st(timing.used);
+                vkGetQueryPoolResults(gpu.device, timing.pool, 0, timing.used, st.size() * 8, st.data(), 8, VK_QUERY_RESULT_64_BIT | VK_QUERY_RESULT_WAIT_BIT);
+                for (uint32_t i = 1; i < timing.used; i++) passSums[timing.names[i - 1]] += (st[i] - st[i - 1]) * gpu.timestampPeriod / 1e6;
+                passRounds++;
+            }
         }
         if (failed) continue;
         std::sort(times.begin(), times.end());
 
-        for (size_t s = 0; s < surfaces.size(); s++) {
+        for (size_t s = 0; s < surfaces.size() && &run - runs.data() < 2; s++) {      // the surface dump of the sweep's runs would only repeat
             const zerofg::DebugSurface &d = surfaces[s];
             if (!dumps[s].mapped) continue;
             if (d.image) {
@@ -456,8 +514,14 @@ void runVariant(bool wantSync2, std::string &out) {
         size_t centre = ((kHeight / 2) * kWidth + kWidth / 2) * 3;
         say(out, "   output: mean %.3f max %.3f, %.1f%% exactly 0; centre %.3f %.3f %.3f (true %.3f %.3f %.3f)", mean / made.size(), maxValue, 100.0 * zeros / made.size(),
             made[centre], made[centre + 1], made[centre + 2], truth[centre], truth[centre + 1], truth[centre + 2]);
-        say(out, "   %-22s %dx%d  GPU %.2f ms (best %.2f, worst %.2f)   PSNR vs the true middle: engine %.1f dB, plain blend %.1f dB", run.name, kWidth, kHeight,
-            times[times.size() / 2], times.front(), times.back(), psnr(made, truth), psnr(blend, truth));
+        say(out, "   %-22s %dx%d  GPU %.2f ms (best %.2f, worst %.2f)   PSNR vs the true middle: engine %.1f dB, plain blend %.1f dB%s", run.name, kWidth, kHeight,
+            times[times.size() / 2], times.front(), times.back(), psnr(made, truth), psnr(blend, truth), engine->HalfPrecision() ? "  [half precision forms]" : "");
+        if (passRounds > 0) {
+            std::string line = "     passes (ms):";
+            char one[96];
+            for (auto &kv : passSums) { snprintf(one, sizeof one, " %s=%.3f", kv.first.c_str(), kv.second / passRounds); line += one; }
+            say(out, "%s", line.c_str());
+        }
     }
     vkDeviceWaitIdle(gpu.device);
     // the process is short-lived: the objects are left for the driver to take with it

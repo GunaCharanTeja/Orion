@@ -74,8 +74,8 @@ android {
         // We’re preserving Winlator’s request to keep targetSdkVersion at 28
         targetSdkVersion 28
 
-        versionCode 29
-        versionName "1.0.0-beta.3-hotfix4"
+        versionCode 30
+        versionName "1.0.0-beta.4"
 
         // External native build from Winlator
         externalNativeBuild {
@@ -148,6 +148,9 @@ android {
     buildTypes {
         debug {
             minifyEnabled false
+            // ./gradlew :app:assembleDebug -PlabSuffix=1: a second app (com.orion.emu.lab) that installs beside the real one, for the debug probe and
+            // the frame generation self-test, without touching the real app's data or its signature
+            if (project.hasProperty('labSuffix')) applicationIdSuffix '.lab'
         }
         // the debug app, not debuggable: Compose runs at its real speed, so animations are judged on this one
         smooth {

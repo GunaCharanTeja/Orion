@@ -6,6 +6,7 @@ import coil.ImageLoader
 import coil.ImageLoaderFactory
 import coil.disk.DiskCache
 import coil.memory.MemoryCache
+import com.orion.emu.i18n.Tr
 import com.orion.emu.library.Reports
 import com.orion.emu.ui.covers
 import com.orion.emu.ui.headers
@@ -16,6 +17,7 @@ class OrionApplication : Application(), ImageLoaderFactory {
         super.onCreate()
         instance = this
         Reports.install(this)
+        Tr.init(this)
     }
 
     override fun newImageLoader(): ImageLoader = ImageLoader.Builder(this)

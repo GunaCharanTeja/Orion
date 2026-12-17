@@ -75,6 +75,10 @@ struct VulkanContext {
   PFN_vkGetInstanceProcAddr get_instance_proc_addr = nullptr;
 
   const VkAllocationCallbacks* allocator = nullptr;
+
+  // Orion: a pipeline cache for every pipeline the engine makes (VK_NULL_HANDLE: none). The host keeps it on disk, so the engine's start, a change of
+  // cost tier and the next launch do not compile every shader again.
+  VkPipelineCache pipeline_cache = VK_NULL_HANDLE;
 };
 
 struct Image {
@@ -124,6 +128,9 @@ struct CreateInfo {
   // Zero's development switches (Mode::kZero only; ZeroOption bits), fixed
   // for the Interpolator's life: the host makes a new one to change them.
   uint32_t zero_options = 0;
+
+  // Orion: the dense-flow engine's cost steps (Mode::kReallyZero only; DfOption bits), fixed for the Interpolator's life. 0 is the full engine.
+  uint32_t df_options = 0;
 };
 
 // CreateInfo::zero_options (slimming, 2026-11-18; lab docs/ZERO_SLIM_2026-11.md).
@@ -137,6 +144,23 @@ enum ZeroOption : uint32_t {
   // show the dense-flow base's picture; the layers' picture only near the
   // middle. The pair's decisions are still made on its first record.
   kZeroQuarterBase = 2u,
+};
+
+// CreateInfo::df_options (Orion): what the dense-flow engine gives up for time, each step measured in the lab (tools/fgrig) against the full engine.
+enum DfOption : uint32_t {
+  // The final pass reads the two colours bilinearly, not through the sharp five-tap filter with its clamp: about a fifth of the pass's
+  // texture work and, on a Mali, the register pressure that halves its occupancy; the picture is a little softer on fine detail.
+  kDfPlainColour = 1u,
+  // The flow is solved on a coarser grid (at most 256 wide): the patch search costs about a third as much.
+  kDfCoarseFlow = 2u,
+  // Two Gauss-Newton steps per patch instead of four.
+  kDfTwoSteps = 4u,
+  // No occlusion halo disguise (its decision pass and the clean-up's fill).
+  kDfNoHalo = 8u,
+  // The cheapest form (implies the three above): the lite final pass (shaders/df/df_final_lite.comp: the two flows, two bilinear samples
+  // weighed by their agreement, a fifth of the texture reads), no halo disguise and no clean-up, one patch iteration, and the camera search over a smaller reach. Occlusion
+  // edges are rougher; meant for a GPU that cannot afford more.
+  kDfFast = 16u,
 };
 
 class AlgorithmContext;
@@ -164,6 +188,9 @@ class Interpolator {
 
   // Orion: lists the first context's internal surfaces (empty for an engine that does not offer them).
   void DebugSurfaces(std::vector<DebugSurface>* out) const;
+
+  // Orion: true when the half-precision shader forms are the ones running (Capabilities::shader_float16_enabled, and the driver took them).
+  bool HalfPrecision() const;
 
   // Allocates/reallocates the internal working resources.
   // This should be called outside the hot presentation path whenever possible.

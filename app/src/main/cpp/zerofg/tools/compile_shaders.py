@@ -28,6 +28,13 @@ JOBS += [
     ("df", "df_final.comp", "df_final_phase", "zerofg_df_final_phase_spv", ["ZFG_DF_IMAGE_OUT=1", "ZFG_PHASE=1"]),
     ("df", "df_clean_t.comp", "df_clean_t", "zerofg_df_clean_t_spv", ["ZFG_DF_IMAGE_OUT=1"]),
     ("df", "df_patch_q.comp", "df_patch_q8", "zerofg_df_patch_q8_spv", ["ZFG_DF_LANES=8"]),
+    # Orion: the half-precision forms of the final pass (shaderFloat16 on the device; chosen by the engine, float forms stay as the fallback)
+    ("df", "df_final.comp", "df_final_h", "zerofg_df_final_h_spv", ["ZFG_DF_IMAGE_OUT=1", "ZFG_F16=1"]),
+    ("df", "df_final.comp", "df_final_phase_h", "zerofg_df_final_phase_h_spv", ["ZFG_DF_IMAGE_OUT=1", "ZFG_PHASE=1", "ZFG_F16=1"]),
+    # Orion: the cheapest tier (DfOption kDfFast): a lite final pass without the cleanup, and the camera search over a smaller reach
+    ("df", "df_final_lite.comp", "df_final_lite", "zerofg_df_final_lite_spv", ["ZFG_DF_IMAGE_OUT=1"]),
+    ("df", "df_cam.comp", "df_cam_fast", "zerofg_df_cam_fast_spv", ["DF_CAM_R=8"]),
+    ("df", "df_patch_q.comp", "df_patch_q8_fast", "zerofg_df_patch_q8_fast_spv", ["ZFG_DF_LANES=8", "DF_CAM_R=8"]),
 ]
 for r in RC7:
     JOBS.append(("rc7", "rc7_%s.comp" % r, "rc7_" + r, "zerofg_rc7_%s_spv" % r, ["ZFG_RC7_CORE=1"]))

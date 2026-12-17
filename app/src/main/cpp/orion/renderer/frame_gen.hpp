@@ -30,7 +30,7 @@ class FrameGen {
         ~FrameGen();
 
         // Gets everything ready for a scene of this size (the first call opens Vulkan). False when this phone cannot do it: why() says.
-        bool prepare(EGLDisplay display, int width, int height, bool quality);
+        bool prepare(EGLDisplay display, int width, int height, bool quality, int tier = 0, bool tierFixed = false);
         bool usable() const { return !broken; }
         const std::string &why() const { return reason; }
 
@@ -53,6 +53,9 @@ class FrameGen {
 
         // GPU time of the last pair's generation, the average of its frames (ms), and the engine in use
         float generateMs() const { return lastMs; }
+        // GPU time of generated frame k the last time it was made (0 until it has been; the first of a pair includes the flow)
+        float outputMs(int k) const { return outputs[k].ms; }
+        int tier() const { return engineTier; }
         const char *engineName() const { return engineQuality ? "Quality" : "Balanced"; }
         const char *backendName() const;
         const char *deviceName() const { return device.name; }
@@ -87,8 +90,13 @@ class FrameGen {
         bool broken = false;
         bool vulkanReady = false;
         std::string reason;
+        VkPipelineCache pipelineCache = VK_NULL_HANDLE;
+        std::string cachePath;
+        int prepared = 0;                  // prepare() calls, to write the cache once the phase pipelines exist
+        size_t cacheBytes = 0;             // what the cache held when last read or written
         int width = 0, height = 0;
-        bool quality = false, engineQuality = false;
+        bool quality = false, engineQuality = false, tierChosen = false;
+        int wantTier = 0, engineTier = 0;       // the engine's cost tier (fg_pacing.hpp CostGuard::tier): 0 the full engine
         bool gpuSync = false;              // sync files both ways; otherwise the CPU waits
         bool directOutput = false;         // the engine writes the output buffer itself (storage on a shared buffer)
 
@@ -107,6 +115,9 @@ class FrameGen {
 
         bool openVulkan();
         bool createEngine();
+        void openCache();                  // the pipeline cache, from the app's cache folder
+        void saveCache();                  // written back when the engine made pipelines the file did not have
+        void resetPairs();                 // no pair in flight: the next real frame starts one
         bool resize(int w, int h);
         bool createShared(Shared &shared, bool output);
         void destroyShared(Shared &shared);

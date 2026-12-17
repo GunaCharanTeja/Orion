@@ -53,7 +53,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.orion.emu.i18n.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -433,7 +433,7 @@ private fun SetupEditor.DisplaySection(model: LibraryViewModel) {
         Pick(
             "Resolution", O.screen, sizes,
             detail = "The size of the screen Wine shows the game",
-            notes = fitting.associateWith { "Fills this screen" } + (DeviceScreen.AUTO to resolutionText(automatic) + ", the shape of this screen") +
+            notes = fitting.associateWith { "Fills this screen" } + (DeviceScreen.AUTO to "${resolutionText(automatic)}, the shape of this screen") +
                 (Container.DEFAULT_SCREEN_SIZE to "The default"),
             custom = Custom("Resolution", "1280x720", "Another size…") { typed ->
                 val match = Regex("""\s*(\d{3,4})\s*[x×*]\s*(\d{3,4})\s*""").matchEntire(typed.lowercase())
@@ -514,7 +514,7 @@ private fun SetupEditor.Direct3DSection(model: LibraryViewModel) {
             val version = this@Direct3DSection[O.dxvkVersion]
             if (version.contains("async")) Switch("Compile shaders in the background", O.async, "Less stutter; things may appear a moment late", icon = Icons.Bolt)
             if (version.contains("gplasync")) Switch("Keep compiled shaders", O.asyncCache, icon = Icons.Save)
-            SettingRow("DXVK HUD", value = DxvkOverlay.summary(this@Direct3DSection[O.dxvkHud]), own = own(O.dxvkHud), onClick = {
+            SettingRow("DXVK HUD", value = DxvkOverlay.summary(this@Direct3DSection[O.dxvkHud]), own = own(O.dxvkHud), variable = com.orion.emu.library.EnvNames.line(com.orion.emu.library.EnvNames.of(O.dxvkHud)), onClick = {
                 dialog = {
                     DxvkOverlayDialog(this@Direct3DSection[O.dxvkHud], this@Direct3DSection[O.dxvkVersion], ::close) {
                         set(O.dxvkHud, it)
@@ -598,6 +598,7 @@ private fun SetupEditor.DriverSection() {
         if (extras.isNotEmpty()) SettingsGroup(if (advanced) "The ${wrapper.title} wrapper, advanced" else "The ${wrapper.title} wrapper") {
             for (extra in extras) Pick(
                 extra.title, O.gfx(extra.key, extra.default), extra.values.map { Choice(it.value, it.label) }, detail = extra.detail, icon = Icons.Sliders,
+                variable = com.orion.emu.library.EnvNames.line(com.orion.emu.library.EnvNames.of(extra)),
             )
         }
     }

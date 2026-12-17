@@ -19,7 +19,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.orion.emu.i18n.Text
+import com.orion.emu.i18n.Tr
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -70,6 +71,7 @@ fun PreferencesScreen(model: LibraryViewModel, host: Host) {
         mutableStateOf(preferences.getString("wine_debug_channels", OrionPaths.DEFAULT_WINE_DEBUG_CHANNELS).orEmpty().split(',').filter { it.isNotBlank() })
     }
     var choosing by remember { mutableStateOf(false) }
+    var languages by remember { mutableStateOf(false) }
     var reinstall by remember { mutableStateOf(false) }
     var path by remember { mutableStateOf(folder.path()) }
     var fontRevision by remember { mutableIntStateOf(0) }
@@ -93,6 +95,15 @@ fun PreferencesScreen(model: LibraryViewModel, host: Host) {
 
     PinnedPage(page, scrolled = { list.canScrollBackward }, header = { ScreenTitle("Orion settings", modifier = wide, onBack = { model.back() }) }) { inner ->
         LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = inner, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(18.dp)) {
+            item {
+                SettingsGroup("Language", wide) {
+                    val own = Tr.choice.isEmpty()
+                    SettingRow(
+                        "Language", icon = Icons.Globe, detail = "Orion's own words; game names and the games themselves stay as they are",
+                        value = if (own) "Phone's language · ${Tr.current.name}" else Tr.current.name, onClick = { languages = true },
+                    )
+                }
+            }
             item {
                 SettingsGroup("While playing", wide) {
                     Kept("pause_resume_wine", true, "Pause games in the background", Icons.Clock, "A game waits while another app is in front")
@@ -197,7 +208,7 @@ fun PreferencesScreen(model: LibraryViewModel, host: Host) {
             item {
                 SettingsGroup("Troubleshooting", wide) {
                     Kept("enable_wine_debug", false, "Wine log", Icons.Terminal, "Slows games down and can show file names; turn on only to look into a problem")
-                    SettingRow("Wine log channels", value = channels.joinToString(", ").ifEmpty { "None" }, icon = Icons.Lines, onClick = { choosing = true })
+                    SettingRow("Wine log channels", value = channels.joinToString(", ").ifEmpty { "None" }, icon = Icons.Lines, variable = "WINEDEBUG", onClick = { choosing = true })
                     Kept("enable_box64_logs", false, "Box64 log", Icons.Terminal)
                     SettingRow("Reinstall system files", detail = "Unpacks Orion's Linux files again", icon = Icons.Sync, onClick = { reinstall = true })
                 }
@@ -241,6 +252,13 @@ fun PreferencesScreen(model: LibraryViewModel, host: Host) {
                     SettingRow(channel, onClick = { keepChannels(if (on) channels - channel else channels + channel) }, trailing = { Tick(on) })
                 }
             }
+        }
+    }
+    if (languages) GlassDialog("Language", { languages = false }) {
+        // each language is written in its own letters, which is how a person finds theirs
+        SettingRow("Phone's language", onClick = { Tr.choose(""); languages = false }, trailing = { Tick(Tr.choice.isEmpty()) })
+        for (language in Tr.available) {
+            SettingRow(language.name, onClick = { Tr.choose(language.code); languages = false }, trailing = { Tick(Tr.choice == language.code) })
         }
     }
     if (reinstall) GlassDialog(

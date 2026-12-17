@@ -3,6 +3,7 @@ package com.orion.emu.debug
 import android.app.Activity
 import android.graphics.Typeface
 import android.os.Bundle
+import android.util.Log
 import android.widget.ScrollView
 import android.widget.TextView
 import java.io.File
@@ -26,6 +27,7 @@ class AccelProbeActivity : Activity() {
             val report = test + "\n" + (try { AccelProbe.run() } catch (t: Throwable) { "Probe failed: $t" })
             runCatching { File(cacheDir, "accel_probe.txt").writeText(report) }
             runOnUiThread { view.text = report }
+            Log.i("AccelProbe", "== done ==")      // the phone scripts (tools/fgrig/phone) wait for this line
         }.start()
     }
 }

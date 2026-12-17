@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.orion.emu.i18n.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -171,7 +171,7 @@ private fun SetupEditor.RuntimesDialog(model: LibraryViewModel, host: Host, load
         catalog.forEach { runtime ->
             if (runtime.group != group) {
                 group = runtime.group
-                Text(group.uppercase(), Modifier.padding(top = 8.dp, bottom = 2.dp, start = 4.dp), color = InkFaint, style = MaterialTheme.typography.labelMedium)
+                Text(com.orion.emu.i18n.Tr.t(group).uppercase(), Modifier.padding(top = 8.dp, bottom = 2.dp, start = 4.dp), color = InkFaint, style = MaterialTheme.typography.labelMedium)
             }
             val state = known[runtime.id]
             val on = runtime.id in chosen

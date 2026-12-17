@@ -1,0 +1,2131 @@
+1|Kontrol input
+2|HUD Orion
+3|Tampilan
+4|Warna
+5|Daya
+6|Pengelola Tugas
+7|Teman
+8|Log
+9|Kembali
+10|Kembali ke game
+11|Pencapaian terbuka
+12|Keyboard
+13|Lanjutkan game
+14|Jeda game
+15|Mikrofon mati
+16|Mikrofon hidup
+17|Picture in picture
+18|Tahan untuk keluar
+19|Tata letak sentuh
+20|Dipilih
+21|Ubah tata letak ini
+22|Sentuh
+23|Tampilkan tombol
+24|Sembunyikan saat tidak disentuh
+25|Getar saat ditekan
+26|Stik mengambang
+27|Getaran game
+28|Getaran dari game, terasa lewat ponsel ini
+29|Sentuhan menggerakkan mouse
+30|Mouse relatif
+31|Untuk game yang memutar kamera dengan mouse
+32|Kontroler, keyboard, dan mouse
+33|Sembunyikan tombol sentuh saat ini dipakai
+34|Tidak ada yang digambar atau diperbarui untuknya; menyentuh layar memunculkannya kembali.
+35|Kecepatan mouse
+36|Buka menu ini dari kontroler
+37|Start dan Select ditahan bersamaan, tombol Home, dan Kembali. Nonaktif menyerahkan semua tombol ke game.
+38|Posisi
+39|Latar belakang
+40|Tidak ada
+41|Tampilkan
+42|Ditampilkan
+43|Perbesar sesuai game
+44|Game berjendela, atau yang memilih resolusi lebih rendah, memenuhi layar
+45|Regangkan untuk memenuhi layar
+46|Tanpa batas
+47|Main selama {1}
+48|Aktif
+49|Kaca pembesar
+50|Frame generation: membuat frame di antara frame asli game, di GPU
+51|Tidak tersedia di ponsel ini
+52|Frame per frame game
+53|Otomatis
+54|Target
+55|Memakai sebanyak yang bisa ditampilkan layar Anda, hingga 4×
+56|Tanpa Paksa: tidak pernah lebih dari 4× frame rate asli game, atau lebih dari yang bisa ditampilkan layar Anda
+57|Target frame rate
+58|Paksa pengaturan
+59|Terus mengejar target frame rate meski GPU terlalu sibuk untuknya (bisa tersendat atau memperlambat game)
+60|Pertahankan jumlah frame ini meski GPU terlalu sibuk untuknya (bisa tersendat atau memperlambat game)
+61|Mesin
+62|Seimbang
+63|Kualitas
+64|Lebih teliti di tempat benda saling bersilangan, dan membebani GPU lebih besar (sekitar 40 % lebih besar di Snapdragon 888)
+65|Lebih ringan untuk GPU: pilihan tepat untuk sebagian besar game
+66|Beban GPU untuk satu frame buatan
+67|Penuh
+68|Sedang
+69|Cepat
+70|Aplikasi memilih untuk GPU ini dan mengubahnya saat Anda bermain ketika GPU terlalu sibuk
+71| (sekarang: {1})
+72|Gambar terbaik, waktu GPU terbanyak (sekitar 7 sampai 10 ms di Mali-G615 pada 720p ×2)
+73|Sedikit kurang tajam pada gerakan, sekitar setengah waktu GPU (sekitar 6 ms di Mali-G615 pada 720p ×2)
+74|Waktu GPU paling sedikit, sedikit lebih lembut pada gerakan cepat (sekitar 2,7 ms di Mali-G615 pada 720p ×2)
+75|Batasi frame rate
+76|Menahan setiap game yang menggambar lewat server X, apa pun yang dipakainya untuk menggambar
+77|Frame per detik
+78|Daya saat ini
+79|Mengisi daya
+80|Tidak diberikan oleh ponsel ini
+81|Mengukur
+82|Android tidak memberi aplikasi ini arus baterai di sini, sehingga konsumsi daya tidak dapat ditampilkan
+83|Baterai bertahan
+84|sekitar {1} pada konsumsi ini
+85|Sisa {1} %
+86|Target baterai
+87|Main selama
+88|Target menentukan batas frame rate, seperti yang dilakukan Frame rate, dan menyimpannya untuk game ini: Baterai 20 FPS, Seimbang 30, Maks tanpa batas. Dengan waktu bermain, batasnya bergerak di dalam rentang target: Baterai 20 sampai 30, Seimbang 20 sampai 40, Maks 20 sampai 60 dan frame rate asli game.
+89|Mengukur konsumsi daya
+90|Setiap 20 detik konsumsi daya dibandingkan dengan yang bisa diberikan baterai untuk sisa waktu, dan batas frame rate bergeser satu langkah. Batas yang Anda pilih sendiri menghentikannya.
+91|Pilih waktu dan Orion menurunkan batas frame rate, di dalam rentang target, sejauh yang diperlukan agar baterai bertahan selama itu.
+92|{1} j {2} mnt
+93|Bertanya ke Wine…
+94|1 proses
+95|Log
+96|Berkas tetap menerima setiap baris
+97|Bersihkan
+98|Belum ada yang dicatat
+99|Tampilkan jendela
+100|Ketuk lagi
+101|Berhenti
+102|Core untuk program ini, sampai ditutup
+103|Semua
+104|Hanya yang cepat
+105|Tutup pencarian
+106|Buka
+107|Urutkan dan filter
+108|Urutkan menurut
+109|Apa saja
+110|Folder buatan Anda sendiri (halaman game, menu, Koleksi)
+111|Tag
+112|Game yang Anda beri label sendiri (halaman game, menu, Tag)
+113|Game terinstal lebih dulu
+114|Game yang ada di ponsel didahulukan dari yang akan diinstal
+115|Baca ulang toko saya
+116|Mencari game yang dibeli sejak itu, di Steam, GOG, dan Epic
+117|Tag apa saja
+118|Pustaka
+119|Tampilkan sampul tinggi
+120|Tampilkan sampul lebar
+121|Menampilkan {1}
+122|Ubah
+123|Bertag {1}
+124|Game yang ada di ponsel tetap bisa dijalankan. Sampul, unduhan, dan Steam membutuhkan internet.
+125|Belum ada game
+126|Pilih program di ponsel Anda dan Orion akan menemukan nama dan sampulnya.
+127|Tidak ada yang cocok
+128|Belum ada yang dimainkan
+129|Tidak ada di sini
+130|Belum ada favorit
+131|Coba nama lain.
+132|Game yang Anda jalankan muncul di sini.
+133|Tidak ada game di koleksi ini yang bertag "{1}".
+134|Tidak ada game di sini yang bertag "{1}".
+135|Belum ada game di koleksi ini. Ketuk Ubah, lalu Game di dalamnya.
+136|Tidak ada game yang cocok dengan "{1}". Pilih filter lain, atau masuk ke toko di Pengaturan.
+137|Ketuk bintang di halaman game.
+138|Terbaru
+139|Favorit
+140|Lanjutkan bermain
+141|Berkas hilang
+143|Game ini tidak lagi ada di pustaka
+144|Main
+145|Lainnya
+146|Bintangi
+147|Trailer
+148|Putar atau jeda
+149|Suara
+150|Layar penuh
+151|Favorit
+152|Mencari gambar…
+153|Terakhir dimainkan {1}
+154|Cadangan save
+155|Cadangkan, pulihkan, atau impor save game ini
+156|1 cadangan
+157|Teman saat bermain
+158|{1}. Dimulai saat Anda kembali online.
+159|Ada build yang lebih baru di Steam. Ketuk untuk memperbarui.
+160|Verifikasi berkas
+161|Memeriksa setiap berkas dan mengunduh yang salah. Belum diperiksa
+162|Main offline
+163|Dimulai tanpa jaringan
+164|Jalankan game ini sekali dengan jaringan terlebih dahulu
+165|Jalankan game Steam mana pun sekali dengan jaringan terlebih dahulu
+166|Belum
+167|Simpan save game ini di akun GOG Anda
+168|Main offline
+169|Tidak menghubungi GOG saat dimulai atau berakhir: save tidak disinkronkan
+170|Save disinkronkan dengan GOG saat dimulai dan berakhir
+171|Simpan save game ini di akun Epic Anda
+172|Dimulai tanpa masuk ke Epic: tanpa fitur online
+173|Dimulai dengan masuk ke Epic, sehingga fitur online dan pencapaian berfungsi
+174|Save
+175|Berjalan di
+176|Kontainer tersendiri
+177|Dibagikan dengan 1 game lain
+178|Dibagikan dengan {1} game lain
+179|Pindahkan ke drive C
+180|Berkasnya berada di luar Orion
+181|Pindahkan dari drive C
+182|Kembali ke asalnya
+183|Berkas game
+184|Di drive C
+185|Game ini
+186|Mulai dengan resolusi ini
+187|Diteruskan ke {1} saat game dimulai
+188|Frame rate, prosesor, dan grafis
+189|Kontrol sentuh
+190|Argumen peluncuran
+191|Semua pengaturan
+192|Driver grafis, FEXCore, komponen, dan lainnya
+193|Gunakan pengaturan kontainer
+194|Lupakan nilai khusus game ini
+195|Pilih artwork
+196|Sampul, latar, dan logo untuk dipilih
+197|Gambar salah atau tidak ada?
+198|Cari game yang benar
+199|Ganti trailer
+200|Tag
+201|Label buatan Anda sendiri, untuk memfilter pustaka
+202|Folder buatan Anda sendiri, untuk mengelompokkan game
+203|Pindahkan ke kontainer lain
+204|Tambahkan ke layar utama
+205|Ekspor untuk front end
+206|Menulis berkas pintasannya ke folder Orion
+207|Hapus dari pustaka
+208|Berkas game tetap ada di ponsel
+209|Hapus dari ponsel
+210|Mencopot instalasi dan menghapus berkasnya
+211|Menghapus folder game secara permanen
+212|Bawaan
+214|Memenuhi layar ini
+215|Batas frame
+216|DXML (Eksperimental, Mali DX9–11)
+217|Co-op, Tamat, Bersama teman
+218|Game keluar dari pustaka beserta pengaturan dan gambarnya. Berkas game itu sendiri tidak dihapus.
+219| Berkasnya tetap ada di drive C milik {1}; pindahkan game dari drive C lebih dulu agar tetap terjangkau.
+222|Game dicopot: berkasnya dihapus dari ponsel secara permanen dan kartunya keluar dari pustaka. Save yang tersimpan di dalam kontainer tetap ada.
+223|Folder ini dan semua isinya dihapus secara permanen:
+225|Orion tidak akan menghapus yang ini. {1}
+226|Hapus dari pustaka menghilangkan kartunya dan membiarkan berkasnya.
+227|Terjadi kesalahan
+228|Sebelum memulai
+229|Pilih Wine atau Proton Anda
+230|Menginstal ulang
+231|Orion tidak bisa bersiap.
+232|Orion perlu mengunduh beberapa paket yang diperlukan, sekitar {1}, sebelum bisa menjalankan game.
+233| Anda memakai data seluler, jadi Wi-Fi lebih baik.
+234| Berlanjut di latar belakang jika Anda meninggalkan aplikasi.
+235| Izinkan keduanya di bawah untuk melanjutkan.
+236|Ini terjadi sekali. Anda bisa meninggalkan aplikasi: prosesnya berlanjut di latar belakang.
+237|Ini menjalankan game Windows Anda. Ambil pilihan Orion, atau jelajahi semua sumber. Bisa ditambah nanti.
+238|Semuanya sudah siap.
+239|Orion meminta
+240|Berkas di ponsel Anda
+241|Untuk menemukan game dan membaca berkasnya
+242|Izinkan
+243|Notifikasi
+244|Menjaga game tetap hidup saat aplikasi lain di depan
+245|Siapkan
+246|Siap
+247|Jelajahi semua sumber
+248|Pilih nanti
+249|Mulai bermain
+250|Selamat datang di Orion
+251|Semuanya sudah disiapkan. Saatnya bermain.
+252|Ponsel Anda akan melakukan sesuatu yang tidak pernah dirancang untuknya.
+253|Pilihan Orion tidak ditemukan saat ini. Jelajahi sumber, atau coba lagi nanti.
+254|Direkomendasikan
+255|Unduh yang direkomendasikan
+256|Putar trailer di halaman game
+257|Cari sampul yang hilang
+258|Mencari… {1}
+259|Game tanpa sampul dari toko dicari lagi
+260|Privasi dan keamanan
+261|Yang dibagikan Orion
+262|Tanpa akun, tanpa iklan, tanpa pelacakan; laporan error hanya jika Anda setuju
+263|Tanpa akun, tanpa iklan, tanpa pelacakan
+264|Bantu memperbaiki error dengan mengirim laporan kecil
+265|Belum ditanyakan
+266|Log di ponsel ini
+269|Tentang
+270|Perangkat lunak bebas di bawah GNU GPL, versi 3
+271|Pembaruan
+272|{1} menunggu: berkas sistem dan paket
+273|Orion memeriksa setiap kali dimulai dan saat online
+274|Salju
+275|Salju berguguran di layar; mati saat ponsel menghemat baterai
+276|Orion di langit
+277|Posisinya sekarang, dan sehari penuh
+278|Kredit dan lisensi
+279|Dibangun di atas Winlator; deteksi game diadaptasi dari DroidDeck
+280|Hapus log?
+283|Pemberitahuan lengkap ada di berkas NOTICE yang menyertai kode sumber Orion.
+284|Orion sendiri
+285|Pengembang Orion tidak mengumpulkan apa pun. Tidak ada akun Orion, dan tidak ada iklan, analitik, atau pelacakan di aplikasi. Satu-satunya pengecualian adalah laporan error, di bawah, dan hanya jika Anda setuju.
+286|Hanya setelah Anda masuk, untuk mendaftar, mengunduh, dan menyimpan game Anda. Orion menyimpan token masuk Steam, dienkripsi dengan kunci yang tidak bisa keluar dari ponsel, dan tidak pernah kata sandi Anda.
+287|Hanya setelah Anda masuk, untuk mendaftar dan mengunduh game yang Anda miliki. Orion menyimpan token masuk GOG, dienkripsi dengan kunci yang tidak bisa keluar dari ponsel, dan tidak pernah kata sandi Anda.
+288|Hanya setelah Anda masuk, untuk mendaftar dan mengunduh game yang Anda miliki. Orion menyimpan token masuk Epic, dienkripsi dengan kunci yang tidak bisa keluar dari ponsel, dan tidak pernah kata sandi Anda. Halaman Epic sendiri yang menangani kata sandi.
+289|Nama game
+290|Mencari sampul mengirim nama game ke Steam, GOG, dan SteamGridDB. Sakelar di bawah Sampul dan trailer mematikannya.
+291|Trailer
+292|Trailer dari YouTube dimuat dari YouTube hanya saat Anda memutarnya; pengaturan di bawah Sampul dan trailer dapat menonaktifkannya.
+293|Daftar komponen
+294|Daftar paket Wine, driver, dan layer dibaca dari GitHub. Paket berasal dari sumber komunitas dan tidak ditinjau oleh Orion: paket berjalan di ponsel Anda seperti aplikasi lain, jadi ambil hanya dari sumber yang Anda percaya.
+295|Mikrofon
+296|Mati sampai Anda menyalakannya di pengaturan Orion dan mengizinkannya. Setelah itu hanya terbuka saat game merekam darinya, dan Android menampilkan titik hijaunya selama itu. Menu dalam game membisukannya.
+297|Akses semua berkas
+298|Diperlukan untuk menyimpan game dan save di folder Orion yang Anda pilih, dan untuk membuka program yang Anda pilih.
+299|Game
+300|Game berjalan seperti program di PC dan bisa mengakses internet sendiri. Orion tidak dapat melihat atau memfilter apa yang dikirimnya.
+301|Cadangan adalah berkas di folder Orion di ponsel, berisi pustaka, pengaturan kontainer, dan pengaturan Orion Anda. Tidak berisi data masuk dan tidak pernah dikirim ke mana pun; Anda yang menentukan ke mana salinan dikirim.
+302|Log di folder Orion tetap berada di ponsel, dan Orion tidak pernah mengirim berkas itu. Log Wine mati kecuali Anda menyalakannya. Laporan error, jika Anda setuju, hanya berisi beberapa ratus baris terakhir dari proses yang bermasalah.
+303|Perangkat lunak bebas di bawah GNU General Public License, versi 3, tanpa garansi
+305|BrunoSX, dan fork dari coffincolors dan Pipetto-crypto · MIT
+306|Sumber deteksi game yang diadaptasi · GPL-3.0
+307|Cara mikrofon ponsel sampai ke game (pipe yang dibaca PulseAudio sebagai sumber), diadaptasi dari komponen mikrofonnya · oleh utkarshdalal dan kontributor · GPL-3.0
+309|Menjalankan game Steam lewat klien Valve sendiri · oleh 125hz · GPL-3.0
+311|Cara kerja masuk, pustaka, dan unduhan GOG dan Epic Games, dipelajari dari sumber BCDGOG dan BCDEpic milik BCD · GPL-3.0; kode Orion adalah milik sendiri
+313|Cara save cloud Steam dibaca dan ditulis, dari BCD: wamei, intraducine dan David Brookes · GPL-3.0-or-later
+314|Masuk, pustaka, dan unduhan Steam · MIT
+316|Kode QR dan kriptografi · Apache-2.0 dan MIT
+317|Direct3D 8 sampai 11 di Vulkan, dibuat untuk grafis Arm Mali · zlib
+319|Direct3D 8 sampai 11 di Vulkan · zlib
+320|Direct3D 12 di Vulkan · LGPL-2.1
+322|Lapisan kompatibilitas Windows · LGPL-2.1 atau lebih baru
+324|Emulasi x86 dan x64 · MIT
+325|Logo komponen
+326|Logo Wine, Box64, dan FEX adalah milik proyeknya
+327|Build yang diterbitkan The412Banner, nicholasx417 (WinNative) dan StevenMXZ
+328|Wrapper Vulkan yang bisa diunduh
+329|Wrapper yang diambil Orion dari rilisnya sendiri saat game memakainya, tidak disertakan: milik GameNative (utkarshdalal dan kontributor), milik FristOneRR, dan bionic-vulkan-wrapper milik leegao
+331|Wrapper driver Vulkan dan konversi tekstur, dari Pipetto-crypto dan leegao, diadaptasi untuk Orion · MIT
+332|DirectDraw untuk game lama · MIT dan zlib
+334|Driver grafis lainnya · BSD-2-Clause dan MIT
+335|Driver Adreno yang dibawa Orion, dibuat oleh The412Banner dengan kontribusi whitebelyash, DVD, Max, DroidDeck, Vauzi-17 dan lainnya · MIT dan GPL-3.0
+336|Driver Mali dari Mesa, dibuat oleh zenithblue-oss, GunaCharanTeja, faux123, FristOneRR dan The412Banner
+337|Unduhan driver Adreno
+338|Diterbitkan oleh The412Banner, StevenMXZ, whitebelyash, WinNative, Weab-chan dan faux123
+339|3dfx Glide untuk game lama · freeware dari Zeus Software
+340|Orion FG, dibangun di atas ZeroFG
+341|Frame generation: frame di antara frame asli game · ZeroFG oleh hy300leosquizz dan kontributor · Apache-2.0 atau GPL-2.0-or-later, dipakai di bawah Apache-2.0; diubah untuk Orion (Orion FG: shader half-precision, tingkat biaya, dan pacing untuk Mali dan Adreno)
+343|Upscaling dan penajaman layar · BSD-3-Clause dan MIT
+345|Suara · LGPL-2.1 atau lebih baru dan Apache-2.0
+347|Instrumen MIDI, © 1993 Sonic Network, Inc. · CC BY 3.0
+349|The Khronos Group · Apache-2.0
+351|Jenis huruf · SIL Open Font License 1.1
+352|Orion malam ini
+353|Sekarang
+354|Terbit berikutnya
+355|Terbenam berikutnya
+356|Lihat sehari penuh
+357|Rotasi Bumi, dalam 16 detik
+358|Lihat paralaks setahun
+359|Bagaimana bintang-bintang dekat bergeser, diperbesar 40.000 kali
+363|Masuk untuk membawa game Anda ke pustaka
+364|Memuat pustaka Anda…
+366| · {1} terinstal
+367|Akun toko
+369|Buat, salin, hapus, dan atur
+370|Paket Wine, Direct3D, emulator, dan grafis
+371|Bermain, mouse, preset, suara, dan berkas
+372|Pertahankan pustaka dan pengaturan Anda setelah instal ulang
+373|Sampul dan trailer
+374|Cari sampul secara online
+375|Mengirim nama game ke Steam, GOG, dan SteamGridDB
+376|Kata-kata Orion sendiri; nama game dan game itu sendiri tetap seperti aslinya
+377|Bahasa ponsel · {1}
+378|Saat bermain
+379|Jeda game di latar belakang
+380|Game menunggu saat aplikasi lain di depan
+381|Refresh rate tertinggi
+382|Meminta layar memakai kecepatan tertingginya saat game
+383|Kurangi beban saat ponsel panas
+384|Orion berhenti menahan clock prosesor tetap tinggi sampai suhu turun
+385|Buka game di VR
+386|Rasa
+387|Umpan balik haptik
+388|Ketukan lembut di bawah jari, lebih tegas untuk pilihan, dan naik saat sesuatu selesai
+389|Suara antarmuka
+390|Klik dan denting pelan. Mengikuti mode senyap ponsel dan tidak pernah terdengar di dalam game
+391|Obrolan suara
+392|Mikrofon untuk game
+393|Android tidak mengizinkannya. Izinkan mikrofon untuk Orion di pengaturan ponsel.
+394|Game melihatnya sebagai perangkat rekam Windows. Hanya terbuka saat game merekam darinya, dan menu dalam game membisukannya.
+395|Jaga mouse tetap di dalam game
+396|Mouse yang terhubung ditangkap saat game berjalan
+397|Kecepatan penunjuk
+399|Bagikan clipboard dengan game
+400|Buka tautan web di browser Anda
+401|Alih-alih browser di dalam Wine
+402|Tampilkan berkas Orion ke aplikasi lain
+403|Di pemilih berkas Android. Berubah setelah Orion dimulai ulang.
+404|Preset prosesor
+405|Apa yang menjadi awal kontainer baru, dan milik Anda sendiri
+406|Instrumen MIDI
+407|Tambahkan soundfont
+408|Berkas .sf2
+409|Berkas
+410|Pilih folder yang bisa dibaca di ponsel, kartu SD, atau drive USB
+411|Pemecahan masalah
+412|Log Wine
+413|Memperlambat game dan bisa menampilkan nama berkas; nyalakan hanya untuk menyelidiki masalah
+414|Kanal log Wine
+415|Log Box64
+416|Instal ulang berkas sistem
+417|Mengekstrak lagi berkas Linux Orion
+418|Bahasa ponsel
+419|Instal ulang berkas sistem?
+420|Instal ulang
+421|Berkas Linux Orion dihapus dan diekstrak lagi. Kontainer dan game Anda tetap ada.
+422|Pengaturan Orion
+423|Bahasa
+425|Mengerti
+426|Orion telah diperbarui. Yang baru:
+427|Pembaruan sistem
+428|Pertahankan yang sekarang
+429|Memperbarui…
+430|Berkas sistem yang lebih baru sudah siap, {1} untuk diunduh. Game tetap berjalan baik dengan atau tanpanya.
+431|Orion {1} siap
+432|Nanti
+433|Harap tunggu
+434|Perbarui sekarang
+435|Unduh {1}
+436|Orion yang lebih baru tersedia.
+437|Tambah game
+438|Pilih program yang menjalankannya
+439|Instal dari Steam
+440|Instal dari GOG
+441|Instal dari Epic Games
+442|Game Steam Anda, di pustaka
+443|Game GOG Anda, di pustaka
+444|Game Epic Anda, di pustaka
+445|Orion perlu melihat berkas Anda
+446|Izinkan akses berkas agar Anda bisa memilih game.
+447|Izinkan akses berkas
+448|Naik satu folder
+449|Orion membaca program dan menemukan nama dan sampulnya.
+450|Tidak ada yang bisa dijalankan di sini
+451|Folder dan berkas exe, bat, cmd, msi, dan lnk ditampilkan.
+452| · penginstal atau alat
+453|Game
+454|Membaca {1}
+455|Mencari game dan sampulnya…
+456|Dipilih oleh Anda, dari {1}
+457|Anda bisa menambahkan game sekarang. Nama, sampul, dan trailernya dicari saat Anda kembali online.
+458|Ganti game
+459|Kontainer
+460|Ini adalah penginstal. Jalankan sekali untuk menginstal, lalu tambahkan game yang terinstal.
+461|Tambahkan ke pustaka
+462|Sampul online dimatikan
+463|Belum ada sampul
+464|Sampul tidak ditemukan: ikon program dipakai
+465|Ditemukan dari berkas GOG game
+466|Ditemukan dari berkas Steam game
+467|Ditemukan dari nama di dalam program
+468|Ditemukan dari nama berkas
+469|Masuk ke Steam membutuhkan internet.
+470|Dengan kode
+471|Setujui di aplikasi Steam, di ponsel ini atau yang lain
+472|Dengan nama dan kata sandi
+473|Steam Guard diminta bila perlu
+476|Tertinggal
+478|Bahasa game
+479|Bahasa untuk unduhan baru. Game yang tidak memilikinya hadir dalam bahasa Inggris.
+480|Hapus berkas {1}?
+481|Tidak ada game terinstal yang memakainya sekarang. Menyimpannya menghindari unduh ulang jika Anda menginstal ulang demo atau game yang memakainya.
+482|Simpan
+483|Keluar dari Steam?
+484|Melanjutkan
+485|Melanjutkan · memeriksa isi ponsel
+486|Mengambil klien Valve{1}
+487|Bertanya ke Steam
+488|Memverifikasi
+489|Tidak selesai
+490|Terinstal · pembaruan tersedia
+491|Demo
+492|{1} ada di pustaka Anda
+493|Memeriksa apa yang sudah ada di sini
+494|{1} setelah terinstal
+497|Yang ada di sini tetap. Lanjutkan hanya mengunduh sisanya, juga setelah ponsel dimulai ulang.
+498|Yang ada di sini tetap. Coba lagi melanjutkan dari situ.
+499|Berlanjut saat Anda memakai aplikasi lain, menunggu saat game berjalan, dan melanjutkan sendiri sesudahnya.
+500|Menghapus berkasnya…
+501|Memperbarui dan memverifikasi menunggu internet.
+502|Tambahkan ke pustaka
+503|Ada build yang lebih baru di Steam
+504|Beta dan rilis lain yang didaftarkan penerbit, seperti yang tanpa ray tracing
+505|Mengubahnya mengunduh berkas bahasa itu dan mempertahankan sisanya
+506|DLC milik Anda yang disertai berkas; tambahkan yang Anda mau
+507|Memulai
+508|Apa yang dijalankan Main
+509|Memeriksa setiap berkas dan mengunduh yang salah
+510|Membebaskan sekitar {1}
+511|Unduhan dimulai sendiri saat Anda kembali online.
+512|Game pertama juga membawa berkas klien Valve, sekitar {1}, langsung dari Valve.
+513|Instal {1}
+514|Di ponsel
+515|Batalkan unduhan ini?
+518|Menyimpan berkas memungkinkan Instal berikutnya melanjutkan dari sana. Menghapus menghilangkan folder game ini dari ponsel.
+519|Simpan berkas
+520|Hapus berkas
+521|Masuk ke Steam
+522|Nama akun
+523|Kata sandi
+524|Kode masuk
+525|Pindai dengan aplikasi Steam di perangkat lain, atau buka di aplikasi Steam di ponsel ini.
+526|Buka di aplikasi Steam
+527|Setujui proses masuk di aplikasi Steam di ponsel Anda.
+528|Kode itu tidak diterima. 
+530|Masukkan kode dari layar Steam Guard di aplikasi Steam.
+531|Kode
+532|Lanjutkan
+533|Bawaan
+534|Masuk ke Epic membutuhkan internet.
+535|Masuk
+536|Dengan halaman masuk Epic
+537|Membuka halaman Epic sendiri. Orion tidak pernah melihat kata sandi Anda.
+538|Dengan browser ponsel
+539|Gunakan Chrome atau browser bawaan Anda jika halaman dalam aplikasi Epic menampilkan error, lalu tempel kode yang ditampilkan.
+540|Orion hanya menyimpan token masuk Epic, dikunci ke ponsel ini, dan tidak pernah kata sandi Anda. Orion tidak dibuat atau didukung oleh Epic.
+541|Keluar dari Epic?
+542|Orion melupakan data masuk dan daftar game Anda.
+543|Keluar
+544|Tutup halaman masuk
+545|Masuk ke Epic Games
+546|Epic menolak halaman dalam aplikasi (HTTP {1}). Gunakan browser ponsel.
+547|Buka browser
+548|Masuk dengan browser Anda
+549|1. Buka halaman masuk Epic
+550|Masuklah di sana sampai Epic menampilkan JSON dengan authorizationCode.
+551|2. Salin kode atau seluruh teks JSON dari halaman itu dan tempel di bawah:
+552|Tempel kode atau JSON
+553|Tidak ditemukan authorizationCode yang valid di teks itu.
+554|Pembaruan tersedia
+555|Melanjutkan dari tempat berhenti
+556|Memeriksa
+557|Memulai
+558|Gagal
+559|Dijeda{1}
+560|Dijeda
+561|Lanjutkan
+562|Hapus yang sudah diunduh
+563| · versi {1}
+564|Game ini membawa {1}. Orion tidak bisa menjalankan anti-cheat online, jadi permainan online mungkin tidak dimulai.
+565|Buka di pustaka
+566|Perbarui
+567|Ada build yang lebih baru di Epic: {1}
+568|Ruang terpakai
+569|Build terbaru
+570|Anda sudah memilikinya
+571|{1} dari {2} terinstal
+572|Perbarui atau perbaiki
+573|Membutuhkan internet
+574|Memeriksa setiap berkas terhadap daftar Epic dan hanya mengunduh yang berubah atau rusak
+575|Copot instalasi
+576|Menginstal membutuhkan internet.
+577|Anda memakai data seluler atau jaringan berkuota. Sebuah game bisa berukuran beberapa gigabyte.
+578|Membaca…
+579|Belum diketahui
+580|Unduh
+581|Ruang yang dibutuhkan
+582|Versi
+583|Instal game terlebih dahulu, lalu tambahkan di sini
+584|Instal ke
+585|Orion membaca berkas game dari Epic dan menempatkannya di ponsel. Penginstal game itu sendiri tidak dipakai.
+586|Instal
+587|Copot instalasi {1}?
+588|Hapus yang sudah diunduh?
+589|Berkasnya dihapus dari ponsel secara permanen, dan kartunya keluar dari pustaka. Save yang tersimpan di dalam kontainer tetap ada.
+590|Berkas yang sudah diunduh sejauh ini dihapus dari ponsel.
+591|Mengunduh {1} %
+592|Ketuk untuk memeriksa berkasnya lagi
+593|Masuk ke GOG membutuhkan internet.
+594|Dengan halaman masuk GOG
+595|Membuka halaman GOG sendiri. Orion tidak pernah melihat kata sandi Anda.
+596|Orion hanya menyimpan token masuk GOG, dikunci ke ponsel ini, dan tidak pernah kata sandi Anda. Orion tidak dibuat atau didukung oleh GOG.
+597|Keluar dari GOG?
+598|Masuk ke GOG
+600|Ada build yang lebih baru di GOG
+602|Memeriksa setiap berkas terhadap daftar GOG dan hanya mengunduh yang berubah atau rusak
+603|Orion membaca berkas game dari GOG dan menempatkannya di ponsel. Penginstal game itu sendiri tidak dipakai.
+604|Bekerja
+605|Selalu diperbarui bersama game
+606|Desktop
+607|Pengaturan
+608|Siap dimainkan
+609|Dibuat dengan pengaturan biasa Orion
+610|Diatur manual
+611|Beri nama, lalu pilih setiap pengaturan
+612|Duplikat
+613|Salinan dengan berkas dan pengaturan yang sama
+614|Pakai untuk game baru
+615|Arti "Otomatis"
+616|Hapus {1}?
+617|Hapus beserta game-nya
+618|Berkas Wine-nya, semua isi drive C-nya, dan save yang tersimpan di dalamnya dihapus secara permanen. Termasuk game yang dipindahkan atau diinstal di sana.
+620|Hapus, dan pindahkan game ke {1}
+622|Kontainer
+623|Lingkungan Wine terpisah
+624|Kontainer baru
+625|Belum ada kontainer
+626|Orion membuatnya sendiri saat Anda menambahkan game pertama.
+627|Game baru masuk ke sini
+628|Lainnya untuk {1}
+629|NVIDIA GeForce GTX 480
+630|Perangkat
+631|Bagian
+632|Pengaturan game ini
+633|Pengaturan kontainer
+634|Frame rate, prosesor, dan grafis, digambar oleh Orion
+635|Ketukan mengarah ke tempat Anda menyentuh
+636|Layar berfungsi sebagai layar sentuh bawaan game
+637|Muncul di bawah ibu jari Anda alih-alih diam di tempat
+638|Gunakan pengaturan kontainer untuk semuanya
+639|Lupakan semua nilai khusus game ini
+640|Ikon yang menyala menandai apa yang disimpan game ini untuk dirinya sendiri. Selebihnya mengikuti kontainernya.
+641|Versi Wine
+642|Dipilih saat kontainer dibuat
+643|Buka desktop
+644|Instal program, ubah hal di dalam Wine
+645|Penyimpanan
+646|Apa yang terinstal di dalam kontainer ini
+647|Cache
+648|Menghapusnya aman: dibuat lagi sesuai kebutuhan
+649|Gambar
+650|Ukuran layar yang ditampilkan Wine ke game
+651|Ukuran lain…
+652|Tulis ukuran seperti 1280x720
+653|Regangkan ke layar
+654|Memenuhi layar meski bentuknya berbeda
+655|Penskalaan
+656|Halus
+657|Piksel tajam
+658|Kompatibilitas
+659|Urutan warna
+660|Otomatis cocok untuk setiap wrapper; coba RGBA hanya jika merah dan biru tampak tertukar
+661|Tampilan perangkat lunak
+662|Memori bersama alih-alih DRI3; untuk gambar yang tetap hitam atau rusak
+663|Terjemahan
+664|Direct3D 8 sampai 12
+665|Membutuhkan wrapper Orion; ubah di Driver
+666|Eksperimental awal (Direct3D 8–11, hanya Mali)
+667|Bawaan Wine; untuk game yang sangat lama
+668|Menahan kecepatan yang sanggup dipertahankan game
+669|Frame per detik, 10 sampai 240
+670|Kecepatan lain…
+671|Tulis jumlah frame per detik
+672|Frame rate dan API DXML di sudut game
+673|Direct3D 12
+674|Direct3D 12 bawaan Wine tetap dipakai
+675|Bawaan Wine
+676|Untuk game sebelum Direct3D 8
+677|Menggambar dengan
+678|Prosesor
+679|Thread menggambar terpisah
+680|Aritmetika shader ketat
+681|Menggambar di luar layar
+682|Frame buffer
+683|Back buffer
+684|Kartu grafis yang diklaim
+685|Memori video yang diklaim
+686|Wrapper
+687|DXML hanya berjalan di wrapper Orion sendiri, dengan passthrough aktif
+688|DXML berbicara langsung dengan driver bawaan ponsel
+689|Bukan buatan Orion
+690|Orion belum mengujinya di setiap ponsel. Jika game langsung berhenti, kembali ke wrapper Orion.
+691|Perlu diunduh
+692|Ponsel tidak punya internet sekarang. Sambungkan sebelum bermain: wrapper diambil saat game dimulai.
+693|{1}, diambil saat game dimulai.
+694|Versi Vulkan yang dilihat game
+695|Kartu grafis yang dilihat game
+696|Bawaan ponsel
+697|Batas memori video
+698|Untuk game yang meminta lebih dari yang dimiliki ponsel
+699|Menampilkan gambar
+700|Mode present
+701|Mailbox
+702|Immediate
+703|Relaxed V-Sync
+704|Frame selesai terbaru; tanpa tearing
+705|Setiap frame, selaras dengan layar
+706|Seketika; bisa terjadi tearing
+707|Selaras kecuali ada frame yang terlambat
+708|Tunggu setiap frame
+709|Lebih stabil di sebagian game, lebih lambat
+710|Jangan menunggu layar
+711|Mematikan present wait milik driver
+712|Memori gambar bersama
+713|Buffer Android
+714|Opak
+715|Wrapper {1}, lanjutan
+716|Wrapper {1}
+717|Tekstur BC
+718|Konversi
+719|Semua
+720|Oleh wrapper driver
+721|Game Direct3D memakai tekstur yang tidak bisa dibaca Mali
+722|Mengonversi bahkan yang bisa dibaca ponsel
+723|Cara lama
+724|Game dengan tekstur ini akan tampak salah
+725|Konversi langsung
+726|Langsung ke format ponsel
+727|Pertahankan blok asli
+728|Untuk game yang menyalin tekstur ke sana-sini; memori lebih banyak
+729|Memori rendah
+730|Tekstur lebih kecil
+731|Tingkat {1}
+732|Hanya untuk game yang kehabisan memori; gambar menjadi lebih lembut
+733|Sistem suara
+734|Menutup game di sebagian ponsel
+735|Soundfont MIDI
+736|Instrumen yang dipakai game lama untuk memainkan musiknya
+737|Berkas sf2 dari ponsel
+738|FEXCore, untuk game 64-bit
+739|Preset
+740|Game 32-bit
+741|Jalankan dengan
+742|Versi Box64
+743|Preset Box64
+744|Core prosesor
+745|Core untuk game ini
+746|Untuk game dan apa yang dijalankannya, menggantikan milik kontainer
+747|Core untuk program 64-bit
+748|Kecuali game menetapkan sendiri
+749|Core untuk program 32-bit
+750|Apa adanya
+751|Error
+752|Peringatan
+753|Informasi
+754|Debug
+755|Fitur yang hilang
+756|Pencatatan log
+757|Apa yang dicetak Wine sendiri; kanalnya dipilih di Pengaturan, Pemecahan masalah
+758|Panggilan dan error sedikit memperlambat game
+759|Wrapper Vulkan
+760|Shader juga
+761|Validasi juga
+762|Tekstur BC juga
+763|Ditulis oleh wrapper sendiri; memperlambat game
+764|Untuk game 64-bit, dan game 32-bit yang berjalan dengan FEXCore
+765|Untuk program 64-bit di Wine Box64, dan game 32-bit yang berjalan dengan Box64
+766|Paling lambat, untuk game yang crash
+767|Hati-hati
+768|Tercepat; sebagian game bermasalah
+769|Ambil dari Microsoft, bukan Wine
+770|Dekoder
+771|Untuk video di dalam game
+772|Dekode video di prosesor
+773|Sistem
+774|Bahasa dan wilayah
+775|Layanan Wine
+776|Yang diperlukan
+777|Sesedikit mungkin
+778|Tanpa jaringan
+779|Game tidak melihat koneksi
+780|Mouse warping
+781|Saat game memintanya
+782|Biru
+783|Hitam
+784|Abu-abu batu
+785|Hijau
+786|Ungu
+787|Merah
+788|Cokelat
+789|Folder ponsel di dalam Wine
+790|Drive {1}:
+791|Folder lain
+792|Hapus drive ini
+793|Folder dan berkasnya tetap ada
+794|Tambahkan drive
+795|Game yang ditambahkan ke pustaka mendapat drive secara otomatis.
+796|Sinkronisasi NT milik Wine sendiri, yang ditawarkan kernel ponsel ini
+797|Menunggu antar-thread
+798|Esync
+799|Aktif secara bawaan; menetapkan WINEESYNC
+800|NT sync
+801|{1}; menetapkan WINENTSYNC
+802|NT sync untuk Wine
+803|Menetapkan WINE_USE_NTSYNC
+804|NT sync untuk Proton
+805|Menetapkan PROTON_USE_NTSYNC
+806|Dari kontainer
+807|Diganti di bawah
+808|Umum
+809|Milik game ini
+810|Variabel lingkungan
+811|Kosong
+812|Tambahkan variabel
+813|Variabel baru
+814|Driver
+815|Tekstur
+816|Nilai
+817|Prosesor
+818|Drive
+819|Variabel
+820|Tombol
+821|Baris tombol
+822|Stik
+823|Trackpad
+824|Huruf, A sampai Z
+825|Angka, 0 sampai 9
+826|F1 sampai F12
+827|Tombol angka, 0 sampai 9
+828|Bulat
+829|Kecil
+830|Lebar
+831|Pil
+832|Seret kontrol untuk memindahkannya. Ketuk tempat kosong, lalu + untuk menambahkan satu di sana.
+833|Selesai
+834|Urungkan
+835|Ulangi
+836|Tambahkan kontrol
+837|Salin kontrol ini
+838|Atur kontrol ini
+839|Hapus kontrol ini
+840|Seluruh tata letak
+841|Seluruh tata letak
+842|Balik kiri dan kanan
+843|Untuk tangan yang lain
+844|Kembali seperti semula
+845|Membatalkan semuanya sejak Anda membuka ini
+846|Tampilannya
+847|Kekuatan
+848|Tutup
+849|Jenis
+850|Ukuran
+851|Geser halus
+852|Satu langkah kisi
+853|Kiri
+854|Atas
+855|Bawah
+856|Kanan
+857|Melakukan
+858|Tekan
+859|Bersama dengan
+860|Tetap ditekan
+861|Sampai diketuk lagi
+862|Tampilan
+863|Label
+864|Dari fungsinya
+865|Tombol
+866|Yang mana
+867|Ditampilkan sekaligus
+868|Kurangi satu
+869|Tambah satu
+870|Melebar
+871|Tombol apa saja
+872|Hingga 8 huruf
+873|Atur
+875|Penyimpanan terputus
+878|Menutup game
+879|Audio
+880|Kontroler terhubung
+881|Kontroler terputus
+882|Menyiapkan kontainer ini untuk pertama kali
+883|Menyiapkan Windows
+884|Menyiapkan grafis
+885|Memulai Windows
+886|Menunggu game
+887|Menunggu desktop
+888|Turnip 27 · 6xx dan 7xx
+889|Turnip 27 · 710 sampai 722
+890|Turnip 27 · 8 Gen 2 One UI
+891|Turnip 27 · 8xx
+892|Turnip 27 · semua Adreno
+893|Adreno 6xx, dan 7xx hingga 8 Gen 3
+894|Eksperimental, untuk Adreno 710, 720 dan 722
+895|Hanya jika yang satunya membuat layar ponsel berkedip
+896|Eksperimental, untuk keluarga 8 Elite
+897|Satu build untuk semuanya
+906|Save berbeda antara ponsel ini dan cloud Epic. Pilih mana yang dipertahankan di Save cloud, lalu bermain.
+908|Mengunduh dari Epic
+909|Menunggu jaringan
+910|Memeriksa berkas
+911|Menunggu giliran
+912|Menyelesaikan
+913|Bertanya ke Epic
+914|Jeda
+915|Masuk ke Epic lagi di halaman Epic.
+916|Unduhan gagal
+917|Terinstal
+919|Daftar berkas game dari server Epic tidak cocok dengan checksum-nya. Coba lagi nanti.
+920|Orion tidak bisa mengunduh daftar berkas game dari server Epic mana pun. Periksa koneksi lalu coba lagi.
+921|Membaca pustaka Anda: {1} ditemukan
+922|Membaca detail game: {1} dari {2}
+929|Save berbeda antara ponsel ini dan cloud GOG. Pilih mana yang dipertahankan di Save cloud, lalu bermain.
+930|Game ini hanya memiliki jenis unduhan GOG yang lebih lama, yang belum dibaca Orion.
+931|GOG tidak memiliki unduhan Windows untuk game ini.
+932|Mengunduh dari GOG
+933|Bertanya ke GOG
+934|Masuk ke GOG lagi di halaman GOG.
+935|Konten tambahan
+937|bawaan game
+941|Frame time
+942|API grafis
+943|Upscaler
+944|Orion FG
+945|Beban GPU
+946|Clock GPU
+947|Beban CPU
+948|Clock CPU
+949|Memori
+950|Suhu
+951|Konsumsi daya
+952|Baterai
+953|Peringatan panas
+954|Resolusi
+955|Nama GPU
+956|Waktu hari ini
+957|Frame rate
+958|Grafik frame
+959|1% terendah
+960|dijeda · berat
+969|Mati
+970|Bar
+971|Panel
+972|Penajaman {1}
+973|Hidup
+974|Tegas
+975|Sinema
+976|Hangat
+977|Dingin
+978|Malam
+979|Lembut
+980|Cerah
+981|Retro
+982|Sepia
+983|Noir
+984|Gabung
+985|Undang
+986|Mengundang Anda bermain
+987|Di game ini · bisa digabung
+988|Di game ini
+989|Di game lain
+990|Offline
+991|Sibuk
+992|Away
+993|Online
+994|Teman dimatikan untuk game ini. Pilih bagaimana Anda tampil di Teman pada halaman game; berlaku mulai peluncuran berikutnya.
+995|Menunggu daftar teman Steam…
+996|Tidak ada teman untuk ditampilkan.
+997|Buka menu
+998|Lama?
+999|Mengisi daya: frame rate dibiarkan
+1000|Ponsel ini tidak memberi tahu sisa energi
+1001|Ponsel ini tidak memberi tahu daya yang diberikan baterai, sehingga target tidak bisa mengarahkan
+1002|Bahkan pada {1} FPS game ini memakai lebih dari yang diizinkan waktu
+1003|Game muat dalam waktu itu apa adanya
+1004|Menahan {1} FPS agar bertahan
+1005|Maks
+1006|Video
+1010|Orion tidak dapat menjangkau server unduhan. Periksa koneksi internet lalu coba lagi
+1011|Server unduhan terlalu lama menjawab. Coba lagi
+1012|Koneksi ke server unduhan tidak dapat dibuat dengan aman, sehingga tidak ada yang diunduh
+1013|Koneksi terputus. Periksa koneksi internet lalu coba lagi
+1014|Unduhan tidak berhasil
+1015|Folder Steam internal Orion
+1016|Drive C kontainer ({1})
+1017|Drive C (penyimpanan Orion)
+1018|Penyimpanan ponsel
+1019|Folder Orion · 
+1020|Orion tidak dapat menemukan program game.
+1021|Orion tidak tahu dari mana game ini berasal.
+1022|Game sudah ada di drive C.
+1023|Program tidak memiliki folder sendiri.
+1024|Folder game adalah sebuah tautan.
+1025|{1} Beri game folder tersendiri lebih dulu.
+1026|Orion tidak dapat menulis ulang pintasan game ini.
+1027|Game sudah ada di sana.
+1028|Sudah ada sesuatu di {1}.
+1029|Drive C
+1030|Biarkan unduhannya selesai, atau batalkan, lebih dulu.
+1031|Selesaikan dulu penginstalan game.
+1032|Penyimpanan yang menyimpan game ini tidak ada.
+1033|Folder game tidak memakai namanya.
+1034|Game lain di pustaka Anda dimulai dari folder ini.
+1035|Beberapa berkas lama tidak dapat dihapus: {1}
+1037|Mempersiapkan
+1038|Menghapus salinan lama
+1039|Memindahkan dari drive C
+1040|Memindahkan ke drive C
+1041|PanVK G615
+1042|Driver terbuka oleh GunaCharanTeja, dibuat untuk G615
+1043|Driver terbuka oleh zenithblue-oss, satu build untuk sebagian besar chip
+1044|PanVK faux123
+1045|Eksperimental, oleh faux123, untuk G57, G68, G77, G610, G615 dan G710
+1046|PanVK FristOneRR
+1047|Untuk Mali-G52 sampai G78; DXVK 2.7 dan yang lebih baru memerlukan wrapper dari penulisnya sendiri
+1048|PanVK per keluarga chip
+1049|Build uji The412Banner, satu untuk tiap keluarga
+1050|Turnip Banners
+1051|Build Turnip The412Banner
+1053|Build Turnip di daftar Bannerlator
+1054|Driver Adreno StevenMXZ
+1056|Build Turnip utama
+1057|Build Turnip WinNative
+1058|Build Turnip, sebagian untuk ponsel tertentu
+1061|Turnip faux123
+1062|Turnip untuk Adreno 6xx sampai 8xx
+1063|Grafik frame time
+1064|Level Direct3D
+1065|Apa yang diminta game
+1066|Versi DXVK
+1067|Chip grafis dan driver
+1068|Beban grafis
+1069|Perkiraan
+1070|Memori video
+1071|Dipesan dan dipakai
+1072|Kompilasi shader
+1073|Muncul saat shader dibangun
+1074|Draw call
+1075|Dan render pass, per frame
+1076|Command buffer
+1077|Dikirim per frame
+1078|Pipeline
+1079|Grafis dan compute
+1080|Descriptor
+1081|Pool dan set
+1082|Thread pekerja
+1083|Sampler
+1084|Hanya Direct3D 9
+1085|Potongan memori
+1086|Bagaimana memori video dibagi
+1087|Shader fixed-function
+1088|Pemrosesan vertex perangkat lunak
+1089|Sedang
+1090|Normal
+1091|Besar
+1092|Samar
+1093|Ringan
+1102|Program berada di folder yang dipakai Windows sendiri.
+1103|Program tidak berada di penyimpanan ponsel, penyimpanan eksternal, atau kontainer.
+1104|Program berada langsung di {1}, yang berisi lebih dari game ini.
+1105|Folder itu adalah drive kontainer, atau berisi satu.
+1106|Itu akan menjadi seluruh penyimpanan.
+1107|Soundfont dengan nama itu sudah ada
+1108|Berkas itu bukan soundfont
+1109|Soundfont tidak dapat ditambahkan
+1110|Sebuah game sedang berjalan. Tutup dulu.
+1111|Kontainer itu sudah tidak ada
+1112|{1} tidak lagi terinstal
+1113|Berkas lama tidak dapat dikembalikan, sehingga {1} tetap seperti sekarang
+1114|Kontainer game tidak ada
+1115|Kartu SD atau drive USB yang menyimpan game ini tidak ditemukan.
+1116|Berkas program tidak ditemukan di ponsel.
+1117|Orion memerlukan akses berkas untuk melihat program.
+1118|{1} kembali ke tempat semula
+1119|{1} sekarang ada di drive C
+1120|{1} dipindahkan ke {2}
+1121|{1} dipindahkan
+1122|Pemindahan dihentikan. {1} ada di tempat semula.
+1124|Ditambahkan oleh saya
+1125|Game yang Anda tambahkan dari berkas ponsel sendiri
+1126|Nama
+1127|Baru dimainkan
+1128|Baru ditambahkan
+1129|Paling sering dimainkan
+1130|Toko
+1131|Semua game
+1132|Game yang ada di ponsel
+1133|Belum diinstal
+1134|Game milik akun Anda yang belum ada di ponsel
+1136|Mengunduh {1} ({2})…
+1137|{1} · unduhan {2}
+1138|Game tidak lagi ada di Orion
+1139|Menambahkan {1} paket
+1140|Mengunduh
+1141|Mengekstrak
+1142|{1} telah ditambahkan
+1143|{1} sudah terinstal
+1144|Itu tidak berhasil
+1145|{1} tidak ditambahkan
+1147|Build nightly The412Banner: daftar terbesar
+1148|Komponen nicholasx417
+1149|Konten Winlator StevenMXZ
+1150|Build Wine dari rilis Orion sendiri
+1151|Daftar Anda sendiri
+1152|arm64ec, berjalan dengan FEXCore
+1153|x86_64, berjalan dengan Box64
+1154|memakai library Unix FEXCore
+1155|dengan library Unix, untuk Wine yang memakainya
+1156|Library Windows
+1157|untuk Wine x86_64
+1158|Program 32-bit di Wine arm64ec
+1159|DirectDraw dan Direct3D 7
+1160|Tanpa pemeriksaan
+1161|Mengawasi halaman memori, cara biasa
+1162|Memeriksa sebelum setiap eksekusi, lambat
+1163|Pengurutan memori x86
+1164|Pengurutan untuk perpindahan vektor
+1165|Setengah barrier untuk perpindahan tidak sejajar
+1166|Pengurutan untuk penyalinan string
+1167|Presisi x87 dikurangi
+1168|Multiblock
+1169|Blok terbesar, dalam instruksi
+1170|Fitur prosesor
+1171|Skala timer lambat
+1172|Pemeriksaan kode yang mengubah dirinya sendiri
+1173|Metadata volatil
+1174|Solusi untuk Mono
+1175|Sembunyikan bit hypervisor
+1176|Tanpa cache kode tingkat kedua
+1177|Cache kode tingkat pertama yang berubah ukuran
+1178|Flag aman
+1179|NaN cepat
+1180|Pembulatan cepat
+1181|x87 sebagai double
+1182|Blok besar
+1183|Pengurutan memori kuat
+1184|Look-ahead blok
+1185|Panggilan dan return cepat
+1186|Tunggu blok
+1187|Core prosesor yang ditampilkan
+1188|Solusi untuk pemutar Unity
+1189|Barrier lemah
+1190|Hanya atomic sejajar
+1191|Flag tertunda
+1192|Terus jalankan blok yang ditulis ulang
+1193|Flag native
+1194|Instruksi PAUSE
+1195|Memori rendah untuk 32-bit
+1196|Siap diinstal
+1198|Runtime tidak ditambahkan
+1199|Runtime Windows
+1200|Mengunduh, {1} dari {2}
+1203|Dihentikan. Tidak ada yang diinstal.
+1204|Kontainer sudah tidak ada
+1205|{1} (milik Wine sendiri digantikan)
+1206|Orion tidak dapat menjangkau server {1}. Periksa koneksi internet lalu coba lagi
+1207|Server {1} terlalu lama menjawab. Coba lagi
+1208|Koneksi ke server {1} tidak dapat dibuat dengan aman, sehingga tidak ada yang diunduh
+1209|Koneksi ke server {1} terputus. Periksa koneksi internet lalu coba lagi
+1211|Bawaan
+1212|Kartu SD {1}
+1213|Penyimpanan Orion
+1214|Pilih folder…
+1215|Penyimpanan ponsel: 
+1216|Drive C: 
+1217|Penyimpanan Orion: 
+1226|Drive USB
+1227|Kartu SD
+1228|Penyimpanan eksternal
+1229|Ponsel
+1230|Unduhan
+1231|Terverifikasi: semua {1} berkas benar
+1232|Terverifikasi: {1} dari {2} berkas diperbaiki ({3})
+1233|Dihentikan. Buka Orion lagi untuk melanjutkan.
+1234|Memeriksa apa yang dibutuhkan Orion
+1235|Mengunduh paket
+1236|Memeriksa unduhan
+1237|Menyiapkan
+1238|Orion siap
+1239|Semuanya sudah siap. Buka Orion untuk melanjutkan.
+1240|Orion tidak bisa bersiap
+1241|Menyiapkan Orion
+1242|Konversi tekstur di thread tersendiri
+1243|Matikan untuk mengonversi di thread yang memintanya; lebih lambat, untuk hang saat memuat
+1244|Pembuatan perangkat yang aman
+1245|Mencegah permintaan perangkat dari game gagal karena fitur yang tidak dimiliki driver
+1246|Memori DMA ter-cache
+1247|Memori bersama yang di-cache prosesor; bisa lebih cepat di sebagian ponsel
+1248|Salin gambar ke layar
+1249|Selalu menyalinnya alih-alih menampilkannya langsung; lebih lambat, untuk gambar yang robek atau rusak
+1250|Push descriptor
+1251|Selalu dilakukan oleh wrapper, bahkan jika driver memilikinya
+1252|Konversi tekstur satu per satu
+1253|Lebih lambat; untuk game yang teksturnya salah atau hang
+1254|Dibuat untuk ponsel Mali; yang diuji Orion
+1255|Emulasi dynamic state
+1256|Untuk driver yang dynamic state-nya salah, yang dipakai DXVK 2.7 dan yang lebih baru
+1257|Integer 64-bit di shader
+1258|Untuk driver yang tidak memilikinya, DXVK 2.7 dan yang lebih baru membutuhkannya
+1259|Barrier penuh
+1260|Menunggu lebih banyak di antara langkah; untuk kedipan dan gambar robek, lebih lambat
+1261|DXVK 3 di Mali lama
+1262|Menjalankan DXVK 3 di Mali G52, G71 dan G76 meski tidak memiliki fitur yang diminta
+1263|Dual-source blending
+1264|Selalu gambar dalam dua pass; untuk driver yang salah melakukan blending
+1265|Selalu gambar satu per satu; untuk driver yang salah menanganinya
+1266|Pembersihan geometry shader
+1267|Melipat nilai per-vertex dari geometry dan tessellation shader, yang membuat compiler Mali crash; mati menyerahkannya apa adanya
+1268|Persiapan shader untuk Mali
+1269|Menulis ulang shader untuk driver Mali; mati menyerahkannya tanpa diubah, untuk mencari kesalahan
+1270|Emulasi clip dan cull
+1271|Dilakukan di shader; mati menyerahkan jarak clip dan cull ke driver
+1272|Barrier di setiap submit
+1273|Menunggu di akhir setiap kumpulan perintah; lebih lambat, untuk kedipan
+1274|Dari aplikasi GameNative, dibuat untuk Adreno dan Mali
+1275|Kualitas tekstur
+1276|Seberapa halus tekstur hasil konversi disimpan
+1277|Rendah
+1278|Tinggi
+1279|Dibuat untuk driver PanVK FristOneRR di Mali; mungkin tidak berjalan di driver bawaan ponsel
+1280|Jarak clip
+1281|Bidang clip shader
+1282|Barrier optimasi
+1283|Mencegah compiler shader driver memindahkan kode melewatinya
+1284|Konstanta komposit
+1285|Untuk shader yang konstantanya salah ditangani driver
+1286|Optimalkan shader
+1287|Menjalankan optimizer SPIR-V pada setiap shader; pemuatan lebih lambat
+1288|Berbagi memori
+1289|Matikan untuk driver yang tidak bisa berbagi memori sebagai file descriptor
+1290|Wrapper Vulkan bionic yang menjadi dasar yang lain; yang paling sedikit bisa diperintahkan
+1291|wrapper {1}
+1292|Otomatis
+1293|Selalu
+1294|Tidak pernah
+1295|Depth buffer
+1296|Depth buffer yang lebih kecil menghemat memori dan bandwidth; sebagian game menggambar salah dengannya
+1297|Sesuai permintaan game
+1298|16-bit, tanpa stencil
+1299|Dekode tekstur BC di prosesor
+1300|Bukan di chip grafis; lebih lambat, untuk tekstur yang tampil salah
+1301|Semua format
+1302|Hanya BC6 dan BC7
+1303|Perbaikan konstanta shader
+1304|Menambal shader yang menyusun konstanta dari potongan; matikan untuk game yang shader-nya rusak
+1305|Pembersihan jarak clip
+1306|Mengeluarkan jarak clip dari shader yang tidak dapat dijalankan driver; matikan untuk mempertahankannya seperti yang ditulis game
+1307|Gambar present yang ditempatkan
+1308|Matikan untuk gambar yang tetap hitam atau rusak
+1309|Dibuat oleh Anda
+1310|Setelah bermain
+1311|Sebelum pemulihan
+1312|Orion mungkin belum boleh memakai penyimpanan ponsel.
+1313|Penyalinan gagal.
+1318|Menjaga game yang berjalan tetap hidup
+1319|Orion Emu sedang berjalan, jangan tutup atau geser notifikasi ini
+1322|: permainan online kemungkinan tidak berfungsi di sini. Mode offline game biasanya berfungsi.
+1323|Undangan terkirim
+1324|Status diubah
+1325|Dikirim ke game
+1326|Belum ada yang bisa diundang: gabung atau buat lobi
+1327|Tidak berada di lobi yang bisa digabung
+1328|Tidak ada di daftar teman Anda
+1329|Steam menolak
+1330|Tidak ada jawaban dari Steam
+1331|Teman tidak tersedia
+1332|Tanpa daftar teman, dan tidak ada yang diumumkan
+1333|Teman melihat Anda bermain
+1334|Teman melihat Anda sebagai away
+1335|Tak terlihat
+1336|Anda melihat teman; mereka melihat Anda offline
+1337|Pencapaian
+1338|Kontainer ini sudah memiliki Steam sendiri di Program Files. Pindahkan game ke kontainer lain.
+1339|Orion di {1}
+1340|data masuk yang tersimpan perlu diperbarui
+1341|data masuk ini tidak bisa diserahkan
+1342|ini bukan akun pengguna Steam
+1343|Build klien Valve ini bukan yang didukung dock. Instal ulang berkas klien di halaman Steam.
+1344|Steam berhasil masuk, tetapi tidak mengonfirmasi lisensi tepat waktu. Coba lagi.
+1345|Steam tidak lagi menerima data masuk ini. Keluar di halaman Steam lalu masuk lagi.
+1346|Klien Valve tidak dapat menjangkau Steam. Periksa jaringan, VPN, dan filter DNS.
+1347|Proses masuk Steam tidak selesai. Periksa koneksi lalu coba lagi.
+1348|Steam tidak mengonfirmasi lisensi game ini di akun yang sedang masuk.
+1349|Data masuk tidak dapat diserahkan ke klien Valve.
+1350|Build klien Valve ini tidak memiliki yang dibutuhkan dock untuk menjalankan game.
+1351|Klien Valve tidak melihat game di foldernya. Verifikasi berkas di halaman Steam.
+1352|Entri Steam di registry Windows tidak dapat ditulis.
+1353|Klien Valve tidak menerima permintaan untuk menjalankan game.
+1354|Klien Valve menolak menjalankan game.
+1355|Steam harus memperbarui sesuatu yang dibutuhkan game ini sebelum bisa dimulai.
+1356|Klien Valve tidak dapat menyiapkan program game ini untuk akun ini.
+1357|Game ini belum bisa dijalankan offline. Jalankan sekali saat online.
+1358|Klien Valve tidak dapat menjalankan game (kode {1}).
+1359|Mengambil berkas klien Valve
+1360|Memverifikasi berkas
+1361|Memperbaiki
+1362|Mengunduh dari Steam
+1363|Tidak selesai. {1}
+1364|Steam tidak menyebutkan folder untuk game ini
+1365|keluar saat mengunduh
+1366|Terinstal, tetapi Orion tidak menemukan program untuk dijalankan di folder game. Tambahkan dengan Tambah game.
+1367|Sekarang di 
+1368|Diperbarui
+1369|versi bawaan
+1370|Ukuran tidak tercantum
+1371|<1 mnt
+1372|kurang dari semenit lagi
+1404|Steam sedang menjalankan game
+1405|Masuk ke Steam
+1406|Memuat klien Valve
+1407|Ini bukan game Steam
+1408|Save berbeda antara ponsel ini dan cloud Steam. Pilih mana yang dipertahankan di Save cloud, lalu bermain.
+1409|Steam tidak menerima nama akun atau kata sandi.
+1410|Terlalu banyak percobaan masuk. Tunggu sebentar, lalu coba lagi.
+1411|Permintaan masuk kedaluwarsa. Mulai lagi.
+1413|baru saja
+1414|{1} terverifikasi: semua {2} berkas benar
+1415|{1} terverifikasi: {2} dari {3} berkas diperbaiki
+1416|Game ini tidak memiliki pencapaian Steam.
+1417|Tersembunyi sampai terbuka
+1418|Terbuka
+1419|Terbuka 
+1420|Steam tidak dapat ditanyai.
+1421|Pencapaian
+1422|Bertanya ke Steam…
+1423|Ini yang terakhir dibaca ponsel dari Steam.
+1424|{1} Ini yang diketahui ponsel.
+1425|Belum ada yang dibaca untuk game ini.
+1426|Artwork
+1427|Dipakai
+1428|Dari ponsel Anda
+1429|Tanpa logo
+1430|Gambar dari toko membutuhkan internet. Gambar Anda sendiri berfungsi tanpanya.
+1431|Aktifkan “Cari sampul secara online” di Pengaturan untuk melihat apa yang dimiliki toko.
+1432|Toko tidak memiliki yang seperti ini. “Gambar salah atau tidak ada?” di halaman game mencari dengan nama lain.
+1433|Sampul
+1434|Logo
+1435|Cadangan tidak berisi game, Wine, atau berkas sistem, dan tidak ada data masuk: Steam, GOG, dan Epic memintanya lagi, dan game Steam yang tertinggal di ponsel ditemukan lagi setelah Anda masuk.
+1438|Batal
+1439|Hapus
+1440|Pulihkan
+1442|tidak ada yang hilang
+1446|Cadangan tidak dapat dipulihkan
+1447|Hapus cadangan ini?
+1448|Cadangkan dan pulihkan
+1449|Cadangkan
+1450|Izinkan Orion mengelola berkas
+1451|Cadangan disimpan di folder Orion, yang tetap ada saat Orion dicopot
+1452|Pustaka Anda, pengaturan kontainer, pengaturan Orion, dan kontrol
+1453|Disimpan {1}
+1454|Cadangan tidak dapat disimpan
+1455|Cadangan
+1456|Belum ada cadangan. Cadangkan sekarang, dan Orion menyimpan lima terakhir di {1}.
+1457|Orion mencari cadangan di {1}.
+1458|Tidak dapat dibaca
+1460|Cloud {1} tidak dapat dijangkau.
+1461|1 berkas save
+1462|{1} berkas save
+1463|toko
+1464|Kirim ke cloud {1}?
+1465|Kirim
+1468|Save cloud
+1469|Kontainer game ini tidak ada.
+1470|Membandingkan, mengambil, dan mengirim save membutuhkan internet. Save di ponsel tetap seperti adanya.
+1471|Ambil {1} dari {2}
+1472|Kirim {1} ke {2}
+1473|Sinkronkan otomatis
+1474|Mengambil save yang lebih baru sebelum game dimulai dan mengirim save Anda setelah selesai
+1475|Belum diperiksa
+1476|Belum ada save, di sini maupun di cloud {1}
+1477|{1} untuk dipilih
+1478|Kedua sisi memiliki yang baru
+1479|Cloud {1} memiliki yang baru
+1480|Ponsel ini memiliki yang baru
+1481|Semuanya cocok dengan cloud {1}
+1482|Tidak ada yang dikerjakan sendiri
+1483|Pertahankan milik {1}
+1484|Kembalikan
+1485|Pertahankan milik ponsel
+1486|Kirim lagi
+1487|Cocok dengan {1}
+1488|Hanya di cloud {1}
+1489|Hanya di ponsel ini
+1490|Lebih baru di cloud {1}
+1491|Lebih baru di ponsel ini
+1492|Berbeda di tiap sisi
+1493|Dihapus di ponsel ini
+1494|Dihapus dari cloud {1}
+1495|Orion tidak tahu ini ke mana
+1496|Baru saja diperiksa
+1497|Mengambil {1} dari {2}…
+1498|Mengambil dari {1}: {2} dari {3}…
+1499|Memeriksa hasilnya…
+1500|{1} diambil dari {2}. Berkas yang diganti disimpan terpisah.
+1501|Mengirim {1} ke {2}…
+1502|Mengirim ke {1}: {2} dari {3}…
+1503|{1} dikirim ke {2}
+1504|Ganti nama
+1505|Ganti nama koleksi
+1506|Hapus "{1}"?
+1507|Koleksi dihapus. Game di dalamnya tetap ada di pustaka Anda, dengan tag-nya.
+1508|Game di {1}
+1509|Simpan
+1510|Cari game Anda
+1511|Dalam koleksi
+1512|Koleksi {1}
+1513|1 game
+1514|Anda sudah memiliki koleksi bernama "{1}".
+1515|Koleksi
+1516|Koleksi apa saja
+1517|Buat atau ubah koleksi
+1518|Koleksi
+1519|Koleksi baru
+1520|Koleksi adalah folder buatan Anda sendiri: Shooter, Mau tamatkan, Game untuk di sofa. Sebuah game bisa ada di beberapa, dan Anda bisa mempersempit pustaka dengan koleksi dan tag sekaligus.
+1521|Buat
+1522|Game di dalamnya
+1523|Tampilkan hanya game ini
+1524|Jenis
+1525|Komponen
+1526|Yang dibawa Orion dan yang Anda tambahkan
+1527|Sedang ditambahkan
+1528|Ditambahkan oleh Anda
+1529|Hapus {1}
+1530|Disertakan bersama Orion
+1531|Unduh dari
+1532|Tambahkan dari berkas
+1533|Paket .wcp. Tambahkan hanya paket yang Anda percaya.
+1534|Menanyakan apa yang tersedia…
+1535|Daftar tidak dapat diambil
+1536|Diminta saat Anda kembali online
+1537|Ketuk untuk mencoba lagi
+1538|Daftar ini tidak memiliki yang lain dari jenis ini
+1539|untuk diunduh
+1540|Untuk diunduh · {1}
+1541|Cari
+1542|Ponsel ini
+1543|Chip grafis
+1544|Tambahkan dari berkas zip
+1545|Driver yang dikemas untuk libadrenotools. Tambahkan hanya driver yang Anda percaya.
+1546|Driver yang ditambahkan dipilih di pengaturan game atau kontainer, di bawah Driver. DXML selalu memakai driver bawaan ponsel. Jika game berhenti dimulai, pilih Sistem lagi.
+1547|Ketuk untuk mencoba lagi. GitHub hanya menjawab sejumlah kali per jam.
+1548|Sumber ini tidak memiliki yang lain
+1549|untuk chip {1}
+1550|tidak dibuat untuk chip Anda
+1551|untuk chip Anda
+1552|build uji
+1553|{1} sedang dipakai
+1558|Hapus {1}?
+1559|Berkasnya dihapus. Apa pun yang diatur untuk memakainya perlu pilihan lain.
+1560|Hapus
+1561|Kontainer dan game yang memakainya kembali ke driver bawaan.
+1562|Unduh driver dari
+1563|Tambahkan {1} {2}?
+1564|Jangan tambahkan
+1565|Tambahkan
+1566|Paket ini juga menulis berkas yang biasanya tidak ditulis paket sejenisnya. Tambahkan hanya jika Anda mempercayai asalnya:
+1567|Menunggu persetujuan Anda
+1568|Ambil
+1569|Batalkan {1}
+1570|Lihat
+1571|Lagi
+1572|Tutup
+1573|1 berkas
+1574|dan {1} lainnya
+1575|{1} · kode versi {2}
+1576|Kontroler
+1577|Tekan tombol atau gerakkan stik
+1578|Muncul di sini; ketuk untuk memilih fungsinya. Yang lain tetap berfungsi sebagai gamepad.
+1579|Untuk menambahkannya. Semua yang tidak terdaftar tetap berfungsi sebagai gamepad.
+1580|Mouse
+1581|Gamepad
+1582|Cari tombol
+1583|Stik kiri, kiri
+1584|Stik kiri, kanan
+1585|Stik kiri, atas
+1586|Stik kiri, bawah
+1587|Stik kanan, kiri
+1588|Stik kanan, kanan
+1589|Stik kanan, atas
+1590|Stik kanan, bawah
+1591|D-pad atas
+1592|D-pad bawah
+1593|D-pad kiri
+1594|D-pad kanan
+1595|Klik stik kiri
+1596|Klik stik kanan
+1597|Trigger kiri
+1598|Trigger kanan
+1599|Start
+1600|Select
+1601|Tidak ada
+1602|Mouse: {1}
+1603|Gamepad: {1}
+1604|Belum ada tata letak
+1605|Buat dengan tombol +.
+1606|Opasitas tombol
+1607|Seberapa jelas kontrol sentuh tampil di atas game
+1608|Tata letak kosong
+1609|Tempatkan sendiri tombolnya
+1610|Tata letak buatan orang lain untuk game tertentu, dari proyek Winlator di GitHub
+1611|Dari berkas
+1612|Berkas .icp di ponsel
+1613|Tata letak baru
+1614|Tata letak siap pakai
+1615|Tata letak siap pakai diunduh dari internet.
+1616|Daftar tidak dapat dibaca.
+1617|Mencari…
+1618|Coba lagi
+1619|Ubah kontrol
+1620|Ekspor
+1621|Ke folder Orion
+1622|Kontroler
+1623|Tidak ada kontroler terhubung
+1624|Hubungkan satu untuk memilih fungsi tombolnya di tata letak ini
+1625|Tidak ada yang berubah
+1626|1 pengaturan tombol
+1627|Terhubung · {1}
+1628|Tidak terhubung · {1}
+1629|Lupakan {1}
+1630|Lupakan pengaturan tombol {1}?
+1631|Lupakan
+1632|Belum ada isinya
+1633|1 kontrol
+1634|Kontrol
+1635|Tata letak sentuh untuk game Anda
+1636|Tambahkan tata letak
+1637|Pindahkan kembali?
+1638|Pindahkan ke drive C?
+1640|Pindahkan
+1641|Dari
+1642|Ke
+1645|Ruang tidak cukup.
+1646|Berkas disalin dan diperiksa lebih dulu, dan baru kemudian dihapus dari tempatnya sekarang.
+1647|Drive C adalah penyimpanan milik Orion sendiri: mencopot Orion menghapus game.
+1650|Memindahkan kembali
+1651|Memindahkan ke {1}
+1652|Menghapus salinan lama…
+1653|Pindahkan berkas game
+1654|Ponsel, kartu SD, atau drive USB
+1655|Folder tidak dapat dibaca: {1}
+1656|Tidak ada koneksi internet. Pustaka Epic Anda dibaca saat Anda kembali.
+1657|Bertanya ke Epic…
+1658|Pustaka Epic tidak dapat dibaca
+1659|Masuk…
+1660|Epic tidak menerima proses masuk. Coba lagi.
+1661|Pakai milik kontainer
+1662|Tidak ada koneksi internet. Pustaka GOG Anda dibaca saat Anda kembali.
+1663|Bertanya ke GOG…
+1664|Membaca pustaka Anda: {1} dari {2}
+1665|Pustaka GOG tidak dapat dibaca
+1666|GOG tidak menerima proses masuk. Coba lagi.
+1667|Pustaka tidak dapat dibaca: {1}
+1668|Tidak ada koneksi internet. Toko Anda dibaca saat Anda kembali.
+1669|Membaca pustaka Steam, GOG, dan Epic Anda…
+1670|Menyiapkan kontainer Wine…
+1671|Menambahkan game…
+1672|Game tidak dapat ditambahkan
+1673|Tidak ada gambar yang bisa diunduh untuk {1}
+1674|Gambar itu tidak dapat diunduh
+1675|Gambar online dimatikan di Pengaturan
+1676|Mencari sampul membutuhkan internet
+1677|Setiap game punya sampulnya
+1678|Sampul ditemukan
+1679|Sampul ditemukan untuk semua {1} game
+1680|Sampul ditemukan untuk {1} dari {2} game. Untuk sisanya, pilih manual di halaman game
+1683|Berkas itu bukan gambar
+1684|Menghapus…
+1685|Sepertinya game masih berjalan, jadi save-nya belum disinkronkan
+1686|{1}: save dicadangkan
+1687|{1}: save tidak dapat dicadangkan. {2}
+1688|{1}: save berubah di kedua sisi. Pilih di Save cloud.
+1691|{1}: save tidak dapat dikirim ke {2}. {3}
+1692|Memindahkan game…
+1693|Tutup dulu game yang berjalan
+1694|Berkas game sedang dipindahkan. Bermainlah setelah selesai.
+1695|Menyiapkan Steam…
+1696|Menyalin kontainer…
+1697|Menghapus kontainer…
+1698|Berkas sistem diinstal ulang
+1699|Berkas sistem sudah terbaru
+1700|Sebuah game sedang berjalan. Tutup, lalu ganti.
+1701|Berkas kontainer tidak dapat diperbarui, jadi tetap di build yang lebih lama
+1702|{1} kini memakai {2}; {3} tidak dapat diperbarui dan tetap di build yang lebih lama
+1704|. Build yang lebih lama dihapus: {1} dibebaskan
+1705|Tidak dapat diurungkan
+1706|{1} kembali ke {2}
+1707|Unduhan membutuhkannya.
+1708|Mengunduh {1} ({2} dari {3})
+1709|Diperbarui 
+1711|Orion versi ini tidak tahu ke mana harus mencari
+1712|Mencari Orion yang lebih baru…
+1713|Orion sudah terbaru
+1715|Izinkan Orion menginstal pembaruan, lalu coba lagi
+1716|Mengunduh {1}%
+1717|Menginstal…
+1718|Menunggu Anda mengonfirmasi instalasi
+1719|Pilih Wine atau Proton terlebih dahulu
+1720|Game itu tidak lagi ada di Orion
+1721|Ditulis ke {1}
+1722|Membersihkan cache…
+1723|Tidak ada koneksi internet. {1}
+1724|Sebuah game memiliki pembaruan
+1725|{1} game memiliki pembaruan
+1728|Pembaruan dimulai saat Anda kembali online
+1729|Menambahkan {1}…
+1730|Menghapus…
+1731|Preset ditambahkan
+1732|Tata letak tidak dapat disimpan
+1734|Melanjutkan unduhan {1}
+1735|Melanjutkan {1} unduhan
+1736|Kembali online
+1737|Gelap
+1738|Kaca
+1739|Dasar
+1740|Membutuhkan DXVK {1} atau lebih baru
+1741|Opasitas
+1742|Tab
+1743|Otomatis ({1})
+1744|Kontainer {1}
+1745|Baru: {1}
+1746|Pakai
+1747|Memakai {1}
+1748|Orion menyiapkannya saat pertama kali
+1749|Kontainer baru…
+1750|Lingkungan Wine terpisah untuk game yang membutuhkan miliknya sendiri
+1751|Temukan game
+1752|Nama game
+1753|Mencari di toko membutuhkan internet.
+1754|Tidak ditemukan. Periksa ejaannya.
+1755|Tempel tautan YouTube
+1756|Pakai
+1757|Video di ponsel ini
+1758|Pilihan Orion dari toko
+1759|Tanpa trailer
+1760|Video toko membutuhkan internet. Video di ponsel ini berfungsi tanpanya.
+1761|Toko tidak mencantumkan video, atau tidak dapat dijangkau.
+1762|Pilih folder
+1763|Pakai folder ini
+1764|Tidak ada folder di dalam folder ini.
+1765|Lupakan pengaturan game ini?
+1766|Lupakan
+1767|{1} kembali ke apa pun yang dimiliki kontainernya. Resolusi, Direct3D, dan nilai miliknya sendiri hilang.
+1768|DXML membutuhkan wrapper Orion
+1769|Game ini memakai wrapper {1}. DXML hanya berjalan di wrapper Orion sendiri, dengan passthrough aktif, sehingga tidak bisa dipilih sekarang.
+1770|Untuk memakai DXML, pilih dulu wrapper Orion di Driver > Wrapper.
+1771|DXML masih tahap awal
+1772|Pakai DXML
+1773|DXML masih dalam tahap yang sangat awal dan belum selesai. Harapkan bug, gangguan render, crash, dan fitur yang belum ada.
+1774|Tidak bisa dibandingkan dengan DXVK, yang memiliki bertahun-tahun optimasi dan perbaikan game di belakangnya. Untuk kompatibilitas dan stabilitas terbaik, pakai DXVK + VKD3D.
+1775|DXML hanya untuk GPU Mali dan memaksa driver Sistem dengan passthrough aktif (tanpa VKD3D-Proton).
+1776|Buat salinan untuk mengubahnya
+1777|Pakai untuk kontainer baru
+1778|Impor preset
+1779|Milik Anda
+1780|Kontainer baru dimulai dengan ini
+1781|Preset baru
+1782|Dimulai sebagai salinan dari yang diterima kontainer baru
+1783|Preset saya
+1784|Laporan berikutnya
+1789|Bantu memperbaiki error?
+1790|Tidak, terima kasih
+1791|Kirim laporan
+1792|Orion atau game baru saja berhenti tiba-tiba. Bolehkah Orion mengirim laporan error kecil ke pengembangnya, sekarang dan saat ini terjadi lagi?
+1793|Anda bisa mengubahnya di Pengaturan di bawah Privasi dan keamanan, dan membaca laporannya di sana sebelum dikirim.
+1794|Laporan error
+1795|Kirim laporan error
+1796|Hanya setelah sesuatu berhenti tiba-tiba
+1797|Sertakan log dari proses itu
+1798|Baris terakhir yang dicetak game dan Orion. Tanpanya laporan hanya berisi trace dan versi
+1801|Belum ada yang dikirim
+1802|Hapus yang menunggu
+1803|Kirim sekarang
+1804|Menghentikan…
+1805|Anda bisa menutup ini. Unduhan berlanjut, dan Orion memberi tahu saat siap.
+1806|Verifikasi
+1807|Tunggu
+1808|Instal ulang {1}
+1809|Tambahkan {1}
+1810|Orion mengunduh masing-masing dari server pembuatnya dan memeriksanya, lalu menginstalnya di dalam kontainer ini dengan sesi singkat yang menutup sendiri.
+1811|Ditambahkan, dan semua berkasnya ada
+1812|Tidak lengkap: {1}
+1813|Ditambahkan. {1}
+1814|Percobaan terakhir berakhir dengan kode {1}. {2}
+1815|Akan diinstal ulang
+1816|Tambahkan runtime
+1817|Visual C++, PhysX, OpenAL, Wine Mono dan Wine Gecko, dari server pembuatnya sendiri
+1818|{1} dicadangkan
+1819|{1} ke penyimpanan Orion dan penyimpanan ponsel
+1820|{1} ke penyimpanan Orion. Salinan kedua di penyimpanan ponsel tidak dibuat: {2}
+1821|{1} ke penyimpanan Orion
+1822|Cadangan {1} diimpor. Ketuk di bawah untuk mengembalikannya.
+1823|Cadangan disimpan ke berkas yang Anda pilih
+1824|Memulihkan…
+1825|{1} dipulihkan ke tempat asalnya
+1826|Cadangan dihapus
+1827|Menyimpan…
+1828|Game ini tidak lagi ada di pustaka.
+1829|Itu tidak berhasil.
+1830|Pengguna Windows
+1831|Folder game
+1832|Drive C:
+1833|Folder save Steam
+1834|Tempat menyimpan cadangan
+1835|Penyimpanan Orion dan penyimpanan ponsel
+1836|Hanya penyimpanan Orion
+1837|Penyimpanan Orion dan folder pilihan saya
+1838|Direkomendasikan. Salinan kedua, di Orion › Cadangan save di ponsel, tetap ada saat Orion dicopot
+1839|Cadangan hilang jika Orion dicopot
+1840|Salinan kedua masuk ke folder pilihan Anda; Anda bisa menyalin atau menyinkronkannya
+1842|Yang dicadangkan
+1843|Terlalu banyak untuk cadangan save
+1844|Tidak ada apa-apa sekarang
+1845|Berhenti mencadangkan {1}
+1846|Berkas yang baru ditulis game: ketuk satu untuk mencadangkannya
+1847|Cadangkan ini
+1848|Cara kerjanya:\n1. Mainkan game dan simpan sekali. Orion mencantumkan di sini berkas yang ditulisnya.\n2. Ketuk + di sebelahnya, lalu Cadangkan sekarang.\n3. Ponsel baru atau Orion diinstal ulang? Pakai Impor cadangan, lalu ketuk cadangan untuk mengembalikannya.
+1849|Tidak ada yang baru sejak peluncuran terakhir. Ketuk Pilih yang dicadangkan dan pilih folder save game, atau mainkan, simpan, lalu kembali. Sudah punya berkas cadangan? Impor cadangan.
+1850|Opsi
+1851|Cadangkan setelah bermain
+1852|Satu salinan setelah setiap game yang mengubah tempat-tempat ini; 10 terakhir disimpan
+1853|Simpan cadangan di
+1854|Hanya Orion
+1855|Orion dan folder
+1856|Orion dan ponsel
+1857|Cadangan hilang jika Orion dicopot. Ketuk untuk menyimpan salinan kedua juga di penyimpanan ponsel
+1858|Ketuk untuk mengizinkan Orion memakai penyimpanan ponsel untuk salinan kedua
+1859|Salinan kedua disimpan di {1}
+1860|Cadangkan sekarang
+1861|Impor cadangan
+1862|Pilih yang dicadangkan
+1863|Belum ada cadangan
+1864|Pilih folder tempat game ini menyimpan save, atau impor cadangan yang Anda buat sebelumnya
+1865|1 tempat disalin
+1866|{1} tempat disalin
+1867|Baru saja dicadangkan
+1868|Cadangan terakhir {1}
+1869|Pulihkan mengembalikan berkas ini ke tempat asalnya, menimpa yang ada sekarang. Yang ada sekarang dicadangkan lebih dulu.
+1870|Simpan salinan sebagai berkas
+1871|Untuk menyimpannya di tempat lain atau membawanya ke ponsel lain; Impor mengembalikannya
+1872|Hapus berkas yang lebih baru
+1873|Folder menjadi persis seperti semula
+1874|Berkas yang ditambahkan sejak itu tetap di tempatnya
+1875|Windows
+1876|Game
+1877|Folder dan berkas
+1878|Tampilkan juga penyimpanan ponsel
+1879|Folder ini kosong.
+1880|Centang lingkaran; ketuk nama folder untuk membukanya
+1881|Mencadangkan…
+1882|{1} · {2} GHz
+1883|Core {1}
+1884|Ekstensi Vulkan tersembunyi
+1885|Untuk game yang tersandung oleh salah satunya
+1886|Jangan sembunyikan
+1887|Driver tidak mencantumkan ekstensi.
+1888|Seperti yang dimiliki kontainer
+1889|Paralaks setahun, diperbesar 40.000 kali
+1891|di bawah horizon
+1912|Aldebaran
+1913|Sirius
+1914|Tidak ada koneksi internet. Pustaka Steam Anda dibaca saat Anda kembali.
+1915|Ditemukan di ponsel ini: 
+1916|Pustaka Steam tidak dapat dibaca
+1917|Tidak ada koneksi internet. Sambungkan ponsel lalu coba lagi.
+1918|Proses masuk tidak selesai. Coba lagi.
+1919|Konten tambahan {1}
+1920|Game Anda
+1921|Ada di pustaka bersama semua game Anda yang lain. Ketuk untuk melihatnya.
+1922|Akun
+1923|Keluar. Game yang terinstal tetap di ponsel.
+1924|Baca ulang pustaka
+1925|Menemukan yang Anda beli sejak itu
+1926|Pencapaian tersembunyi
+1927|Toko ini tidak memiliki pencapaian yang bisa dibaca Orion.
+1928|{1} tidak dapat ditanyai.
+1929|Bertanya ke {1}…
+1930|Ini yang terakhir dibaca ponsel dari {1}.
+1931|Game ini tidak memiliki pencapaian {1}.
+1932|Detail
+1933|{1} dimiliki atau ditawarkan
+1934|Pilih saat mengunduh, atau tambahkan nanti
+1935|Versi
+1936|Pilih satu di dialog unduhan
+1937|Pilih tujuannya dan opsinya sebelum mengunduh
+1938|Instal game dulu, lalu tambahkan dari sini
+1939|Pilih tujuannya sebelum mengunduh
+1940|Setelah terinstal, halaman ini mendapat semua yang dimiliki game terinstal: Main, pengaturan game ini, save, dan lainnya.
+1941|{1}. Perbarui saat Anda kembali online.
+1944|Periksa dan perbaiki berkas
+1945|Sedang dikerjakan
+1946|Membandingkan setiap berkas dengan daftar toko dan hanya mengambil yang berubah atau rusak
+1947|Kode versi {1} · kanal {2}
+1948|Periksa pembaruan
+1949|Yang baru di {1}
+1950|Berkas sistem
+1951|Belum ada yang diunduh
+1952|Datang saat pertama kali dimulai
+1953|Versi yang lebih baru
+1954|Perbarui berkas sistem
+1956|Sudah terbaru
+1957|Perbarui berkas sistem secara otomatis
+1958|Jika tidak, Orion bertanya dulu. Yang besar menunggu Wi-Fi.
+1959|Urungkan untuk {1}
+1960|Kembali dari {1} ke {2}
+1961|Pakai {1}
+1963|Paket
+1964|Wine, DXML, DXVK, Box64 dan lainnya
+1965|Semua sudah terbaru
+1966|Kode versi {1}
+1967|Dari sumber lain
+1968|Hanya paket yang datang dari Orion yang diikuti di sini. Paket dari sumber lain diperbarui dari Komponen.
+1969|Pakai {1}?
+1970|Ganti
+1973|Tetap seperti adanya: save dan folder pengguna Anda, game terinstal, registry, tautan drive dan pengaturan, dan setiap folder game yang Anda tambahkan.
+1974|Berubah: berkas dan library Windows build baru menggantikan berkas sistem kontainer, dan pada peluncuran berikutnya wrapper grafis dan komponen Windows disiapkan lagi. Orion menyimpan salinan registry sebelumnya. Kontainer yang diperbarui seperti ini mungkin tidak berjalan baik lagi di build yang lebih lama, jadi uji satu game sebelum mengandalkannya.
+1975|Anda bisa mengurungkannya dari sini setelahnya: registry dan berkas yang lebih lama dikembalikan.
+1976|Hapus juga build yang lebih lama
+1977|Membebaskan {1}. Setelah itu tidak bisa kembali.
+1978|Menyimpannya untuk kembali
+1979|Kembali ke {1}?
+1980|Pertahankan
+1981|Kembali
+1985|Game, save, dan pengaturan tetap seperti adanya.
+1987|Game, save, dan pengaturan tetap seperti adanya. Build yang lebih lama tetap terinstal; pilih lagi di pengaturan kontainer untuk kembali.
+1991|Game dicopot: berkasnya dihapus dari ponsel dan kembali ke game {1} Anda, siap diunduh lagi. Save yang tersimpan di dalam kontainer tetap ada.
+1995|{1} dipertahankan dari game yang Anda hapus
+1996|{1} dari {2} di ponsel
+1997|Masukkan kode yang dikirim ke {1}.
+1998|Berisi {1}.
+2000|Kembali ke {1}
+2001|Tidak dapat memindahkan {1}: {2}
+2002|{1} diunduh. Buka Orion untuk menginstal.
+2003|Versi {1}. {2}
+2004|Steam menolak proses masuk{1}.
+2007|Pindahkan ke {1}?
+2011|Pembaruan tidak berhasil: {1}
+2012|Tidak dapat memeriksa: {1}
+2013|{1} memiliki pembaruan
+2014|Ada build yang lebih baru di {1}. Ketuk untuk memperbarui.
+2015|{1} untuk diperbarui, {2}
+2016|{1} · {2}. Save yang tersimpan di dalamnya ikut hilang.
+2017|{1}, {2}. Mungkin menampilkan nama berkas; periksa sebelum membagikan.
+2018|Dihapus dari folder Orion: {1}. Game dan save tidak tersentuh.
+2019|1 berkas log
+2020|{1} berkas log
+2021|1 kontainer
+2022|{1} kontainer
+2023|{1} game
+2024|Kontainer {1} berjalan di atasnya. Beri Wine lain dulu, di Kontainer, lalu hapus yang ini.
+2025|{1} kontainer ({2}) berjalan di atasnya. Beri Wine lain dulu, di Kontainer, lalu hapus yang ini.
+2026|{1} · {2} · {3} tersisa di sana
+2027|{1} berkas
+2028|Sampul untuk game itu tidak ditemukan. Pilih manual di halaman game
+2029|Sampul untuk {1} game itu tidak ditemukan. Pilih manual di halaman game masing-masing
+2030|{1}: {2} dikirim ke {3}
+2031|1 save
+2032|{1} save
+2033|1 kontainer kini memakai {1}
+2034|{1} kontainer kini memakai {2}
+2035|{1} memakai build yang lebih lama. Game dan save tetap ada.
+2036|{1} memakai build yang lebih lama. Game dan save tetap ada.
+2037|{1}, bentuk layar ini
+2038|Terlihat dari sekitar {1}, menurut zona waktu ponsel. Posisi, kecerahan, warna, dan kemiringan adalah dari katalog Hipparcos untuk menit ini. Gambarnya diletakkan tinggi di layar agar kata-kata tetap jelas, dan garis-garisnya hanyalah cara biasa untuk menghubungkannya.
+2039|Orion hanya menyimpan token masuk Steam, dikunci ke ponsel ini, dan tidak pernah kata sandi Anda. Game diambil dari Steam dan dijalankan oleh klien Valve sendiri dengan lisensi Anda. Orion tidak dibuat atau didukung oleh Valve.
+2040|Game diinstal sebelum ini dimulai. Menyimpan berkas memungkinkan Instal berikutnya memperbaikinya. Menghapus menghilangkan seluruh game dan kartunya, termasuk save di dalam foldernya.
+2041|Pulihkan menambahkan yang hilang dan tidak mengubah apa pun yang ada. Kontainer dibuat lagi dengan Wine saat ini dan pengaturan yang tersimpan (versi komponen tidak dipulihkan). Game kembali jika berkasnya masih ada di ponsel.
+2042|{1} dari ponsel ini akan dimasukkan ke cloud akun {2} Anda, tempat komputer Anda yang lain mengambilnya. Yang ada di cloud sekarang disalin ke ponsel ini lebih dulu.
+2043|Drive C adalah penyimpanan milik Orion sendiri: mencopot Orion atau kontainer ini menghapus game. Game yang disiapkan oleh penginstal mungkin tidak berjalan dari tempat baru; Anda bisa memindahkannya kembali.
+2044|Kartu SD atau drive USB yang menyimpan {1} dilepas, sehingga game harus berhenti.
+2045|Kartu SD atau drive USB yang menyimpan game ini dilepas, sehingga game harus berhenti.
+2046|{1} tidak lagi ada di ponsel
+2047|Game Steam kembali setelah Anda masuk ke Steam
+2048|Dipulihkan: {1}
+2049|{1}° di atas horizon di utara
+2050|{1}° di atas horizon di timur laut
+2051|{1}° di atas horizon di timur
+2052|{1}° di atas horizon di tenggara
+2053|{1}° di atas horizon di selatan
+2054|{1}° di atas horizon di barat daya
+2055|{1}° di atas horizon di barat
+2056|{1}° di atas horizon di barat laut
+2057|{1} menunggu dikirim
+2058|{1} menunggu jawaban Anda
+2059|Ditemukan di ponsel ini: {1}
+2060|{1} akan berjalan di build yang lebih baru.
+2061|Kontainer {1} kembali dari {2} ke {3}, dengan registry yang dimilikinya sebelumnya.
+2062|Kontainer {1} kembali dari {2} ke {3}, diterapkan pada peluncuran berikutnya.
+2063|{1} akan berjalan di build yang lebih baru, diterapkan pada peluncuran berikutnya.
+2064|1 menit
+2065|{1} menit
+2066|1 jam
+2067|{1} jam
+2068|1 hari
+2069|{1} hari
+2070|Terakhir dimainkan {1} · total {2}
+2071|{1} mnt
+2072|{1} yang lalu
+2073|Dimainkan {1}
+2076|Menunggu frame game
+2078|Sesi ini
+2082|Preset {1}
+2083|Folder Orion
+2084|Tempat ekspor dan log ditulis
+2085|Kanal umum
+2087|Terverifikasi
+2091|Pribadi untuk Orion dan dihapus bersamanya
+2092|Tampilan HUD DXML
+2093|Kompilasi shader di latar belakang
+2094|Lebih sedikit tersendat; objek mungkin muncul sedikit terlambat
+2095|Simpan shader yang sudah dikompilasi
+2096|Level fitur
+2097|Simpan tekstur hasil konversi di penyimpanan
+2098|Simpan warna polos dengan ukuran lebih kecil
+2099|DXVK dan VKD3D-Proton
+2100|Warna Wine
+2101|Satu warna
+2102|Pilih gambar
+2103|Epic tidak mencantumkan game ini untuk akun Anda.
+2104|Jawaban Epic tentang game ini tidak sesuai harapan Orion.
+2105|tidak ada ruang untuk mengingat save
+2106|Akun Epic atau nama game tampak salah.
+2107|Save ini lebih besar dari yang bisa ditangani Orion ({1} MB).
+2108|Epic tidak memberi alamat untuk sebagian save.
+2109|Sebagian save dari Epic rusak.
+2110|Save dari Epic tidak sesuai harapan Orion.
+2111|"{1}" dari Epic rusak.
+2112|tidak ada ruang untuk save
+2113|{1} tidak dapat ditulis
+2114|tidak ada ruang untuk salinan cloud
+2115|{1} terlalu besar untuk menjadi berkas save
+2116|Save ini lebih besar dari yang dikirim Orion ({1} MB).
+2117|Epic tidak memberi tahu ke mana save dikirim.
+2118|Hanya cloud Epic
+2119|bukan alamat yang dituju Orion
+2120|Save cloud Epic tidak dapat diperiksa: {1}. Untuk tetap bermain, matikan sinkronisasi otomatis di Save cloud.
+2121|Epic tidak menyimpan save cloud untuk game ini.
+2122|Orion tidak tahu di mana game ini menyimpan save di ponsel.
+2123|Satu bagian dari Epic bukan berkas chunk
+2124|Satu bagian dari Epic berformat lebih baru
+2125|Satu bagian dari Epic memiliki header yang salah
+2126|Berkas game ini dienkripsi oleh Epic (unduhan pra-rilis). Orion tidak dapat membacanya.
+2127|Satu bagian dari Epic berukuran salah
+2128|Satu bagian dari Epic terurai lebih besar dari seharusnya
+2129|Satu bagian dari Epic terurai ke ukuran yang salah
+2130|Jawaban Epic tentang unduhan game ini tidak sesuai harapan Orion.
+2131|Epic saat ini tidak menawarkan unduhan Windows untuk game ini.
+2132|Ruang tidak cukup: game membutuhkan {1} dan yang tersedia {2}.
+2133|Epic tidak menyebut program untuk game ini. Foldernya {1}: tambahkan program dari sana.
+2134|Program game ({1}) tidak ada di antara berkasnya.
+2135|Berkas yang diunduh tidak cocok dengan checksum Epic: {1}
+2136|{1} tidak dapat ditempatkan
+2137|Satu bagian game memiliki nama yang tidak akan diunduh Orion
+2138|Bagian yang diunduh tidak cocok dengan checksum Epic
+2139|Satu bagian game tidak dapat diambil
+2140|Daftar berkas Epic memuat jalur yang tidak akan ditulis Orion: {1}
+2141|Daftar berkas Epic menyebut satu berkas dua kali: {1}
+2142|Pustaka Epic tidak sesuai harapan Orion
+2143|Build game ini dienkripsi oleh Epic (unduhan pra-rilis). Orion tidak dapat membacanya.
+2144|Epic menjelaskan game ini dalam format yang lebih baru dari yang dibaca Orion versi ini.
+2145|Jawaban Epic tidak sesuai harapan Orion
+2146|Jawaban Epic lebih besar dari yang diharapkan
+2147|Masuk ke Epic lagi.
+2148|Jawaban GOG lebih besar dari yang diharapkan
+2149|Hanya pencapaian GOG
+2150|Hanya cloud GOG
+2151|Save cloud GOG tidak dapat diperiksa: {1}. Untuk tetap bermain, matikan sinkronisasi otomatis di Save cloud.
+2152|GOG tidak menyimpan save cloud untuk game ini.
+2153|Daftar berkas GOG tidak sesuai harapan Orion.
+2154|Unduhan game ini memakai bagian yang belum dibaca Orion.
+2155|Satu berkas dalam unduhan game ini memiliki nama yang tidak akan ditulis Orion.
+2156|Tautan unduhan GOG tidak sesuai harapan Orion.
+2157|Daftar build GOG tidak sesuai harapan Orion.
+2158|Entri build GOG tidak sesuai harapan Orion.
+2159|Daftar kepemilikan akun dari GOG tidak sesuai harapan Orion.
+2160|Manifes build GOG tidak sesuai harapan Orion.
+2161|Berkas game tidak menyebut program untuk dijalankan. Foldernya {1}: tambahkan program dari sana.
+2162|GOG tidak memberi game ini identitas cloud, sehingga tidak punya save cloud atau pencapaian.
+2163|Berkas yang diunduh tidak cocok dengan checksum GOG: {1}
+2164|Bagian yang diunduh tidak cocok dengan checksum GOG
+2165|Bagian yang diurai tidak cocok dengan checksum GOG
+2166|Satu bagian terurai ke ukuran yang salah
+2167|Daftar GOG tidak sesuai harapan Orion
+2168|Jawaban GOG tidak sesuai harapan Orion
+2169|Masuk ke GOG lagi.
+2170|Pembaruan tidak diunduh
+2171|Folder Orion tidak dapat ditulisi. Izinkan Orion mengelola berkas di pengaturannya.
+2172|Cadangan ini berasal dari Orion yang lebih baru
+2173|Cadangan memuat nama yang tidak akan dipakai Orion
+2174|Cadangan memuat terlalu banyak berkas
+2175|Cadangan lebih besar dari yang diharapkan Orion
+2176|Ini bukan cadangan Orion
+2177|tidak ada huruf drive yang bebas
+2178|Ruang kosong tidak cukup
+2179|Server sedang sibuk
+2180|Unduhan harus dimulai ulang
+2181|Server menjawab {1}
+2182|Ini bukan berkas yang diharapkan Orion
+2183|Berkas lebih besar dari seharusnya
+2184|Berkas jauh lebih besar dari seharusnya
+2185|Unduhan terputus
+2186|Ini bukan berkas yang diharapkan Orion, jadi tidak dipakai
+2187|Berkas tidak dapat disimpan
+2188|Server mengarahkan Orion ke alamat yang tidak aman
+2189|Server tidak memberi alamat
+2190|Server membuat Orion berputar-putar
+2191|Tidak ada alamat untuk mengunduh
+2192|Game tidak lagi ada di pustaka
+2193|Game berubah selama itu
+2194|Ruang tidak cukup
+2195|Orion tidak dapat menulis ke {1}
+2196|Salinan tidak dapat ditempatkan
+2197|Program tidak sampai
+2198|Tempat lama game tidak dapat disisihkan
+2199|{1} sudah ada
+2200|Tautan {1} tidak dapat disalin ke penyimpanan eksternal
+2201|{1} tidak sampai utuh
+2202|Program berada di folder yang dikelola Android.
+2203|Berkas tidak memiliki nama
+2204|Pilih Wine atau Proton dulu. Buka Komponen untuk menambahkannya.
+2205|Kontainer itu sudah tidak ada
+2206|Kontainer tidak dapat dibuat
+2207|Pintasan game tidak dapat ditulis ulang
+2208|Pintasan game tidak dapat disimpan
+2209|Drive C kontainer lain tidak dapat ditulisi
+2210|Berkas game tidak dapat dibawa serta
+2211|Daftar tata letak tidak dapat dibaca
+2212|Tata letak itu sudah tidak ada
+2213|Tata letak tidak dapat ditulis ke {1}
+2214|Berkas tidak dapat dibaca
+2215|Itu bukan tata letak sentuh
+2216|ID game tidak valid
+2217|Daftar unduhan ditandatangani dengan kunci yang tidak dikenal Orion ini
+2218|Daftar unduhan tidak ditandatangani dengan benar, jadi tidak dipakai
+2219|Daftar unduhan tidak dapat dibaca
+2220|Daftar unduhan tidak dalam bentuk yang dipahami Orion ini
+2221|Daftar unduhan lebih lama dari yang pernah dilihat, jadi tidak dipakai
+2222|Daftar unduhan sudah kedaluwarsa
+2223|Orion versi ini tidak tahu dari mana harus mengunduh
+2224|Daftar unduhan tidak dapat disimpan
+2225|{1} harus diunduh sebelum game ini dapat dimulai, dan ponsel tidak tersambung ke internet. Sambungkan ke internet lalu coba lagi, atau pilih versi lain di pengaturan game.
+2226|{1} belum ada di ponsel ini dan tidak dapat diunduh: {2}
+2227|Layar utama ini tidak menerima pintasan
+2228|Folder {1} tidak dapat dibuat
+2229|Tidak ada ruang untuk bekerja
+2230|dibuat untuk NTSync, yang tidak dimiliki ponsel ini
+2231|Bukan alamat https
+2232|Wine ini tidak membawa folder Windows tempat kontainer dibuat
+2233|{1} dibuat dengan Wine ini, jadi tetap ada
+2234|Itu bukan paket driver, atau driver sudah terinstal
+2235|Itu bukan preset {1}
+2237|Unduhan berhenti lebih awal
+2238|{1} bukan berkas yang diharapkan Orion, jadi tidak dipakai
+2239|{1} tidak ada di {2}
+2240|Berkas yang setengah tertulis lebih pendek dari yang dikatakan catatannya
+2241|Tidak ada ruang tersisa
+2242|Sistem berkas hanya-baca
+2243|Orion tidak menemukan apa yang perlu diunduh
+2244|Berkas sistem yang ada online bukan untuk Orion versi ini. Perbarui Orion, lalu coba lagi
+2245|Orion membutuhkan sekitar {1} ruang kosong di ponsel
+2246|Berkas yang diunduh tidak lolos pemeriksaan. Coba lagi
+2247|Berkas sistem tidak dapat diekstrak. Pastikan ponsel memiliki beberapa gigabyte ruang kosong
+2248|Wrapper {1} tidak ada di ponsel ini
+2249|{1} tidak ada di berkas wrapper {2}
+2250|Wrapper {1} tidak dapat ditempatkan
+2251|Cadangan ini tidak dapat dibaca.
+2252|Orion tidak tahu {1} sekarang seharusnya di mana.
+2253|Cadangan ini menyebut berkas di luar foldernya.
+2254|{1} tidak dapat dibuat.
+2255|{1} memuat terlalu banyak untuk cadangan save. Pilih folder tempat save berada.
+2256|Tidak ada berkas di tempat mana pun yang dipilih.
+2257|Tidak ada tempat untuk menaruh cadangan.
+2258|Folder cadangan tidak dapat dibuat.
+2259|Cadangan tidak dapat ditempatkan.
+2260|Pilih dulu apa yang akan dicadangkan.
+2261|Folder {1} tidak dapat dibuat.
+2262|Penyalinan tidak dapat diselesaikan.
+2263|Berkas itu terlalu besar untuk menjadi cadangan save.
+2264|Berkas itu bukan cadangan save buatan Orion.
+2265|Cadangan tidak dapat ditambahkan.
+2266|Cadangan tidak dapat dihapus.
+2267|Permintaan tidak dapat diserahkan
+2268|tidak ada ruang untuk pencapaian
+2269|unduhan dari Valve tidak lolos pemeriksaan
+2270|Paket Valve bukan zip
+2271|berkas tak terduga di paket Valve
+2272|Paket Valve lebih besar dari yang diharapkan
+2273|Paket Valve tidak berisi berkas
+2274|Berkas klien Valve belum terinstal
+2275|dock tidak dapat dimasukkan ke kontainer
+2276|tautan Steam lama tidak dapat diganti
+2277|tidak ada ruang untuk mengekstrak klien Valve
+2278|Klien Valve tidak lolos pemeriksaan
+2279|{1} tidak dapat ditulis
+2280|Server Valve menjawab {1}
+2281|Berkas Valve lebih besar dari yang diharapkan
+2282|tidak ada ruang untuk catatan klien
+2283|Steam menyimpan {1} terenkripsi; Orion tidak dapat mengambilnya
+2284|Steam tidak memberi alamat aman untuk {1}
+2285|Server berkas Steam menjawab {1}
+2286|{1} tidak sampai seperti yang dijelaskan Steam
+2287|Satu berkas cloud terlalu besar
+2288|Arsip kosong datang dari Steam
+2289|Steam menginginkan {1} terenkripsi; Orion tidak dapat mengirimnya
+2290|Steam tidak menerima {1}
+2291|Masuk ke Steam dulu.
+2292|Orion tidak punya informasi tentang game ini. Buka halaman Steam sekali.
+2293|Steam tidak menjawab tepat waktu
+2294|informasi aplikasi tidak terbaca
+2295|nama akun ini tidak dapat diserahkan
+2296|Steam tidak lagi menawarkan versi ini
+2297|Steam tidak mencantumkan apa pun untuk diunduh bagi Windows di versi ini
+2298|Ruang tidak cukup: sekitar {1} harus kosong
+2299|{1} tidak dapat diganti
+2300|folder game tidak dapat dibuat
+2301|Steam tidak memberi satu pun berkas game ini. Apakah ada di akun ini?
+2302|Steam tidak memberikan daftar berkas depot {1}
+2303|daftar berkas depot {1} terlalu lama
+2304|Daftar berkas game tidak dapat dibaca dari Steam.
+2305|Ruang ponsel habis. Kosongkan sebagian lalu lanjutkan.
+2306|{1} tidak dapat ditulis: {2}
+2307|satu bagian terlalu lama
+2308|Server Steam tidak memberi sebagian game.
+2309|Steam tidak menyebut server unduhan.
+2310|Penyimpanan tempat game ini berada tidak ada
+2311|folder game-game tidak dapat dibuat
+2312|catatan instalasi tidak dapat ditulis
+2313|Steam tidak memberi informasi tentang game ini
+2314|Informasi Steam tentang game ini tidak dapat dibaca
+2315|Masuk ke Steam dulu, di halaman Steam.
+2316|Proses masuk Steam telah habis. Masuk lagi di halaman Steam.
+2317|Game ini belum terinstal sepenuhnya. Instal dari halaman Steam.
+2318|Save cloud Steam tidak dapat diperiksa: {1}. Untuk tetap bermain, matikan sinkronisasi otomatis di Save cloud.
+2319|Koneksi ke Steam terputus
+2320|Steam tidak dapat dijangkau. Periksa jaringan lalu coba lagi.
+2321|Steam tidak dapat dijangkau. Periksa jaringan.
+2322|Steam tidak lagi menerima proses masuk yang tersimpan. Masuk lagi.
+2323|Steam tidak berhasil masuk ({1})
+2324|Steam tidak menjawab
+2325|Proses masuk telah habis. Masuk lagi.
+2326|Steam tidak menawarkan cara untuk mengonfirmasi proses masuk ini.
+2327|Steam meminta konfirmasi yang tidak dimiliki Orion. Masuklah dengan kode.
+2328|Jawaban Steam tidak memuat akun
+2329|Steam tidak menyebut siapa yang masuk
+2330|Steam tidak memberi pencapaian game ini ({1}).
+2331|Steam tidak mencantumkan cloud ({1}).
+2332|Periksa lagi
+2333|Membandingkan dengan cloud {1}…
+2334|Menambahkan soundfont…
+2335|Membaca paket…
+2336|Menambahkan driver…
+2337|Laporan terakhir dikirim {1}
+2338|Mengimpor…
+2339|Berkas itu tidak dapat dibuka.
+2340|Menyimpan berkas…
+2341|Berkas itu tidak dapat ditulis.
+2342|Penyimpanan ponsel › 
+2343|Penyimpanan Orion › 
+2344|Diperiksa {1}
+2345|Game {1} FPS  →  ditampilkan {2} FPS  ({3}×, {4} ms per frame)
+2346|Game {1} FPS: tidak menghasilkan (terlalu lambat, terlalu cepat, atau dijeda)
+2347|Game {1} FPS: dijeda sebentar, GPU terlalu sibuk untuk frame hasil generasi pada kecepatan ini. Mencoba lagi sendiri; Paksa pengaturan membuatnya tetap aktif
+2348|Rata-rata {1} W
+2349|Epic meminta satu langkah diselesaikan dulu di epicgames.com ({1}). Lakukan di browser, lalu masuk di sini.
+2350|Epic meminta satu langkah diselesaikan dulu di epicgames.com ({1}). Selesaikan di browser Anda, lalu tempel kode baru.
+2352|{1} j
+2353|{1} proses
+2354|{1} cadangan
+2355|{1} baru
+2356|{1} dimiliki
+2360|{1} dari {2}
+2361|Tombol {1}
+2362|{1} pengaturan tombol
+2363|{1} kontrol
+2364|Preset {1}
+2365|{1} ditambahkan
+2366|{1} dipilih
+2367|{1} ditawarkan

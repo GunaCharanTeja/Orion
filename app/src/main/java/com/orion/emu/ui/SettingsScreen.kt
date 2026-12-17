@@ -17,7 +17,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.orion.emu.i18n.Text
+import com.orion.emu.i18n.counted
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -40,7 +41,7 @@ private fun steamLine(steam: SteamModel): String {
     val games = steam.games ?: return "Loading your library…"
     val here = games.count { it.id in steam.installed }
     // the account's name beside this line already says that someone is signed in
-    return "${games.size} ${if (games.size == 1) "game" else "games"}" + if (here > 0) " · $here installed" else ""
+    return counted(games.size, "game", "games") + if (here > 0) " · $here installed" else ""
 }
 
 @Composable
@@ -71,12 +72,12 @@ fun SettingsScreen(model: LibraryViewModel, host: Host, landscape: Boolean, padd
                 SettingRow("Steam", detail = steamLine(steam), value = steam.account, icon = Icons.Steam, onClick = { model.open(Screen.Steam) })
                 SettingRow(
                     "GOG", icon = Icons.Gog, onClick = { model.open(Screen.Gog) }, value = gog.account,
-                    detail = gog.reading ?: gog.games?.takeIf { gog.account != null && it.isNotEmpty() }?.let { "${it.size} ${if (it.size == 1) "game" else "games"}" }
+                    detail = gog.reading ?: gog.games?.takeIf { gog.account != null && it.isNotEmpty() }?.let { counted(it.size, "game", "games") }
                         ?: "Sign in to bring your games into the library",
                 )
                 SettingRow(
                     "Epic Games", icon = Icons.Epic, onClick = { model.open(Screen.Epic) }, value = epic.account,
-                    detail = epic.reading ?: epic.games?.takeIf { epic.account != null && it.isNotEmpty() }?.let { "${it.size} ${if (it.size == 1) "game" else "games"}" }
+                    detail = epic.reading ?: epic.games?.takeIf { epic.account != null && it.isNotEmpty() }?.let { counted(it.size, "game", "games") }
                         ?: "Sign in to bring your games into the library",
                 )
             }
@@ -133,7 +134,7 @@ fun SettingsScreen(model: LibraryViewModel, host: Host, landscape: Boolean, padd
                 )
                 SettingRow(
                     "Logs on this phone", icon = Icons.Trash,
-                    detail = if (logs.isEmpty()) "None" else "${logs.size} ${if (logs.size == 1) "file" else "files"}, ${StringUtils.formatBytes(logs.sumOf { it.length() })}. They may show file names; look before sharing one.",
+                    detail = if (logs.isEmpty()) "None" else "${counted(logs.size, "file", "files")}, ${StringUtils.formatBytes(logs.sumOf { it.length() })}. They may show file names; look before sharing one.",
                     onClick = if (logs.isEmpty()) null else ({ clearing = true }),
                     trailing = if (logs.isEmpty()) ({}) else null,
                 )
@@ -181,7 +182,7 @@ fun SettingsScreen(model: LibraryViewModel, host: Host, landscape: Boolean, padd
             }
         },
     ) {
-        Note("The ${logs.size} log ${if (logs.size == 1) "file" else "files"} in the Orion folder are deleted. Games and saves are not touched.")
+        Note("Deleted from the Orion folder: ${counted(logs.size, "log file", "log files")}. Games and saves are not touched.")
     }
     if (credits) GlassDialog("Credits and licences", { credits = false }) {
         CREDITS.forEach { (name, text) -> SettingRow(name, detail = text, trailing = {}) }
@@ -232,7 +233,7 @@ private val CREDITS = listOf(
     "PanVK" to "Mali driver from Mesa, built by zenithblue-oss, GunaCharanTeja, faux123, FristOneRR and The412Banner",
     "Adreno driver downloads" to "Published by The412Banner, StevenMXZ, whitebelyash, WinNative, Weab-chan and faux123",
     "nGlide" to "3dfx Glide for older games · freeware by Zeus Software",
-    "ZeroFG" to "Frame generation: the frames between the game's own · by hy300leosquizz and contributors · Apache-2.0 or GPL-2.0-or-later, used under Apache-2.0; changed for Orion",
+    "Orion FG, built on ZeroFG" to "Frame generation: the frames between the game's own · ZeroFG by hy300leosquizz and contributors · Apache-2.0 or GPL-2.0-or-later, used under Apache-2.0; changed for Orion (Orion FG: half-precision shaders, cost tiers and pacing for Mali and Adreno)",
     "Snapdragon GSR and AMD FSR" to "Screen upscaling and sharpening · BSD-3-Clause and MIT",
     "PulseAudio and Oboe" to "Sound · LGPL-2.1 or later and Apache-2.0",
     "SONiVOX EAS wavetable" to "MIDI instruments, © 1993 Sonic Network, Inc. · CC BY 3.0",

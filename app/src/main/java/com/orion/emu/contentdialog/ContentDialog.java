@@ -106,7 +106,7 @@ public class ContentDialog extends Dialog {
         TextView tvTitle = findViewById(R.id.TVTitle);
 
         if (title != null && !title.isEmpty()) {
-            tvTitle.setText(title);
+            tvTitle.setText(com.orion.emu.i18n.Tr.t(title));
             titleBar.setVisibility(View.VISIBLE);
         }
         else {
@@ -136,7 +136,7 @@ public class ContentDialog extends Dialog {
         TextView tvMessage = findViewById(R.id.TVMessage);
 
         if (message != null && !message.isEmpty()) {
-            tvMessage.setText(message);
+            tvMessage.setText(com.orion.emu.i18n.Tr.t(message));
             tvMessage.setVisibility(View.VISIBLE);
         }
         else {

@@ -3,7 +3,7 @@ package com.orion.emu.ui
 import android.content.Context
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.orion.emu.i18n.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -74,7 +74,7 @@ fun ReportsDialog(close: () -> Unit) {
         val last = Reports.lastSent(context)
         Text(
             when {
-                waiting.isNotEmpty() -> "${waiting.size} waiting" + if (consent == Reports.Consent.YES) " to be sent" else " for your answer"
+                waiting.isNotEmpty() -> if (consent == Reports.Consent.YES) "${waiting.size} waiting to be sent" else "${waiting.size} waiting for your answer"
                 last > 0 -> "Last report sent ${DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(last))}"
                 else -> "Nothing has been sent"
             },

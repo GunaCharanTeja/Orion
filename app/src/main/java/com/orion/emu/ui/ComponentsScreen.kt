@@ -42,7 +42,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.orion.emu.i18n.Text
+import com.orion.emu.i18n.counted
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -296,8 +297,8 @@ fun ComponentsScreen(model: LibraryViewModel, host: Host) {
         ) {
             val names = using.joinToString(", ") { it.name }
             Text(
-                (if (using.size == 1) "The container $names runs" else "${using.size} containers ($names) run") +
-                    " on it. Give ${if (using.size == 1) "it" else "them"} another Wine first, in Containers, then remove this one.",
+                if (using.size == 1) "The container $names runs on it. Give it another Wine first, in Containers, then remove this one."
+                else "${using.size} containers ($names) run on it. Give them another Wine first, in Containers, then remove this one.",
                 Modifier.padding(horizontal = 6.dp), color = InkSoft,
             )
         }
@@ -381,7 +382,7 @@ private fun facts(model: LibraryViewModel, kind: Packages.Kind, profile: Content
 
 @Composable
 private fun Heading(text: String, modifier: Modifier) = Text(
-    text.uppercase(), modifier.fillMaxWidth().padding(start = 16.dp, top = 6.dp), color = InkFaint,
+    com.orion.emu.i18n.Tr.t(text).uppercase(), modifier.fillMaxWidth().padding(start = 16.dp, top = 6.dp), color = InkFaint,
     style = MaterialTheme.typography.labelMedium.copy(shadow = Halo),
 )
 

@@ -16,7 +16,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.orion.emu.i18n.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.orion.emu.library.Choice
+import com.orion.emu.library.EnvNames
 import com.orion.emu.library.Option
 import com.orion.emu.library.Setup
 import com.orion.emu.library.SetupChoices
@@ -76,10 +77,11 @@ fun SetupEditor.Pick(
     label: (String) -> String = { value -> from.firstOrNull { it.value == value }?.label ?: value },
     icon: ImageVector? = null,
     mark: Mark? = null,
+    variable: String? = EnvNames.line(EnvNames.of(option)),
     onPick: ((String) -> Unit)? = null,
 ) {
     val value = this[option]
-    SettingRow(title, detail = detail, value = label(value), own = own(option), icon = icon, mark = mark, onClick = {
+    SettingRow(title, detail = detail, value = label(value), own = own(option), icon = icon, mark = mark, variable = variable, onClick = {
         dialog = {
             var typing by remember { mutableStateOf(false) }
             if (typing && custom != null) TextDialog(custom.title, value.takeIf { v -> from.none { it.value == v } }.orEmpty(), custom.hint, "Use it", ::close) { text ->
@@ -109,17 +111,17 @@ fun Tick(chosen: Boolean) {
 }
 
 @Composable
-fun SetupEditor.Switch(title: String, option: Option, detail: String? = null, on: String = "1", off: String = "0", icon: ImageVector? = null) {
+fun SetupEditor.Switch(title: String, option: Option, detail: String? = null, on: String = "1", off: String = "0", icon: ImageVector? = null, variable: String? = EnvNames.line(EnvNames.of(option))) {
     val checked = this[option] == on
     val flip = { set(option, if (checked) off else on) }
-    SettingRow(title, detail = detail, own = own(option), icon = icon, onClick = flip, trailing = { Toggle(checked) { flip() } })
+    SettingRow(title, detail = detail, own = own(option), icon = icon, variable = variable, onClick = flip, trailing = { Toggle(checked) { flip() } })
 }
 
 /** One of a long list, found by typing. */
 @Composable
-fun SetupEditor.PickFromMany(title: String, option: Option, from: List<Choice>, detail: String? = null, icon: ImageVector? = null) {
+fun SetupEditor.PickFromMany(title: String, option: Option, from: List<Choice>, detail: String? = null, icon: ImageVector? = null, variable: String? = EnvNames.line(EnvNames.of(option))) {
     val value = this[option]
-    SettingRow(title, detail = detail, value = from.firstOrNull { it.value == value }?.label ?: value, own = own(option), icon = icon, onClick = {
+    SettingRow(title, detail = detail, value = from.firstOrNull { it.value == value }?.label ?: value, own = own(option), icon = icon, variable = variable, onClick = {
         dialog = {
             var term by remember { mutableStateOf("") }
             val found = remember(term) { from.filter { it.label.contains(term.trim(), ignoreCase = true) } }
@@ -142,7 +144,7 @@ fun SetupEditor.PickFromMany(title: String, option: Option, from: List<Choice>, 
 /** The processor cores something may run on; at least one stays chosen. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SetupEditor.Cores(title: String, option: Option, detail: String? = null, icon: ImageVector? = null) {
+fun SetupEditor.Cores(title: String, option: Option, detail: String? = null, icon: ImageVector? = null) {  // sets no variable: the cores go to the process's affinity
     fun chosen() = this[option].split(',').mapNotNull { it.trim().toIntOrNull() }.filter { it < choices.processors }.toSortedSet()
     val now = chosen()
     SettingRow(title, detail = detail, value = if (now.size >= choices.processors) "All" else "${now.size} of ${choices.processors}", own = own(option), icon = icon, onClick = {
@@ -168,7 +170,7 @@ fun SetupEditor.Cores(title: String, option: Option, detail: String? = null, ico
 fun SetupEditor.HiddenExtensions(option: Option, driver: String) {
     fun hidden() = this[option].split(',').filter { it.isNotEmpty() }.toSet()
     val count = hidden().size
-    SettingRow("Hidden Vulkan extensions", detail = "For a game that trips over one", value = if (count == 0) "None" else "$count", own = own(option), icon = Icons.EyeOff, onClick = {
+    SettingRow("Hidden Vulkan extensions", detail = "For a game that trips over one", value = if (count == 0) "None" else "$count", own = own(option), icon = Icons.EyeOff, variable = EnvNames.line(EnvNames.of(option)), onClick = {
         dialog = {
             var term by remember { mutableStateOf("") }
             val all by produceState<List<String>?>(null, driver) { value = withContext(Dispatchers.IO) { choices.extensions(driver) } }

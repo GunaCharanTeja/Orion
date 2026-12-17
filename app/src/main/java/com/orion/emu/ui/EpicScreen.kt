@@ -53,7 +53,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.orion.emu.i18n.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -171,7 +171,7 @@ fun EpicScreen(model: LibraryViewModel, host: Host) {
             onCode = { epic.signedInWithCode(it) },
             onStep = {
                 epic.signingIn = false
-                epic.message = "Epic wants a step finished on epicgames.com first (" + it.lowercase().replace('_', ' ') + "). Do that in a browser, then sign in here."
+                epic.message = "Epic wants a step finished on epicgames.com first (${it.lowercase().replace('_', ' ')}). Do that in a browser, then sign in here."
             },
             onBrowser = {
                 epic.signingIn = false
@@ -189,7 +189,7 @@ fun EpicScreen(model: LibraryViewModel, host: Host) {
         },
         onStep = {
             browserOpen = false
-            epic.message = "Epic wants a step finished on epicgames.com first (" + it.lowercase().replace('_', ' ') + "). Finish that in your browser, then paste the new code."
+            epic.message = "Epic wants a step finished on epicgames.com first (${it.lowercase().replace('_', ' ')}). Finish that in your browser, then paste the new code."
         },
         onDismiss = { browserOpen = false },
     )

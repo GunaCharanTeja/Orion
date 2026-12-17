@@ -26,6 +26,7 @@
 #include "view_transformation.hpp"
 #include "xform.hpp"
 #include "frame_gen.hpp"
+#include "fg_pacing.hpp"
 
 class EGLRenderer {
     private:
@@ -175,7 +176,6 @@ class EGLRenderer {
         double fgRatio = 0;                             // frames shown per real one, 0 when not generating
         double fgPhase = 0;                             // where the next generated frame falls on the pair, carried from the last
         bool fgSceneValid = false;
-        std::chrono::steady_clock::time_point fgNextPresent{};
         std::chrono::steady_clock::time_point fgRateSince = std::chrono::steady_clock::now();
         int fgShownSince = 0;
         std::mutex fgReasonLock;
@@ -189,14 +189,30 @@ class EGLRenderer {
         std::unique_ptr<GLTexture> testTexture, testTextureB;
         std::chrono::steady_clock::time_point testStart;
         void renderTestPattern();
+        // pattern 4, a made-up game that can be made as heavy as wanted: a scrolling scene with parallax, moving figures, a fixed HUD and a hard cut now
+        // and then, whose pixel shader runs `testGpuLoad` extra rounds of work, while `testCpuThreads` threads keep `testCpuPercent` % of their time busy
+        std::atomic<int> testGpuLoad{0};
+        std::atomic<int> testCpuThreads{0};
+        std::atomic<int> testCpuPercent{50};
+        std::atomic_bool testCpuRun{false};
+        std::vector<std::thread> testCpuWorkers;
+        GLuint testProgram = 0;
+        GLint testLocTime = -1, testLocLoad = -1, testLocRes = -1, testLocCut = -1;
+        void renderHeavyScene(float width, float height, double t);
     public:
         void setTestSource(int fps, int pattern);
+        void setTestLoad(int gpuLoad, int cpuThreads, int cpuPercent);
     private:
         // the part of the screen that is shown, from its top left corner: all of it, or what the game's display mode covers
         int shownWidth();
         int shownHeight();
+        // where that part starts on the screen (0 for all of it)
+        int shownOriginX();
+        int shownOriginY();
     
     public:
+        std::atomic<int> areaX{0};
+        std::atomic<int> areaY{0};
         std::atomic<int> areaWidth{0};
         std::atomic<int> areaHeight{0};
         std::atomic_bool areaChanged{false};
@@ -243,14 +259,16 @@ class EGLRenderer {
         std::atomic<int> fgMultiplier{4};               // the fixed multiplier, or the most the automatic one may use (2..4)
         std::atomic<int> fgTarget{0};                   // frames a second the target mode aims at
         std::atomic_bool fgQuality{false};
-        std::atomic<int> fgState{0};                    // 0 off, 1 on but not generating now, 2 generating, 3 not available on this phone
-        std::atomic<float> fgStatMultiplier{0}, fgStatGameFps{0}, fgStatShownFps{0}, fgStatMs{0};
+        std::atomic_bool fgPaused{false};     // the in-game menu is up: no generated frames now, the GPU is left to the menu
+        std::atomic_bool fgForce{false};      // the player's choice: the cost guard does not lower or switch off the ratio
+        std::atomic_int fgCost{0};            // the cost tier the player chose: 0 automatic, 1 full, 2 balanced, 3 fast (fgpace tier = this - 1)
+        int fgCostSeen = 0;
+        std::atomic<int> fgState{0};                    // 0 off, 1 on but not generating now, 2 generating, 4 paused for now (too heavy for this GPU), 3 not available on this phone
+        std::atomic<float> fgStatMultiplier{0}, fgStatGameFps{0}, fgStatShownFps{0}, fgStatMs{0}, fgStatTier{0};
         // the cost guard: the most frames per game frame the GPU finishes in time (0: no limit), found from the measured cost of a generated frame
-        std::atomic<double> fgCap{0};
-        int fgOver = 0, fgHeadroom = 0, fgShort = 0, fgHitches = 0;
-        double fgQuiet = 30;         // seconds the guard waits after holding the ratio before it tries a higher one (doubles each time it fails)
-        double fgCostAvg = 0;        // the cost of a generated frame, smoothed over about 20 game frames
-        std::chrono::steady_clock::time_point fgCapSince{};
+        fgpace::CostGuard fgGuard;   // its cap is cleared from the UI thread when the setting changes
+        fgpace::Cadence fgCadence;   // when the next frame of a pair is due (seconds on secondsNow())
+        int fgHitches = 0;
         bool fgNoted = false;
         void setFgNote(const std::string &note);
         void markContentUpdate(int windowId, bool direct);

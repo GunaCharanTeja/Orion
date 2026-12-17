@@ -25,3 +25,5 @@ keystore.properties
 /packs/
 /build/
 .wrangler/
+__pycache__/
+*.pyc

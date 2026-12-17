@@ -76,6 +76,8 @@ std::unique_ptr<Interpolator> Interpolator::Create(
       new Interpolator(std::move(contexts), create_info.frame_context_count, stored));
 }
 
+bool Interpolator::HalfPrecision() const { return !contexts_.empty() && contexts_[0]->HalfPrecision(); }
+
 void Interpolator::DebugSurfaces(std::vector<DebugSurface>* out) const {
   if (!contexts_.empty()) contexts_[0]->DebugSurfaces(out);
 }

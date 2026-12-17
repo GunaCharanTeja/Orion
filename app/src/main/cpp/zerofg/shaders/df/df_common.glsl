@@ -1,3 +1,6 @@
+#ifdef ZFG_F16
+#extension GL_EXT_shader_explicit_arithmetic_types_float16 : require
+#endif
 // RC5 seed 2, the dense-flow frame generator (the `df` profile of the testbed, lab only). Shared declarations of its passes.
 // Written from the published algorithms (DIS, Kroeger et al. 2016; the Super SloMo midpoint flow; softmax splatting, Niklaus & Liu 2020) and
 // testbed/tools/densefg/df_pairs.cpp, the CPU form it mirrors. Every plane is a storage buffer: the prototype measures the algorithm, not a tuned layout.
@@ -61,7 +64,9 @@ layout(constant_id = 1) const int DF_OPTS = 0;
 // over the lit points (df_cut.comp).
 layout(constant_id = 2) const int DF_PRODUCT_OPTS = 0;
 // RZ+: the camera search's reach on the coarsest level, in its pixels (+-12 on a ~40 px wide level is about +-380 px at 1280).
+#ifndef DF_CAM_R
 #define DF_CAM_R 12
+#endif
 // RZ+ HUD hold: a pixel within DF_HUD_BAR in place, with texture, for DF_HUD_PAIRS pairs in a row is the screen.
 #define DF_HUD_PAIRS 6u
 #define DF_HUD_BAR 0.01  // a game hands exact frames; the 6 % of the screen recordings held slow motion in place (raycaster katamari -2 dB)
@@ -213,6 +218,47 @@ vec3 real_sharp(int frame, float x, float y) {
 
 // The cheaper sharp colour: the same Catmull-Rom weights on the five taps of the centre cross (the four corner taps of real_sharp's nine
 // dropped, the rest renormalised), clamped the same way. 9 fetches instead of 13.
+// ZFG_F16 (Orion, for Mali): the same sample in half precision. The five filtered taps, the clamp's four texels and their weights are
+// colour values in 0..1 and weights of one, which half precision holds to about half a level of the 10-bit picture; kept in float, the two
+// samples' taps pushed df_final from 32 work registers (full occupancy on a Mali) to 64. Needs shaderFloat16 on the device.
+#ifdef ZFG_F16
+vec3 real_sharp5(int frame, float x, float y) {
+  vec2 size = frame != 0 ? vec2(DF_REAL_SIZE(realB)) : vec2(DF_REAL_SIZE(realA));
+  vec2 p = vec2(x, y) + 0.5;
+  vec2 t1 = floor(p - 0.5) + 0.5;
+  vec2 f = p - t1;
+  vec2 w0 = f * (-0.5 + f * (1.0 - 0.5 * f));
+  vec2 w1 = 1.0 + f * f * (-2.5 + 1.5 * f);
+  vec2 w2 = f * (0.5 + f * (2.0 - 1.5 * f));
+  vec2 w3 = f * f * (-0.5 + 0.5 * f);
+  vec2 w12 = w1 + w2;
+  vec2 c0 = (t1 - 1.0) / size, c3 = (t1 + 2.0) / size, c12 = (t1 + w2 / w12) / size;
+  float wsum = w12.x * w12.y + w0.x * w12.y + w3.x * w12.y + w12.x * w0.y + w12.x * w3.y;
+  float16_t wc = float16_t(w12.x * w12.y / wsum), wl = float16_t(w0.x * w12.y / wsum), wr = float16_t(w3.x * w12.y / wsum), wt = float16_t(w12.x * w0.y / wsum), wb = float16_t(w12.x * w3.y / wsum);
+  f16vec3 s;
+  if (frame != 0)
+    s = wc * f16vec3(textureLod(realB, c12, 0.0).rgb) + wl * f16vec3(textureLod(realB, vec2(c0.x, c12.y), 0.0).rgb) + wr * f16vec3(textureLod(realB, vec2(c3.x, c12.y), 0.0).rgb) +
+        wt * f16vec3(textureLod(realB, vec2(c12.x, c0.y), 0.0).rgb) + wb * f16vec3(textureLod(realB, vec2(c12.x, c3.y), 0.0).rgb);
+  else
+    s = wc * f16vec3(textureLod(realA, c12, 0.0).rgb) + wl * f16vec3(textureLod(realA, vec2(c0.x, c12.y), 0.0).rgb) + wr * f16vec3(textureLod(realA, vec2(c3.x, c12.y), 0.0).rgb) +
+        wt * f16vec3(textureLod(realA, vec2(c12.x, c0.y), 0.0).rgb) + wb * f16vec3(textureLod(realA, vec2(c12.x, c3.y), 0.0).rgb);
+  ivec2 b = ivec2(floor(p - 0.5));
+  ivec2 hi = ivec2(size) - 1;
+  f16vec3 lo, up;
+  if (frame != 0) {
+    lo = up = f16vec3(texelFetch(realB, clamp(b, ivec2(0), hi), 0).rgb);
+    f16vec3 a = f16vec3(texelFetch(realB, clamp(b + ivec2(1, 0), ivec2(0), hi), 0).rgb); lo = min(lo, a); up = max(up, a);
+    a = f16vec3(texelFetch(realB, clamp(b + ivec2(0, 1), ivec2(0), hi), 0).rgb); lo = min(lo, a); up = max(up, a);
+    a = f16vec3(texelFetch(realB, clamp(b + ivec2(1, 1), ivec2(0), hi), 0).rgb); lo = min(lo, a); up = max(up, a);
+  } else {
+    lo = up = f16vec3(texelFetch(realA, clamp(b, ivec2(0), hi), 0).rgb);
+    f16vec3 a = f16vec3(texelFetch(realA, clamp(b + ivec2(1, 0), ivec2(0), hi), 0).rgb); lo = min(lo, a); up = max(up, a);
+    a = f16vec3(texelFetch(realA, clamp(b + ivec2(0, 1), ivec2(0), hi), 0).rgb); lo = min(lo, a); up = max(up, a);
+    a = f16vec3(texelFetch(realA, clamp(b + ivec2(1, 1), ivec2(0), hi), 0).rgb); lo = min(lo, a); up = max(up, a);
+  }
+  return vec3(clamp(s, lo, up));
+}
+#else
 vec3 real_sharp5(int frame, float x, float y) {
   vec2 size = frame != 0 ? vec2(DF_REAL_SIZE(realB)) : vec2(DF_REAL_SIZE(realA));
   vec2 p = vec2(x, y) + 0.5;
@@ -245,6 +291,7 @@ vec3 real_sharp5(int frame, float x, float y) {
   }
   return clamp(s, min(min(a00, a10), min(a01, a11)), max(max(a00, a10), max(a01, a11)));
 }
+#endif
 
 vec3 grad_at(bool b_side, int x, int y) {
   if (b_side) return texelFetch(gradB, clamp(ivec2(x, y), ivec2(0), textureSize(gradB, 0) - 1), 0).xyz;

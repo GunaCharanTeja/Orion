@@ -1,6 +1,7 @@
 package com.orion.emu.ui
 
 import com.orion.emu.library.LibrarySort
+import com.orion.emu.i18n.counted
 import com.orion.emu.library.LibraryShow
 import com.orion.emu.library.LibraryView
 import com.orion.emu.library.Store
@@ -272,7 +273,7 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
                 done.running -> "A game is running. Close it, then switch."
                 done.failed > 0 && moved == 0 -> "Could not update the container's files, so it stays on the older build"
                 done.failed > 0 -> "$moved now use ${switch.name}; ${done.failed} could not be updated and stay on the older build"
-                else -> "$moved ${if (moved == 1) "container now uses" else "containers now use"} ${switch.name}" +
+                else -> (if (moved == 1) "1 container now uses ${switch.name}" else "$moved containers now use ${switch.name}") +
                     if (done.freed > 0) ". The older build is removed: ${com.orion.emu.core.StringUtils.formatBytes(done.freed)} freed" else ""
             }
             packageRevision++
@@ -304,7 +305,7 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
             val done = withContext(Dispatchers.IO) { library.switchComponent(switch) }
             val moved = done.moved
             message = if (done.running) "A game is running. Close it, then switch."
-            else "$moved ${if (moved == 1) "container now uses" else "containers now use"} ${switch.name}"
+            else if (moved == 1) "1 container now uses ${switch.name}" else "$moved containers now use ${switch.name}"
             packageRevision++
             lookAtSwitches()
             componentSwitches = withContext(Dispatchers.IO) { runCatching { library.componentSwitches(ManifestStore.cached(getApplication())?.origins.orEmpty()) }.getOrDefault(emptyList()) }
@@ -1320,7 +1321,8 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
             message = when {
                 rest == 0 -> if (found == 1) "Found the cover" else "Found covers for all $found games"
                 found > 0 -> "Found covers for $found of ${missing.size} games. For the rest, pick one by hand on the game's page"
-                else -> "No covers found for ${if (rest == 1) "that game" else "those $rest games"}. Pick one by hand on the game's page"
+                rest == 1 -> "No cover found for that game. Pick one by hand on the game's page"
+                else -> "No covers found for those $rest games. Pick them by hand on the games' pages"
             }
         }
     }
@@ -1458,7 +1460,7 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
             val torn = report.files.count { it.state == SaveState.BOTH }
             when {
                 torn > 0 -> "${game.name}: saves changed on both sides. Choose under Cloud saves."
-                sent > 0 -> "${game.name}: $sent ${if (sent == 1) "save" else "saves"} sent to ${saves.store}"
+                sent > 0 -> "${game.name}: ${counted(sent, "save", "saves")} sent to ${saves.store}"
                 else -> null
             }
         }.getOrElse { "${game.name}: the saves could not be sent to ${saves.store}. ${it.message.orEmpty()}" }

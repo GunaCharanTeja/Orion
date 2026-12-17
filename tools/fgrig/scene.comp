@@ -1,0 +1,204 @@
+#version 450
+// Orion FG lab scenes: procedural pictures that can be drawn at ANY time, so the true in-between frame of a pair is exact.
+// scene 0 room: a textured corridor with pillars, a camera that walks and turns, a moving ball, a fixed HUD
+// scene 1 orbit: ray-marched solids over a checker floor, the camera circling, objects crossing in front of each other
+// scene 2 scroller: 2D parallax layers moving at different speeds, a fast sprite, thin lines, a fixed HUD
+// scene 3 spin: the orbit scene with the camera turning fast (large motion everywhere)
+layout(local_size_x = 16, local_size_y = 16) in;
+layout(set = 0, binding = 0, rgb10_a2) uniform writeonly image2D outImg;
+layout(push_constant) uniform P { float t; int scene; int w; int h; } pc;
+
+float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float hash3(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
+float vnoise(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+float fbm(vec2 p) { float v = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { v += a * vnoise(p); p *= 2.03; a *= 0.5; } return v; }
+
+// bricks and grain on a wall at texture coordinate uv (metres)
+vec3 brick(vec2 uv, float seed) {
+    vec2 q = uv * vec2(3.0, 6.0);
+    float row = floor(q.y);
+    q.x += 0.5 * mod(row, 2.0);
+    vec2 f = fract(q), id = floor(q);
+    float mortar = step(f.x, 0.05) + step(f.y, 0.08);
+    float tone = 0.55 + 0.35 * hash(id + seed);
+    vec3 c = mix(vec3(0.62, 0.30, 0.22), vec3(0.45, 0.25, 0.2), hash(id.yx + seed)) * tone;
+    c *= 0.8 + 0.4 * fbm(uv * 14.0 + seed);
+    return mix(c, vec3(0.7), clamp(mortar, 0.0, 1.0) * 0.8);
+}
+vec3 floorTile(vec2 uv) {
+    vec2 f = fract(uv * 0.5);
+    float line = step(f.x, 0.02) + step(f.y, 0.02);
+    vec3 c = mix(vec3(0.32, 0.33, 0.36), vec3(0.2, 0.21, 0.24), step(0.5, hash(floor(uv * 0.5))));
+    c *= 0.85 + 0.3 * fbm(uv * 9.0);
+    return mix(c, vec3(0.05), clamp(line, 0.0, 1.0));
+}
+
+vec3 sky(vec3 d) { return mix(vec3(0.75, 0.82, 0.95), vec3(0.2, 0.4, 0.8), clamp(d.y * 1.4, 0.0, 1.0)); }
+
+// ---- scene 0: corridor ---------------------------------------------------------------------------------------------------
+vec3 room(vec2 px, float t) {
+    vec2 uv = (px - 0.5 * vec2(pc.w, pc.h)) / float(pc.h);
+    float yaw = 0.45 * sin(0.7 * t), pitch = 0.05 * sin(1.3 * t);
+    vec3 ro = vec3(0.35 * sin(0.9 * t), 1.5 + 0.05 * sin(7.0 * t), 2.6 * t);
+    vec3 rd = normalize(vec3(uv.x, -uv.y, 1.1));
+    float cy = cos(yaw), sy = sin(yaw), cp = cos(pitch), sp = sin(pitch);
+    rd = vec3(rd.x, rd.y * cp - rd.z * sp, rd.y * sp + rd.z * cp);
+    rd = vec3(rd.x * cy + rd.z * sy, rd.y, -rd.x * sy + rd.z * cy);
+    float best = 1e9;
+    vec3 col = vec3(0.02);
+    // walls x=+-2, floor y=0, ceiling y=3
+    float tw = rd.x > 0.0 ? (2.0 - ro.x) / rd.x : (-2.0 - ro.x) / rd.x;
+    float tf = rd.y < 0.0 ? -ro.y / rd.y : 1e9;
+    float tc = rd.y > 0.0 ? (3.0 - ro.y) / rd.y : 1e9;
+    if (tw > 0.0 && tw < best) { vec3 p = ro + rd * tw; best = tw; col = brick(vec2(p.z, p.y), rd.x > 0.0 ? 1.0 : 7.0) * (0.6 + 0.4 * smoothstep(0.0, 3.0, p.y)); }
+    if (tf > 0.0 && tf < best) { vec3 p = ro + rd * tf; best = tf; col = floorTile(p.xz); }
+    if (tc > 0.0 && tc < best) { vec3 p = ro + rd * tc; best = tc; col = vec3(0.25 + 0.2 * fbm(p.xz * 3.0)); }
+    // pillars every 4 m at x=+-1.3, radius 0.28 (vertical cylinders)
+    float cell = floor((ro.z + rd.z * 4.0) / 4.0);
+    for (int k = -1; k <= 3; k++) {
+        float zc = (cell + float(k)) * 4.0 + 2.0;
+        for (int s = 0; s < 2; s++) {
+            vec2 c = vec2(s == 0 ? -1.3 : 1.3, zc);
+            vec2 oc = ro.xz - c, d2 = rd.xz;
+            float a = dot(d2, d2), b = dot(oc, d2), cc = dot(oc, oc) - 0.28 * 0.28;
+            float disc = b * b - a * cc;
+            if (disc > 0.0) {
+                float th = (-b - sqrt(disc)) / a;
+                vec3 p = ro + rd * th;
+                if (th > 0.0 && th < best && p.y > 0.0 && p.y < 3.0) {
+                    best = th;
+                    vec3 n = normalize(vec3(p.x - c.x, 0.0, p.z - c.y));
+                    col = vec3(0.6, 0.58, 0.55) * (0.4 + 0.6 * max(0.0, dot(n, normalize(vec3(0.4, 0.5, -0.6))))) * (0.8 + 0.4 * fbm(vec2(atan(n.z, n.x) * 6.0, p.y * 5.0)));
+                }
+            }
+        }
+    }
+    // a ball bobbing along, red
+    vec3 bc = vec3(0.6 * sin(1.7 * t + 1.0), 1.0 + 0.5 * abs(sin(3.1 * t)), ro.z + 5.0 + 1.5 * sin(0.8 * t));
+    vec3 oc = ro - bc;
+    float b = dot(oc, rd), cc = dot(oc, oc) - 0.35 * 0.35, disc = b * b - cc;
+    if (disc > 0.0) {
+        float th = -b - sqrt(disc);
+        if (th > 0.0 && th < best) {
+            best = th;
+            vec3 n = normalize(ro + rd * th - bc);
+            float dif = max(0.0, dot(n, normalize(vec3(0.5, 0.7, -0.4))));
+            float spec = pow(max(0.0, dot(reflect(rd, n), normalize(vec3(0.5, 0.7, -0.4)))), 40.0);
+            col = vec3(0.85, 0.12, 0.1) * (0.25 + 0.75 * dif) + spec;
+        }
+    }
+    col *= exp(-best * 0.06);   // distance fog to dark
+    return col;
+}
+
+// ---- scenes 1 and 3: ray-marched solids ----------------------------------------------------------------------------------
+float sdBox(vec3 p, vec3 b) { vec3 q = abs(p) - b; return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0); }
+float mapScene(vec3 p, float t, out int id) {
+    float d = p.y; id = 0;
+    vec3 a = vec3(1.8 * sin(0.8 * t), 0.7, 1.8 * cos(0.8 * t));
+    float s1 = length(p - a) - 0.7; if (s1 < d) { d = s1; id = 1; }
+    vec3 b = vec3(-2.2 * cos(1.1 * t), 0.55 + 0.4 * abs(sin(2.2 * t)), 0.8 * sin(1.1 * t));
+    float s2 = length(p - b) - 0.5; if (s2 < d) { d = s2; id = 2; }
+    vec3 c = p - vec3(0.0, 0.6, 0.0);
+    float cs = cos(0.9 * t), sn = sin(0.9 * t);
+    c.xz = mat2(cs, -sn, sn, cs) * c.xz;
+    float bx = sdBox(c, vec3(0.6, 0.6, 0.6)) - 0.04; if (bx < d) { d = bx; id = 3; }
+    vec3 e = p - vec3(3.0 * sin(0.45 * t + 1.5), 0.35, 2.4 * cos(0.45 * t));
+    float s3 = length(e) - 0.35; if (s3 < d) { d = s3; id = 4; }
+    float pil = sdBox(p - vec3(-3.5, 1.5, -2.5), vec3(0.15, 1.5, 0.15)); if (pil < d) { d = pil; id = 5; }
+    return d;
+}
+vec3 solids(vec2 px, float t, float spin) {
+    vec2 uv = (px - 0.5 * vec2(pc.w, pc.h)) / float(pc.h);
+    float ang = (0.35 + spin) * t;
+    float rad = 7.0;
+    vec3 ro = vec3(rad * sin(ang), 2.6 + 0.4 * sin(0.5 * t), rad * cos(ang));
+    vec3 fw = normalize(vec3(0.0, 0.8, 0.0) - ro), rt = normalize(cross(vec3(0, 1, 0), fw)), up = cross(fw, rt);
+    vec3 rd = normalize(fw * 1.3 + rt * uv.x - up * uv.y);
+    float dist = 0.0; int id = 0; bool hit = false;
+    for (int i = 0; i < 80; i++) {
+        float d = mapScene(ro + rd * dist, t, id);
+        if (d < 0.002) { hit = true; break; }
+        dist += d;
+        if (dist > 40.0) break;
+    }
+    vec3 col = sky(rd);
+    if (hit) {
+        vec3 p = ro + rd * dist;
+        int tmp;
+        vec2 e = vec2(0.003, 0.0);
+        vec3 n = normalize(vec3(mapScene(p + e.xyy, t, tmp) - mapScene(p - e.xyy, t, tmp), mapScene(p + e.yxy, t, tmp) - mapScene(p - e.yxy, t, tmp), mapScene(p + e.yyx, t, tmp) - mapScene(p - e.yyx, t, tmp)));
+        vec3 l = normalize(vec3(0.6, 0.8, -0.4));
+        float dif = max(0.0, dot(n, l));
+        float sh = 1.0;
+        { float dd = 0.05; for (int i = 0; i < 24; i++) { float h = mapScene(p + l * dd, t, tmp); if (h < 0.002) { sh = 0.3; break; } dd += h; if (dd > 8.0) break; } }
+        vec3 base;
+        if (id == 0) base = floorTile(p.xz);
+        else if (id == 1) base = vec3(0.9, 0.7, 0.2) * (0.8 + 0.3 * fbm(p.xy * 8.0 + p.z));
+        else if (id == 2) base = vec3(0.2, 0.55, 0.9);
+        else if (id == 3) base = brick(p.xz + p.y, 3.0);
+        else if (id == 4) base = vec3(0.2, 0.8, 0.35);
+        else base = vec3(0.8);
+        col = base * (0.25 + 0.75 * dif * sh) + (id == 2 ? pow(max(0.0, dot(reflect(rd, n), l)), 30.0) : 0.0);
+        col = mix(col, sky(rd), 1.0 - exp(-0.012 * dist * dist * 0.1));
+    }
+    return col;
+}
+
+// ---- scene 2: side scroller ----------------------------------------------------------------------------------------------
+vec3 scroller(vec2 px, float t) {
+    float w = float(pc.w), h = float(pc.h);
+    vec3 col = mix(vec3(0.55, 0.75, 0.95), vec3(0.85, 0.9, 1.0), px.y / h);
+    // clouds: slow
+    { vec2 q = vec2(px.x + 40.0 * t, px.y) / vec2(220.0, 90.0); float cl = fbm(q * 2.0); col = mix(col, vec3(1.0), smoothstep(0.58, 0.8, cl) * (1.0 - px.y / h) * 0.9); }
+    // far hills 120 px/s
+    { float x = px.x + 120.0 * t; float hh = h * 0.55 + 40.0 * sin(x / 160.0) + 18.0 * sin(x / 53.0); if (px.y > hh) col = mix(vec3(0.3, 0.5, 0.45), vec3(0.25, 0.4, 0.4), (px.y - hh) / 200.0); }
+    // trees 300 px/s: thin vertical trunks and round tops
+    { float x = px.x + 300.0 * t; float cell = floor(x / 90.0); float fx = x - cell * 90.0; float th = 60.0 + 80.0 * hash(vec2(cell, 3.0)); float base = h * 0.78;
+      if (abs(fx - 45.0) < 3.0 && px.y > base - th && px.y < base) col = vec3(0.35, 0.22, 0.12);
+      if (length(vec2(fx - 45.0, px.y - (base - th))) < 26.0) col = mix(vec3(0.15, 0.5, 0.2), vec3(0.2, 0.65, 0.25), hash(floor(vec2(x, px.y) / 5.0))); }
+    // ground 700 px/s: stripes
+    { float x = px.x + 700.0 * t; if (px.y > h * 0.78) { col = mix(vec3(0.45, 0.32, 0.2), vec3(0.38, 0.27, 0.17), step(0.5, fract(x / 64.0))); col *= 0.85 + 0.3 * vnoise(vec2(x, px.y) / 5.0); if (px.y < h * 0.78 + 8.0) col = vec3(0.3, 0.7, 0.25); } }
+    // thin wire lines (1 px) moving at 500 px/s
+    { float x = px.x + 500.0 * t; float wy = h * 0.3 + 25.0 * sin(x / 300.0); if (abs(px.y - wy) < 0.8) col = vec3(0.05); }
+    // the hero sprite: rolls in place, bobbing
+    { vec2 c = vec2(w * 0.3, h * 0.78 - 30.0 - 25.0 * abs(sin(4.0 * t))); vec2 d = px - c; float a = -t * 8.0; d = mat2(cos(a), -sin(a), sin(a), cos(a)) * d;
+      if (length(d) < 30.0) { col = mix(vec3(0.9, 0.15, 0.2), vec3(1.0, 0.9, 0.2), step(0.0, d.x * d.y)); if (length(d) > 27.0) col = vec3(0.1); } }
+    // a fast bullet-like sprite crossing at 1100 px/s
+    { float bx = mod(1100.0 * t, w + 200.0) - 100.0; if (abs(px.x - bx) < 22.0 && abs(px.y - h * 0.5) < 6.0) col = vec3(1.0, 0.95, 0.5); }
+    return col;
+}
+
+// fixed screen-space overlay: bar, crosshair, a digit-like block that changes, text-like stripes
+vec4 hud(vec2 px, float t) {
+    float w = float(pc.w), h = float(pc.h);
+    vec2 u = px / vec2(w, h);
+    vec4 o = vec4(0.0);
+    if (u.x > 0.03 && u.x < 0.25 && u.y > 0.92 && u.y < 0.96) { float v = 0.5 + 0.3 * sin(0.5 * t); o = u.x < 0.03 + 0.22 * v ? vec4(0.9, 0.1, 0.1, 0.9) : vec4(0.1, 0.1, 0.1, 0.7); }
+    vec2 c = px - 0.5 * vec2(w, h);
+    if ((abs(c.x) < 1.5 && abs(c.y) < 10.0) || (abs(c.y) < 1.5 && abs(c.x) < 10.0)) o = vec4(1.0, 1.0, 1.0, 0.95);
+    if (u.x > 0.86 && u.x < 0.97 && u.y > 0.03 && u.y < 0.08) {
+        float k = floor((u.x - 0.86) / 0.11 * 6.0); float on = step(0.5, hash(vec2(k, floor(t * 4.0))));
+        o = vec4(vec3(1.0), 0.5 + 0.5 * on) * step(fract((u.y - 0.03) * 200.0), 0.7);
+    }
+    return o;
+}
+
+void main() {
+    ivec2 ip = ivec2(gl_GlobalInvocationID.xy);
+    if (ip.x >= pc.w || ip.y >= pc.h) return;
+    vec2 px = vec2(ip) + 0.5;
+    vec3 col;
+    if (pc.scene == 0) col = room(px, pc.t);
+    else if (pc.scene == 1) col = solids(px, pc.t, 0.0);
+    else if (pc.scene == 2) col = scroller(px, pc.t);
+    else col = solids(px, pc.t, 1.6);
+    vec4 h = hud(px, pc.t);
+    col = mix(col, h.rgb, h.a);
+    col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 1.0));   // already in display space
+    imageStore(outImg, ip, vec4(col, 1.0));
+}

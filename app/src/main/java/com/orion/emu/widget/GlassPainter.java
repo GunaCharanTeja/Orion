@@ -78,6 +78,8 @@ public final class GlassPainter {
     /** Paints the glass shape into rect. alpha is 0..255; tint 0 means the neutral dark glass. */
     public static void paint(Canvas c, RectF rect, float radius, int tint, float alpha, boolean pressed, boolean selected) {
         float w = rect.width(), h = rect.height();
+        // a button that is drawn before it has a size has nothing to paint (a gradient with no radius throws)
+        if (!(w > 0f) || !(h > 0f)) return;
         float cx = rect.centerX(), cy = rect.centerY();
         float min = Math.min(w, h);
         float rim = Math.max(1.5f, min * 0.022f);
@@ -107,13 +109,13 @@ public final class GlassPainter {
             c.drawRect(rect, p);
         }
         float lens = pressed ? 1.45f : 1.0f;
-        p.setShader(new RadialGradient(cx, cy, Math.max(w, h) * 0.62f,
+        p.setShader(new RadialGradient(cx, cy, Math.max(1f, Math.max(w, h) * 0.62f),
             new int[]{Color.argb((int) (255 * a * 0.07f * lens), 255, 255, 255), Color.argb((int) (255 * a * 0.13f * lens), 255, 255, 255),
                       Color.argb((int) (255 * a * 0.32f * lens), 255, 255, 255)},
             new float[]{0f, 0.72f, 1f}, Shader.TileMode.CLAMP));
         c.drawRect(rect, p);
         // The highlight near the top, toward the left.
-        p.setShader(new RadialGradient(cx - w * 0.14f, rect.top + h * 0.16f, min * 0.55f,
+        p.setShader(new RadialGradient(cx - w * 0.14f, rect.top + h * 0.16f, Math.max(1f, min * 0.55f),
             new int[]{Color.argb((int) (255 * a * 0.26f), 255, 255, 255), Color.argb(0, 255, 255, 255)},
             null, Shader.TileMode.CLAMP));
         c.drawRect(rect, p);

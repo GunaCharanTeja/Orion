@@ -32,6 +32,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
@@ -84,7 +85,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.orion.emu.i18n.Text
+import com.orion.emu.i18n.Tr
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
@@ -168,14 +170,16 @@ private fun inter(assets: AssetManager): Typography {
 fun OrionTheme(content: @Composable () -> Unit) {
     val assets = LocalContext.current.assets
     val base = remember { inter(assets) }
+    // the language decides which way the screen reads, so Arabic and Persian mirror
+    CompositionLocalProvider(LocalLayoutDirection provides Tr.direction) {
     MaterialTheme(
         colorScheme = darkColorScheme(
             primary = Amber, onPrimary = OnAmber, background = Night, onBackground = Ink, surface = Night, onSurface = Ink,
         ),
         typography = base.copy(
-            displaySmall = base.displaySmall.copy(fontWeight = FontWeight.Bold, letterSpacing = (-0.7).sp, fontSize = 28.sp, lineHeight = 34.sp),
+            displaySmall = base.displaySmall.copy(fontWeight = FontWeight.Bold, letterSpacing = if (Tr.current.rtl) 0.sp else (-0.7).sp, fontSize = 28.sp, lineHeight = 34.sp),
             headlineSmall = base.headlineSmall.copy(fontSize = 21.sp, lineHeight = 27.sp),
-            titleLarge = base.titleLarge.copy(fontWeight = FontWeight.SemiBold, letterSpacing = (-0.3).sp, fontSize = 18.sp, lineHeight = 24.sp),
+            titleLarge = base.titleLarge.copy(fontWeight = FontWeight.SemiBold, letterSpacing = if (Tr.current.rtl) 0.sp else (-0.3).sp, fontSize = 18.sp, lineHeight = 24.sp),
             titleMedium = base.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 21.sp, letterSpacing = 0.sp),
             bodyLarge = base.bodyLarge.copy(fontSize = 14.5.sp, lineHeight = 20.sp, letterSpacing = 0.sp),
             bodyMedium = base.bodyMedium.copy(fontSize = 13.sp, lineHeight = 18.sp, letterSpacing = 0.sp),
@@ -186,6 +190,7 @@ fun OrionTheme(content: @Composable () -> Unit) {
         ),
         content = content,
     )
+    }
 }
 
 /** What a pane is made of: solid enough that no star of the sky shows through behind its words. */
@@ -425,6 +430,8 @@ fun SettingRow(
     trailing: (@Composable () -> Unit)? = null,
     /** A component's logo, in the icon's place. */
     mark: Mark? = null,
+    /** The environment variable(s) the setting really sets, under the explanation, so that the plain name can be found by its real one. */
+    variable: String? = null,
 ) {
     val tight = LocalInDialog.current
     val pad = LocalPadScope.current
@@ -441,7 +448,7 @@ fun SettingRow(
             IconTile(icon, lit = own != null)
             Spacer(Modifier.width(12.dp))
         } else Spacer(Modifier.width(if (tight) 2.dp else 4.dp))
-        NameAndValue(title, value, detail, if (own != null) Amber else InkSoft, Modifier.weight(1f))
+        NameAndValue(title, value, detail, variable, if (own != null) Amber else InkSoft, Modifier.weight(1f))
         if (own != null) {
             Spacer(Modifier.width(8.dp))
             RoundButton(Icons.Undo, "Use the container's", size = 28.dp, tint = Amber, onClick = own)
@@ -468,7 +475,7 @@ fun IconTile(icon: ImageVector, lit: Boolean = false, modifier: Modifier = Modif
  * one line beside it, and under the name where it does not, so that neither is ever squeezed into a narrow column.
  */
 @Composable
-private fun NameAndValue(title: String, value: String?, detail: String?, valueColor: Color, modifier: Modifier) {
+private fun NameAndValue(title: String, value: String?, detail: String?, variable: String?, valueColor: Color, modifier: Modifier) {
     Layout(
         content = {
             Text(title, Modifier.layoutId("title"), color = Ink, style = MaterialTheme.typography.bodyLarge)
@@ -477,6 +484,10 @@ private fun NameAndValue(title: String, value: String?, detail: String?, valueCo
                 maxLines = 2, overflow = TextOverflow.Ellipsis,
             )
             if (detail != null) Text(detail, Modifier.layoutId("detail"), color = InkFaint, style = MaterialTheme.typography.bodySmall)
+            if (variable != null) Text(
+                variable, Modifier.layoutId("variable"), color = InkFaint.copy(alpha = 0.8f),
+                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace, fontSize = 11.sp),
+            )
         },
         modifier = modifier,
     ) { parts, constraints ->
@@ -492,7 +503,8 @@ private fun NameAndValue(title: String, value: String?, detail: String?, valueCo
         val first = name.measure(column)
         val under = if (side == null) part("value")?.measure(loose) else null
         val last = part("detail")?.measure(column)
-        val tall = first.height + (under?.height ?: 0) + (last?.height ?: 0)
+        val named = part("variable")?.measure(column)
+        val tall = first.height + (under?.height ?: 0) + (last?.height ?: 0) + (named?.height ?: 0)
         val height = maxOf(tall, side?.height ?: 0, constraints.minHeight)
         layout(room, height) {
             var y = (height - tall) / 2
@@ -503,6 +515,8 @@ private fun NameAndValue(title: String, value: String?, detail: String?, valueCo
                 y += it.height
             }
             last?.placeRelative(0, y)
+            y += last?.height ?: 0
+            named?.placeRelative(0, y)
             side?.placeRelative(room - side.width, (height - side.height) / 2)
         }
     }
@@ -513,7 +527,7 @@ fun SettingsGroup(title: String?, modifier: Modifier = Modifier, content: @Compo
     val bare = LocalBare.current
     Column(modifier.fillMaxWidth()) {
         if (title != null) Text(
-            title.uppercase(), Modifier.padding(start = if (bare) 6.dp else 16.dp, bottom = if (bare) 2.dp else 6.dp),
+            com.orion.emu.i18n.Tr.t(title).uppercase(), Modifier.padding(start = if (bare) 6.dp else 16.dp, bottom = if (bare) 2.dp else 6.dp),
             color = if (bare) InkSoft else InkFaint, style = MaterialTheme.typography.labelMedium.copy(shadow = Halo),
         )
         val card = if (bare) Modifier else Modifier.glass(RoundedCornerShape(20.dp), LocalCard.current).padding(vertical = 3.dp)

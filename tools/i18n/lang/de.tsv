@@ -1,0 +1,2152 @@
+1|Eingabesteuerung
+2|Orion-HUD
+3|Anzeige
+4|Farbe
+5|Energie
+6|Task-Manager
+7|Freunde
+8|Protokolle
+9|Zurück
+10|Zurück zum Spiel
+11|Erfolg freigeschaltet
+12|Tastatur
+13|Spiel fortsetzen
+14|Spiel pausieren
+15|Mikro aus
+16|Mikro an
+17|Bild-in-Bild
+18|Zum Beenden gedrückt halten
+19|Touch-Layout
+20|Ausgewählt
+21|Dieses Layout bearbeiten
+22|Touch
+23|Tasten anzeigen
+24|Ausblenden, wenn nicht berührt
+25|Vibration beim Drücken
+26|Schwebende Sticks
+27|Spielvibration
+28|Die Vibration des Spiels, spürbar über dieses Handy
+29|Berührung bewegt die Maus
+30|Relative Maus
+31|Für Spiele, die die Kamera mit der Maus drehen
+32|Controller, Tastatur und Maus
+33|Touch-Tasten ausblenden, solange diese benutzt werden
+34|Sie werden nicht gezeichnet oder aktuell gehalten; eine Berührung des Bildschirms blendet sie wieder ein.
+35|Mausgeschwindigkeit
+36|Dieses Menü mit dem Controller öffnen
+37|Start und Select zusammen gedrückt, die Home-Taste und Zurück. Aus: Alle Tasten gehören dem Spiel.
+38|Position
+39|Hintergrund
+40|Keine
+41|Anzeigen
+42|Angezeigt
+43|Auf das Spiel vergrößern
+44|Ein Spiel im Fenster oder mit niedrigerer Auflösung füllt den Bildschirm
+45|Auf Bildschirmgröße strecken
+46|Kein Limit
+47|Spielen für {1}
+48|An
+49|Lupe
+50|Frame-Generierung: erzeugt auf der GPU Bilder zwischen den eigenen des Spiels
+51|Auf diesem Handy nicht verfügbar
+52|Bilder pro Spielbild
+53|Auto
+54|Ziel
+55|Nutzt so viele, wie dein Bildschirm darstellen kann, bis zu 4×
+56|Ohne „Erzwingen“: nie mehr als das 4-Fache der Bildrate des Spiels und nicht mehr, als dein Bildschirm darstellen kann
+57|Ziel-Bildrate
+58|Einstellung erzwingen
+59|Die Ziel-Bildrate weiter anstreben, auch wenn die GPU dafür zu ausgelastet ist (kann ruckeln oder das Spiel verlangsamen)
+60|Diese Bildanzahl halten, auch wenn die GPU dafür zu ausgelastet ist (kann ruckeln oder das Spiel verlangsamen)
+61|Engine
+62|Ausgewogen
+63|Qualität
+64|Sorgfältiger dort, wo sich Dinge überkreuzen, kostet die GPU aber mehr (etwa 40 % mehr auf einem Snapdragon 888)
+65|Schonender für die GPU: die richtige Wahl für die meisten Spiele
+66|GPU-Aufwand pro erzeugtem Bild
+67|Voll
+68|Mittel
+69|Schnell
+70|Die App wählt passend zur GPU und ändert es beim Spielen, wenn die GPU zu ausgelastet ist
+71|(aktuell: {1})
+72|Bestes Bild, meiste GPU-Zeit (etwa 7 bis 10 ms auf einer Mali-G615 bei 720p ×2)
+73|In Bewegung etwas weniger scharf, etwa die halbe GPU-Zeit (etwa 6 ms auf einer Mali-G615 bei 720p ×2)
+74|Geringste GPU-Zeit, bei schneller Bewegung etwas weicher (etwa 2,7 ms auf einer Mali-G615 bei 720p ×2)
+75|Bildrate begrenzen
+76|Bremst jedes Spiel, das über den X-Server zeichnet, egal womit es zeichnet
+77|Bilder pro Sekunde
+78|Aktueller Verbrauch
+79|Lädt
+80|Von diesem Handy nicht bereitgestellt
+81|Messung läuft
+82|Android gibt dieser App hier den Batteriestrom nicht frei, daher kann der Verbrauch nicht angezeigt werden
+83|Akku hält
+84|etwa {1} bei diesem Verbrauch
+85|{1} % übrig
+86|Akkuziel
+87|Spielen für
+88|Das Ziel legt das Bildraten-Limit fest, genau wie „Bildrate“, und behält es für dieses Spiel: „Akku“ 20 FPS, „Ausgewogen“ 30, „Max“ unbegrenzt. Mit einer Spielzeit bewegt sich das Limit innerhalb des Zielbereichs: „Akku“ 20 bis 30, „Ausgewogen“ 20 bis 40, „Max“ 20 bis 60 und die eigene Rate des Spiels.
+89|Verbrauch wird gemessen
+90|Alle 20 Sekunden wird der Verbrauch mit dem verglichen, was der Akku für die verbleibende Zeit hergeben kann, und das Bildraten-Limit wird um eine Stufe verschoben. Ein von dir gewähltes Limit beendet das.
+91|Wähle eine Zeit, und Orion senkt das Bildraten-Limit innerhalb des Zielbereichs gerade so weit, dass der Akku so lange hält.
+92|{1} Std. {2} Min.
+93|Wine wird gefragt …
+94|1 Prozess
+95|Protokoll
+96|Die Datei bekommt weiterhin jede Zeile
+97|Leeren
+98|Noch nichts protokolliert
+99|Fenster anzeigen
+100|Nochmal tippen
+101|Stoppen
+102|Kerne für dieses Programm, bis es sich schließt
+103|Alle
+104|Nur schnelle
+105|Suche schließen
+106|Öffnen
+107|Sortieren und filtern
+108|Sortieren nach
+109|Beliebig
+110|Eigene Ordner (Spieleseite, Menü, Sammlungen)
+111|Tag
+112|Spiele, die du selbst markiert hast (Spieleseite, Menü, Tags)
+113|Installierte Spiele zuerst
+114|Spiele auf dem Handy stehen vor denen, die noch installiert werden müssen
+115|Meine Stores neu einlesen
+116|Sucht in Steam, GOG und Epic nach seitdem gekauften Spielen
+117|Beliebiger Tag
+118|Bibliothek
+119|Hohe Cover anzeigen
+120|Breite Cover anzeigen
+121|{1} angezeigt
+122|Bearbeiten
+123|Mit Tag {1}
+124|Spiele auf dem Handy starten weiterhin. Cover, Downloads und Steam brauchen das Internet.
+125|Noch keine Spiele
+126|Wähle ein Programm auf deinem Handy aus, und Orion findet Namen und Cover.
+127|Keine Treffer
+128|Noch nichts gespielt
+129|Hier ist nichts
+130|Noch keine Favoriten
+131|Versuch es mit einem anderen Namen.
+132|Spiele, die du startest, erscheinen hier.
+133|In dieser Sammlung hat kein Spiel den Tag „{1}“.
+134|Kein Spiel hier hat den Tag „{1}“.
+135|In dieser Sammlung ist noch kein Spiel. Tippe auf „Bearbeiten“ und dann auf „Spiele darin“.
+136|Kein Spiel passt zu „{1}“. Wähle einen anderen Filter oder melde dich in den Einstellungen bei einem Store an.
+137|Tippe auf den Stern auf der Seite eines Spiels.
+138|Zuletzt
+139|Favoriten
+140|Weiterspielen
+141|Datei fehlt
+143|Dieses Spiel ist nicht mehr in der Bibliothek
+144|Spielen
+145|Mehr
+146|Favorit
+147|Trailer
+148|Abspielen oder pausieren
+149|Ton
+150|Vollbild
+151|Favorit
+152|Suche Artwork …
+153|Zuletzt gespielt: {1}
+154|Spielstand-Sicherungen
+155|Spielstände dieses Spiels sichern, wiederherstellen oder importieren
+156|1 Sicherung
+157|Freunde beim Spielen
+158|{1}. Es startet, sobald du wieder online bist.
+159|Auf Steam gibt es einen neueren Build. Zum Aktualisieren tippen.
+160|Dateien überprüfen
+161|Prüft jede Datei und lädt fehlerhafte neu. Noch nicht geprüft
+162|Offline-Spielen
+163|Startet ohne Netzwerk
+164|Starte dieses Spiel zuerst einmal mit Netzwerk
+165|Starte zuerst einmal ein beliebiges Steam-Spiel mit Netzwerk
+166|Noch nicht
+167|Spielstände dieses Spiels in deinem GOG-Konto speichern
+168|Offline spielen
+169|Kein Kontakt zu GOG beim Start oder Ende: Spielstände werden nicht synchronisiert
+170|Spielstände werden beim Start und Ende mit GOG synchronisiert
+171|Spielstände dieses Spiels in deinem Epic-Konto speichern
+172|Startet ohne Anmeldung bei Epic: keine Online-Funktionen
+173|Startet mit Epic-Anmeldung, daher funktionieren Online-Funktionen und Erfolge
+174|Spielstände
+175|Läuft in
+176|Ein eigener Container
+177|Mit 1 weiteren Spiel geteilt
+178|Mit {1} weiteren Spielen geteilt
+179|Auf Laufwerk C verschieben
+180|Die Dateien liegen außerhalb von Orion
+181|Von Laufwerk C verschieben
+182|Zurück an den ursprünglichen Ort
+183|Spieldateien
+184|Auf Laufwerk C
+185|Dieses Spiel
+186|Mit dieser Auflösung starten
+187|Wird beim Spielstart an {1} übergeben
+188|Bildrate, Prozessor und Grafik
+189|Touch-Steuerung
+190|Startargumente
+191|Alle Einstellungen
+192|Grafiktreiber, FEXCore, Komponenten und mehr
+193|Einstellungen des Containers verwenden
+194|Eigene Werte dieses Spiels verwerfen
+195|Artwork auswählen
+196|Cover, Hintergründe und Logos zur Auswahl
+197|Falsches oder fehlendes Artwork?
+198|Nach dem richtigen Spiel suchen
+199|Trailer ändern
+200|Tags
+201|Eigene Labels, um die Bibliothek zu filtern
+202|Eigene Ordner, um Spiele zu gruppieren
+203|In einen anderen Container verschieben
+204|Zum Startbildschirm hinzufügen
+205|Für ein Frontend exportieren
+206|Schreibt die Verknüpfungsdatei in den Orion-Ordner
+207|Aus der Bibliothek entfernen
+208|Die Spieldateien bleiben auf dem Handy
+209|Vom Handy löschen
+210|Deinstalliert es und löscht die Dateien
+211|Löscht den Ordner des Spiels endgültig
+212|Standard
+214|Füllt diesen Bildschirm aus
+215|Bildlimit
+216|DXML (experimentell, Mali DX9–11)
+217|Koop, Durchgespielt, Mit Freunden
+218|Es verschwindet mit seinen Einstellungen und Bildern aus der Bibliothek. Die eigenen Dateien des Spiels werden nicht gelöscht.
+219|Sie bleiben auf Laufwerk C von {1}; verschiebe das Spiel zuerst von Laufwerk C, damit sie erreichbar bleiben.
+222|Das Spiel wird deinstalliert: Seine Dateien werden endgültig vom Handy gelöscht und seine Karte verschwindet aus der Bibliothek. Spielstände in Containern bleiben erhalten.
+223|Dieser Ordner und alles darin wird endgültig gelöscht:
+225|Orion löscht diesen Ordner nicht. {1}
+226|„Aus der Bibliothek entfernen“ nimmt die Karte weg und lässt die Dateien unberührt.
+227|Etwas ist schiefgelaufen
+228|Bevor wir starten
+229|Wähle dein Wine oder Proton
+230|Wird neu installiert
+231|Orion konnte nicht startklar gemacht werden.
+232|Orion muss einige erforderliche Pakete herunterladen (etwa {1}), bevor Spiele laufen können.
+233|Du bist im Mobilfunknetz, ein WLAN ist besser.
+234|Es läuft im Hintergrund weiter, wenn du die App verlässt.
+235|Erlaube beides unten, um fortzufahren.
+236|Das passiert nur einmal. Du kannst die App verlassen: Es läuft im Hintergrund weiter.
+237|Es führt deine Windows-Spiele aus. Nimm Orions Empfehlung oder durchsuche alle Quellen. Weitere kannst du später hinzufügen.
+238|Alles ist bereit.
+239|Orion bittet um
+240|Dateien deines Handys
+241|Um Spiele zu finden und ihre Dateien zu lesen
+242|Erlauben
+243|Benachrichtigungen
+244|Hält ein Spiel am Leben, während eine andere App im Vordergrund ist
+245|Einrichten
+246|Bereit
+247|Alle Quellen durchsuchen
+248|Später wählen
+249|Losspielen
+250|Willkommen bei Orion
+251|Alles eingerichtet. Zeit zu spielen.
+252|Dein Handy tut gleich etwas, wofür es nie gedacht war.
+253|Orions Empfehlung konnte gerade nicht gefunden werden. Durchsuche die Quellen oder versuche es später erneut.
+254|Empfohlen
+255|Empfohlenes herunterladen
+256|Trailer auf Spieleseiten abspielen
+257|Nach fehlenden Covern suchen
+258|Suche … {1}
+259|Für Spiele ohne Store-Cover wird erneut gesucht
+260|Datenschutz und Sicherheit
+261|Was Orion teilt
+262|Kein Konto, keine Werbung, kein Tracking; Absturzberichte nur mit deiner Zustimmung
+263|Kein Konto, keine Werbung, kein Tracking
+264|Hilf beim Beheben von Abstürzen, indem du einen kleinen Bericht sendest
+265|Nicht gefragt
+266|Protokolle auf diesem Handy
+269|Über
+270|Freie Software unter der GNU GPL, Version 3
+271|Updates
+272|{1} warten: Systemdateien und Pakete
+273|Orion sieht bei jedem Start und beim Online-Gehen nach
+274|Schneefall
+275|Schnee, der über die Bildschirme driftet; aus, wenn das Handy Akku spart
+276|Orion am Himmel
+277|Wo es jetzt steht, und ein ganzer Tag davon
+278|Danksagungen und Lizenzen
+279|Basiert auf Winlator; Spielerkennung von DroidDeck übernommen und angepasst
+280|Protokolle löschen?
+283|Die vollständigen Hinweise stehen in der Datei NOTICE im Quellcode von Orion.
+284|Orion selbst
+285|Die Entwickler von Orion sammeln nichts. Es gibt kein Orion-Konto und in der App weder Werbung noch Analyse noch Tracking. Die einzige Ausnahme ist ein Absturzbericht (siehe unten), und nur, wenn du zustimmst.
+286|Erst nach der Anmeldung, um deine Spiele aufzulisten, herunterzuladen und zu sichern. Orion speichert Steams Anmeldetoken, verschlüsselt mit einem Schlüssel, der das Handy nicht verlassen kann, und niemals dein Passwort.
+287|Erst nach der Anmeldung, um deine Spiele aufzulisten und herunterzuladen. Orion speichert GOGs Anmeldetoken, verschlüsselt mit einem Schlüssel, der das Handy nicht verlassen kann, und niemals dein Passwort.
+288|Erst nach der Anmeldung, um deine Spiele aufzulisten und herunterzuladen. Orion speichert Epics Anmeldetoken, verschlüsselt mit einem Schlüssel, der das Handy nicht verlassen kann, und niemals dein Passwort. Das Passwort verarbeitet die Seite von Epic selbst.
+289|Spielnamen
+290|Beim Suchen nach Covern wird der Name eines Spiels an Steam, GOG und SteamGridDB gesendet. Der Schalter unter „Cover und Trailer“ schaltet das ab.
+291|Trailer
+292|Ein Trailer von YouTube wird erst beim Abspielen von YouTube geladen; die Einstellung unter „Cover und Trailer“ kann sie ausschalten.
+293|Komponentenlisten
+294|Die Listen der Wine-, Treiber- und Layout-Pakete werden von GitHub gelesen. Die Pakete stammen aus Community-Quellen und werden von Orion nicht geprüft: Sie laufen wie jede App auf deinem Handy, nimm sie also nur aus Quellen, denen du vertraust.
+295|Mikrofon
+296|Aus, bis du es in den Orion-Einstellungen einschaltest und erlaubst. Danach ist es nur geöffnet, solange ein Spiel davon aufnimmt, und Android zeigt dabei seinen grünen Punkt. Das Spielmenü schaltet es stumm.
+297|Zugriff auf alle Dateien
+298|Nötig, um Spiele und Spielstände im gewählten Orion-Ordner zu speichern und die gewählten Programme zu öffnen.
+299|Spiele
+300|Ein Spiel läuft wie ein Programm auf einem PC und kann selbstständig ins Internet. Orion kann nicht sehen oder filtern, was es sendet.
+301|Eine Sicherung ist eine Datei im Orion-Ordner auf dem Handy mit deiner Bibliothek, den Container-Einstellungen und den Einstellungen von Orion. Sie enthält keine Anmeldedaten und wird nirgendwohin gesendet; wohin eine Kopie geht, entscheidest du.
+302|Die Protokolle im Orion-Ordner bleiben auf dem Handy, Orion sendet diese Dateien nie. Das Wine-Protokoll ist aus, solange du es nicht einschaltest. Ein Absturzbericht, falls du zugestimmt hast, enthält nur die letzten paar hundert Zeilen eines fehlgeschlagenen Laufs.
+303|Freie Software unter der GNU General Public License, Version 3, ohne Gewährleistung
+305|BrunoSX sowie die Forks von coffincolors und Pipetto-crypto · MIT
+306|Quelle der angepassten Spielerkennung · GPL-3.0
+307|Wie das Mikrofon des Handys zu den Spielen gelangt (eine Pipe, die PulseAudio als Quelle liest), angepasst aus dessen Mikrofon-Komponente · von utkarshdalal und Mitwirkenden · GPL-3.0
+309|Startet Steam-Spiele über Valves eigenen Client · von 125hz · GPL-3.0
+311|Wie Anmeldung, Bibliotheken und Downloads bei GOG und Epic Games funktionieren, gelernt aus BCDs Quellen BCDGOG und BCDEpic · GPL-3.0; der Code von Orion ist eigenständig
+313|Wie die Cloud-Spielstände von Steam gelesen und geschrieben werden, nach BCD: wamei, intraducine und David Brookes · GPL-3.0-or-later
+314|Steam-Anmeldung, Bibliothek und Downloads · MIT
+316|QR-Codes und Kryptografie · Apache-2.0 und MIT
+317|Direct3D 8 bis 11 auf Vulkan, gebaut für Arm-Mali-Grafik · zlib
+319|Direct3D 8 bis 11 auf Vulkan · zlib
+320|Direct3D 12 auf Vulkan · LGPL-2.1
+322|Windows-Kompatibilitätsschicht · LGPL-2.1 oder neuer
+324|x86- und x64-Emulation · MIT
+325|Komponenten-Logos
+326|Die Logos von Wine, Box64 und FEX gehören ihren Projekten
+327|Builds, die The412Banner, nicholasx417 (WinNative) und StevenMXZ veröffentlichen
+328|Herunterladbare Vulkan-Wrapper
+329|Wrapper, die Orion aus ihren eigenen Releases lädt, wenn ein Spiel einen nutzt; nicht mitgeliefert: die von GameNative (utkarshdalal und Mitwirkende), die von FristOneRR und der bionic-vulkan-wrapper von leegao
+331|Vulkan-Treiber-Wrapper und Texturumwandlung von Pipetto-crypto und leegao, für Orion angepasst · MIT
+332|DirectDraw für ältere Spiele · MIT und zlib
+334|Weitere Grafiktreiber · BSD-2-Clause und MIT
+335|Die Adreno-Treiber, die Orion mitbringt, gebaut von The412Banner mit Arbeit von whitebelyash, DVD, Max, DroidDeck, Vauzi-17 und anderen · MIT und GPL-3.0
+336|Mali-Treiber aus Mesa, gebaut von zenithblue-oss, GunaCharanTeja, faux123, FristOneRR und The412Banner
+337|Downloads für Adreno-Treiber
+338|Veröffentlicht von The412Banner, StevenMXZ, whitebelyash, WinNative, Weab-chan und faux123
+339|3dfx Glide für ältere Spiele · Freeware von Zeus Software
+340|Orion FG, aufgebaut auf ZeroFG
+341|Frame-Generierung: die Bilder zwischen den eigenen des Spiels · ZeroFG von hy300leosquizz und Mitwirkenden · Apache-2.0 oder GPL-2.0-or-later, verwendet unter Apache-2.0; für Orion verändert (Orion FG: Shader mit halber Genauigkeit, Kostenstufen und Taktung für Mali und Adreno)
+343|Bildschirm-Hochskalierung und Schärfung · BSD-3-Clause und MIT
+345|Ton · LGPL-2.1 oder neuer und Apache-2.0
+347|MIDI-Instrumente, © 1993 Sonic Network, Inc. · CC BY 3.0
+351|Schriftart · SIL Open Font License 1.1
+352|Orion heute Nacht
+353|Jetzt
+354|Geht als Nächstes auf
+355|Geht als Nächstes unter
+356|Einen ganzen Tag ansehen
+357|Die Erddrehung in 16 Sekunden
+358|Ein Jahr Parallaxe ansehen
+359|Wie sich die nahen Sterne verschieben, 40.000-fach vergrößert
+363|Melde dich an, um deine Spiele in die Bibliothek zu holen
+364|Deine Bibliothek wird geladen …
+366|· {1} installiert
+367|Store-Konten
+369|Erstellen, kopieren, löschen und einrichten
+370|Pakete für Wine, Direct3D, Emulator und Grafik
+371|Spielen, Maus, Voreinstellungen, Ton und Dateien
+372|Bibliothek und Einstellungen über eine Neuinstallation hinweg behalten
+373|Cover und Trailer
+374|Cover online suchen
+375|Sendet Spielnamen an Steam, GOG und SteamGridDB
+376|Orions eigene Texte; Spielnamen und die Spiele selbst bleiben, wie sie sind
+377|Sprache des Handys · {1}
+378|Beim Spielen
+379|Spiele im Hintergrund pausieren
+380|Ein Spiel wartet, solange eine andere App im Vordergrund ist
+381|Höchste Bildwiederholrate
+382|Fordert während Spielen die höchste Rate vom Bildschirm an
+383|Zurückschalten, wenn das Handy heiß wird
+384|Orion hält die Prozessortaktung nicht mehr hoch, bis das Handy abgekühlt ist
+385|Spiele in VR öffnen
+386|Feedback
+387|Haptisches Feedback
+388|Ein sanftes Ticken unter dem Finger, kräftiger bei Auswahl und ein Anstieg, wenn etwas erledigt ist
+389|Oberflächentöne
+390|Leise Klicks und Klänge. Sie folgen dem Stummmodus des Handys und sind in einem Spiel nie zu hören
+391|Sprachchat
+392|Mikrofon für Spiele
+393|Android hat es nicht erlaubt. Erlaube Orion das Mikrofon in den Einstellungen des Handys.
+394|Spiele sehen es als Windows-Aufnahmegerät. Es ist nur geöffnet, solange ein Spiel davon aufnimmt, und das Spielmenü schaltet es stumm.
+395|Maus im Spiel festhalten
+396|Eine angeschlossene Maus wird erfasst, solange ein Spiel läuft
+397|Zeigergeschwindigkeit
+399|Zwischenablage mit Spielen teilen
+400|Weblinks im Browser öffnen
+401|Statt des Browsers in Wine
+402|Orions Dateien anderen Apps zeigen
+403|Im Dateiauswahldialog von Android. Wirkt nach einem Neustart von Orion.
+404|Prozessor-Voreinstellungen
+405|Womit neue Container starten, und deine eigenen
+406|MIDI-Instrumente
+407|Soundfont hinzufügen
+408|Eine .sf2-Datei
+409|Dateien
+410|Wähle einen lesbaren Ordner auf dem Handy, der SD-Karte oder einem USB-Laufwerk
+411|Fehlerbehebung
+412|Wine-Protokoll
+413|Verlangsamt Spiele und kann Dateinamen zeigen; nur einschalten, um einem Problem nachzugehen
+414|Wine-Protokollkanäle
+415|Box64-Protokoll
+416|Systemdateien neu installieren
+417|Entpackt die Linux-Dateien von Orion erneut
+418|Sprache des Handys
+419|Systemdateien neu installieren?
+420|Neu installieren
+421|Die Linux-Dateien von Orion werden gelöscht und erneut entpackt. Deine Container und Spiele bleiben erhalten.
+422|Orion-Einstellungen
+423|Sprache
+425|Verstanden
+426|Orion wurde aktualisiert. Das ist neu:
+427|Systemupdate
+428|Aktuelle behalten
+429|Wird aktualisiert …
+430|Neuere Systemdateien stehen bereit, {1} zum Herunterladen. Spiele funktionieren in beiden Fällen weiter.
+431|Orion {1} ist bereit
+432|Später
+433|Bitte warten
+434|Jetzt aktualisieren
+435|{1} herunterladen
+436|Eine neuere Version von Orion ist verfügbar.
+437|Spiel hinzufügen
+438|Wähle das Programm, das es startet
+439|Von Steam installieren
+440|Von GOG installieren
+441|Von Epic Games installieren
+442|Deine Steam-Spiele in der Bibliothek
+443|Deine GOG-Spiele in der Bibliothek
+444|Deine Epic-Spiele in der Bibliothek
+445|Orion muss deine Dateien sehen können
+446|Erlaube den Dateizugriff, damit du deine Spiele auswählen kannst.
+447|Dateizugriff erlauben
+448|Einen Ordner nach oben
+449|Orion liest das Programm und findet Namen und Cover.
+450|Hier gibt es nichts zu starten
+2038|Gesehen von etwa {1}, nach der Zeitzone des Handys. Orte, Helligkeit, Farbe und Neigung stammen aus dem Hipparcos-Katalog für diese Minute. Die Figur sitzt hoch auf dem Bildschirm, damit der Text frei bleibt, und die Linien sind nur die übliche Art, sie zu verbinden.
+2039|Orion speichert nur Steams Anmeldetoken, an dieses Handy gebunden, niemals dein Passwort. Spiele werden von Steam geladen und mit deinen Lizenzen über Valves eigenen Client gestartet. Orion wird nicht von Valve hergestellt oder unterstützt.
+2040|Das Spiel war schon vorher installiert. Wenn du die Dateien behältst, kann eine spätere Installation es wieder in Ordnung bringen. Löschen entfernt das ganze Spiel und seine Karte, auch die Spielstände in seinem Ordner.
+2041|Beim Wiederherstellen wird ergänzt, was fehlt, und nichts verändert, was vorhanden ist. Container werden mit dem aktuellen Wine und ihren gespeicherten Einstellungen neu erstellt (Komponentenversionen werden nicht wiederhergestellt). Spiele kommen zurück, wenn ihre Dateien noch auf dem Handy sind.
+2042|{1} von diesem Handy werden in die Cloud deines {2}-Kontos gelegt, wo deine anderen Computer sie holen. Was jetzt in der Cloud liegt, wird zuerst auf dieses Handy kopiert.
+2043|Laufwerk C ist der eigene Speicher von Orion: Wenn du Orion oder diesen Container entfernst, wird auch das Spiel entfernt. Ein Spiel, das über einen Installer eingerichtet wurde, startet an einem neuen Ort vielleicht nicht; du kannst es zurückverschieben.
+451|Angezeigt werden Ordner sowie exe-, bat-, cmd-, msi- und lnk-Dateien.
+452|· Setup oder Tool
+453|Das Spiel
+454|{1} wird gelesen
+455|Spiel und Cover werden gesucht …
+456|Von dir gewählt, aus {1}
+457|Du kannst das Spiel jetzt hinzufügen. Name, Cover und Trailer werden gesucht, sobald du wieder online bist.
+458|Spiel ändern
+459|Container
+460|Das ist ein Installer. Starte ihn einmal, um zu installieren, und füge dann das installierte Spiel hinzu.
+461|Zur Bibliothek hinzufügen
+462|Online-Cover sind aus
+463|Noch kein Cover
+464|Kein Cover gefunden: das Symbol des Programms wird verwendet
+465|Anhand der GOG-Datei des Spiels gefunden
+466|Anhand der Steam-Datei des Spiels gefunden
+467|Anhand des Namens im Programm gefunden
+468|Anhand des Dateinamens gefunden
+469|Für die Anmeldung bei Steam brauchst du Internet.
+470|Mit einem Code
+471|Bestätige es in der Steam-App, auf diesem Handy oder einem anderen
+472|Mit Name und Passwort
+473|Steam Guard wird bei Bedarf abgefragt
+476|Zurückgeblieben
+478|Spielsprache
+479|In welcher Sprache neue Downloads sind. Fehlt sie bei einem Spiel, kommt es auf Englisch.
+480|Dateien von {1} löschen?
+481|Kein installiertes Spiel nutzt sie gerade. Wenn du sie behältst, musst du sie nicht erneut laden, falls du die Demo oder das Spiel neu installierst, das sie brauchte.
+482|Behalten
+483|Von Steam abmelden?
+484|Wird fortgesetzt
+485|Wird fortgesetzt · Es wird geprüft, was auf dem Handy ist
+486|Valves Client wird geholt{1}
+487|Steam wird gefragt
+488|Wird überprüft
+489|Nicht abgeschlossen
+490|Installiert · Update verfügbar
+491|Demos
+492|{1} ist in deiner Bibliothek
+493|Es wird geprüft, was schon da ist
+494|{1} nach der Installation
+497|Was schon da ist, bleibt. „Fortsetzen“ lädt nur den Rest, auch nach einem Neustart des Handys.
+498|Was schon da ist, bleibt. „Erneut versuchen“ macht dort weiter.
+499|Es läuft weiter, während du andere Apps benutzt, wartet, solange ein Spiel läuft, und macht danach von selbst weiter.
+500|Dateien werden gelöscht …
+501|Aktualisieren und Überprüfen warten auf das Internet.
+502|Zur Bibliothek hinzufügen
+503|Auf Steam gibt es einen neueren Build
+504|Betas und andere Versionen, die der Publisher listet, etwa eine ohne Raytracing
+505|Beim Wechsel werden die Dateien dieser Sprache geladen, der Rest bleibt
+506|Deine DLCs, die Dateien mitbringen; füge hinzu, was du möchtest
+507|Startet
+508|Was „Spielen“ startet
+509|Prüft jede Datei und lädt Fehlerhaftes neu
+510|Gibt etwa {1} frei
+511|Der Download startet von selbst, sobald du wieder online bist.
+512|Das erste Spiel bringt auch die Client-Dateien von Valve mit, etwa {1}, direkt von Valve.
+513|{1} installieren
+514|Auf dem Handy
+515|Diesen Download abbrechen?
+518|Wenn du die Dateien behältst, kann eine spätere Installation von dort weitermachen. Löschen entfernt den Ordner dieses Spiels vom Handy.
+519|Dateien behalten
+520|Dateien löschen
+521|Bei Steam anmelden
+522|Kontoname
+523|Passwort
+524|Anmeldecode
+525|Scanne ihn mit der Steam-App auf einem anderen Gerät oder öffne ihn in der Steam-App auf diesem Handy.
+526|In der Steam-App öffnen
+527|Bestätige die Anmeldung in der Steam-App auf deinem Handy.
+528|Dieser Code wurde nicht akzeptiert.
+530|Gib den Code vom Steam-Guard-Bildschirm der Steam-App ein.
+531|Code
+532|Weiter
+533|Standard
+534|Für die Anmeldung bei Epic brauchst du Internet.
+535|Anmelden
+536|Mit der Anmeldeseite von Epic
+537|Öffnet die eigene Seite von Epic. Orion sieht dein Passwort nie.
+538|Mit dem Browser deines Handys
+539|Nutze Chrome oder deinen Standardbrowser, falls die In-App-Seite von Epic einen Fehler zeigt, und füge dann den angezeigten Code ein.
+540|Orion speichert nur Epics Anmeldetoken, an dieses Handy gebunden, niemals dein Passwort. Orion wird nicht von Epic hergestellt oder unterstützt.
+541|Von Epic abmelden?
+542|Orion vergisst die Anmeldung und die Liste deiner Spiele.
+543|Abmelden
+544|Anmeldung schließen
+545|Bei Epic Games anmelden
+546|Epic hat die In-App-Seite abgelehnt (HTTP {1}). Nutze stattdessen den Browser deines Handys.
+547|Browser öffnen
+548|Mit dem Browser anmelden
+549|1. Öffne die Anmeldeseite von Epic
+550|Melde dich dort an, bis Epic JSON mit authorizationCode anzeigt.
+551|2. Kopiere den Code oder den ganzen JSON-Text von dieser Seite und füge ihn unten ein:
+552|Code oder JSON einfügen
+553|In diesem Text wurde kein gültiger authorizationCode gefunden.
+554|Update verfügbar
+555|Setzt dort fort, wo es aufgehört hat
+556|Wird geprüft
+557|Wird gestartet
+558|Fehlgeschlagen
+559|Pausiert{1}
+560|Pausiert
+561|Fortsetzen
+562|Geladenes löschen
+563|· Version {1}
+564|Dieses Spiel nutzt {1}. Orion kann Online-Anti-Cheat nicht ausführen, daher startet das Online-Spiel eventuell nicht.
+565|In der Bibliothek öffnen
+566|Aktualisieren
+567|Auf Epic gibt es einen neueren Build: {1}
+568|Belegter Speicher
+569|Neuester Build
+570|Vorhanden
+571|{1} von {2} installiert
+572|Aktualisieren oder reparieren
+573|Braucht Internet
+574|Gleicht jede Datei mit der Liste von Epic ab und lädt nur Geändertes oder Beschädigtes
+575|Deinstallieren
+576|Zum Installieren brauchst du Internet.
+577|Du bist im Mobilfunknetz oder in einem getakteten Netzwerk. Ein Spiel kann viele Gigabyte groß sein.
+578|Wird gelesen …
+579|Noch nicht bekannt
+580|Herunterladen
+581|Benötigter Speicher
+582|Version
+583|Installiere zuerst das Spiel und füge es dann hier hinzu
+584|Installieren nach
+585|Orion liest die Dateien des Spiels von Epic und legt sie auf dem Handy ab. Der eigene Installer des Spiels wird nicht verwendet.
+586|Installieren
+587|{1} deinstallieren?
+588|Geladenes löschen?
+589|Seine Dateien werden endgültig vom Handy gelöscht und seine Karte verschwindet aus der Bibliothek. Spielstände in Containern bleiben erhalten.
+590|Die bisher geladenen Dateien werden vom Handy gelöscht.
+591|Download läuft {1} %
+592|Tippen, um die Dateien erneut zu prüfen
+593|Für die Anmeldung bei GOG brauchst du Internet.
+594|Mit der Anmeldeseite von GOG
+595|Öffnet die eigene Seite von GOG. Orion sieht dein Passwort nie.
+596|Orion speichert nur GOGs Anmeldetoken, an dieses Handy gebunden, niemals dein Passwort. Orion wird nicht von GOG hergestellt oder unterstützt.
+597|Von GOG abmelden?
+598|Bei GOG anmelden
+600|Auf GOG gibt es einen neueren Build
+602|Gleicht jede Datei mit der Liste von GOG ab und lädt nur Geändertes oder Beschädigtes
+603|Orion liest die Dateien des Spiels von GOG und legt sie auf dem Handy ab. Der eigene Installer des Spiels wird nicht verwendet.
+604|Läuft
+605|Bleibt mit dem Spiel aktuell
+606|Desktop
+607|Einstellungen
+608|Spielbereit
+609|Mit den üblichen Einstellungen von Orion erstellt
+610|Von Hand einrichten
+611|Benenne ihn und wähle dann jede Einstellung selbst
+612|Duplizieren
+613|Eine Kopie mit denselben Dateien und Einstellungen
+614|Für neue Spiele verwenden
+615|Was „Automatisch“ bedeutet
+616|{1} löschen?
+617|Mit seinen Spielen löschen
+618|Seine Wine-Dateien, alles auf seinem Laufwerk C und die darin gespeicherten Spielstände werden endgültig gelöscht. Das gilt auch für dorthin verschobene oder dort installierte Spiele.
+620|Löschen und die Spiele nach {1} verschieben
+622|Container
+623|Getrennte Wine-Umgebungen
+624|Neuer Container
+625|Noch keine Container
+626|Orion legt selbst einen an, wenn du dein erstes Spiel hinzufügst.
+627|Neue Spiele landen hier
+628|Mehr für {1}
+629|NVIDIA GeForce GTX 480
+630|Gerät
+631|Bereiche
+632|Einstellungen dieses Spiels
+633|Container-Einstellungen
+634|Bildrate, Prozessor und Grafik, von Orion gezeichnet
+635|Tippen wirkt dort, wo du berührst
+636|Der Bildschirm dient als eigener Touchscreen des Spiels
+637|Sie erscheinen unter deinem Daumen, statt an einer Stelle zu bleiben
+638|Für alles die Einstellungen des Containers verwenden
+639|Alle eigenen Werte dieses Spiels vergessen
+640|Ein leuchtendes Symbol zeigt, was dieses Spiel für sich behält. Alles andere folgt seinem Container.
+641|Wine-Version
+642|Wird beim Erstellen des Containers gewählt
+643|Desktop öffnen
+644|Programme installieren, Dinge in Wine ändern
+645|Speicher
+646|Was in diesem Container installiert ist
+647|Cache
+648|Löschen ist unbedenklich: Er wird bei Bedarf neu angelegt
+649|Bild
+650|Die Größe des Bildschirms, den Wine dem Spiel zeigt
+651|Andere Größe …
+652|Gib eine Größe wie 1280x720 ein
+653|An den Bildschirm anpassen
+654|Füllt den Bildschirm, auch wenn die Proportionen nicht passen
+655|Skalierung
+656|Weich
+657|Scharfe Pixel
+658|Kompatibilität
+659|Farbreihenfolge
+660|Automatisch passt für jeden Wrapper; probiere RGBA nur, wenn Rot und Blau vertauscht aussehen
+661|Software-Anzeige
+662|Gemeinsamer Speicher statt DRI3; für ein Bild, das schwarz oder fehlerhaft bleibt
+663|Übersetzung
+664|Direct3D 8 bis 12
+665|Braucht den Wrapper von Orion; ändere ihn unter Treiber
+666|Frühes Experiment (Direct3D 8–11, nur Mali)
+667|Wines eigene; für sehr alte Spiele
+668|Hält die Rate, die das Spiel halten kann
+669|Bilder pro Sekunde, 10 bis 240
+670|Andere Rate …
+671|Gib eine Zahl an Bildern pro Sekunde ein
+672|Bildrate und API von DXML in einer Ecke des Spiels
+673|Direct3D 12
+674|Wines eigenes Direct3D 12 bleibt
+675|Wines eigene
+676|Für Spiele aus der Zeit vor Direct3D 8
+677|Zeichnet mit
+678|Dem Prozessor
+679|Eigener Zeichen-Thread
+680|Strikte Shader-Arithmetik
+681|Zeichnen außerhalb des Bildschirms
+682|Framebuffer
+683|Backbuffer
+684|Angegebene Grafikkarte
+685|Angegebener Videospeicher
+686|Wrapper
+687|DXML läuft nur auf dem eigenen Wrapper von Orion, mit eingeschaltetem Passthrough
+688|DXML spricht direkt mit dem Treiber des Handys
+689|Nicht von Orion
+690|Orion hat ihn nicht auf jedem Handy getestet. Wenn ein Spiel sofort abbricht, wechsle zurück zum Wrapper von Orion.
+691|Braucht einen Download
+692|Das Handy hat gerade kein Internet. Verbinde dich vor dem Spielen: Der Wrapper wird beim Start des Spiels geholt.
+693|{1}, wird beim Start des Spiels geholt.
+694|Vulkan-Version, die Spiele sehen
+695|Grafikkarte, die Spiele sehen
+696|Die des Handys
+697|Grenze für den Videospeicher
+698|Für ein Spiel, das mehr verlangt, als das Handy hat
+699|Bildanzeige
+700|Präsentationsmodus
+701|Mailbox
+702|Immediate
+703|Relaxed V-Sync
+704|Das neueste fertige Bild; kein Tearing
+705|Jedes Bild, im Takt des Bildschirms
+706|Sofort; Tearing möglich
+707|Im Takt, außer ein Bild kommt zu spät
+708|Auf jedes Bild warten
+709|Bei manchen Spielen ruhiger, aber langsamer
+710|Nicht auf den Bildschirm warten
+711|Schaltet das Warten auf die Anzeige im Treiber ab
+712|Gemeinsamer Bildspeicher
+713|Android-Puffer
+714|Undurchsichtig
+715|Der {1}-Wrapper, erweitert
+716|Der {1}-Wrapper
+717|BC-Texturen
+718|Umwandlung
+719|Alles
+720|Durch den Treiber-Wrapper
+721|Direct3D-Spiele nutzen Texturen, die Mali nicht lesen kann
+722|Wandelt auch das um, was das Handy lesen könnte
+723|Das ältere Verfahren
+724|Spiele mit diesen Texturen sehen falsch aus
+725|Direkt umwandeln
+726|Direkt ins Format des Handys
+727|Originalblöcke behalten
+728|Für Spiele, die Texturen herumkopieren; mehr Speicher
+729|Wenig Speicher
+730|Kleinere Texturen
+731|Stufe {1}
+732|Nur für Spiele, denen der Speicher ausgeht; das Bild wird weicher
+733|Tonsystem
+734|Beendet Spiele auf manchen Handys
+735|MIDI-Soundfont
+736|Die Instrumente, mit denen alte Spiele ihre Musik spielen
+737|Eine sf2-Datei vom Handy
+738|FEXCore, für 64-Bit-Spiele
+739|Voreinstellung
+740|32-Bit-Spiele
+741|Ausführen mit
+742|Box64-Version
+743|Box64-Voreinstellung
+744|Prozessorkerne
+745|Kerne für dieses Spiel
+746|Für das Spiel und alles, was es startet, statt der des Containers
+747|Kerne für 64-Bit-Programme
+748|Sofern ein Spiel keine eigenen festlegt
+749|Kerne für 32-Bit-Programme
+750|Wie sie sind
+751|Fehler
+752|Warnungen
+753|Informationen
+754|Debug
+755|Fehlende Funktionen
+756|Protokollierung
+757|Was Wine selbst ausgibt; die Kanäle wählst du unter Einstellungen, Fehlerbehebung
+758|Aufrufe und Fehler bremsen ein Spiel ein wenig
+759|Vulkan-Wrapper
+760|Auch Shader
+761|Auch Validierung
+762|Auch BC-Texturen
+763|Vom Wrapper selbst geschrieben; bremst ein Spiel aus
+764|Für 64-Bit-Spiele und für 32-Bit-Spiele, die mit FEXCore laufen
+765|Für 64-Bit-Programme auf einem Box64-Wine und für 32-Bit-Spiele, die mit Box64 laufen
+766|Am langsamsten, für Spiele, die abstürzen
+767|Vorsichtig
+768|Am schnellsten; manche Spiele verhalten sich falsch
+769|Von Microsoft statt von Wine nehmen
+770|Decoder
+771|Für Videos in Spielen
+772|Video auf dem Prozessor dekodieren
+773|System
+774|Sprache und Region
+775|Wine-Dienste
+776|Die nötigen
+777|So wenige wie möglich
+778|Kein Netzwerk
+779|Spiele sehen keine Verbindung
+780|Mausversatz
+781|Wenn ein Spiel danach fragt
+782|Blau
+783|Schwarz
+784|Schiefer
+785|Grün
+786|Violett
+787|Rot
+788|Braun
+789|Handy-Ordner in Wine
+790|Laufwerk {1}:
+791|Anderer Ordner
+792|Dieses Laufwerk entfernen
+793|Der Ordner und seine Dateien bleiben
+794|Laufwerk hinzufügen
+795|Zur Bibliothek hinzugefügte Spiele bekommen automatisch ein Laufwerk.
+796|Wines eigene NT-Synchronisierung, die der Kernel dieses Handys bietet
+797|Warten zwischen Threads
+798|Esync
+799|Standardmäßig an; setzt WINEESYNC
+800|NT sync
+801|{1}; setzt WINENTSYNC
+802|NT sync für Wine
+803|Setzt WINE_USE_NTSYNC
+804|NT sync für Proton
+805|Setzt PROTON_USE_NTSYNC
+806|Vom Container
+807|Unten ersetzt
+808|Allgemein
+809|Eigene dieses Spiels
+810|Umgebungsvariablen
+811|Leer
+812|Variable hinzufügen
+813|Neue Variable
+814|Treiber
+815|Texturen
+816|Wert
+817|Prozessor
+818|Laufwerke
+819|Variablen
+820|Taste
+821|Tastenreihe
+822|Stick
+823|Trackpad
+824|Buchstaben, A bis Z
+825|Ziffern, 0 bis 9
+826|F1 bis F12
+827|Ziffernblock, 0 bis 9
+828|Rund
+829|Klein
+830|Breit
+831|Pille
+832|Ziehe ein Bedienelement, um es zu verschieben. Tippe auf eine leere Stelle, dann auf +, um dort eines hinzuzufügen.
+833|Fertig
+834|Rückgängig
+835|Wiederholen
+836|Bedienelement hinzufügen
+837|Dieses Bedienelement kopieren
+838|Dieses Bedienelement einrichten
+839|Dieses Bedienelement löschen
+840|Das ganze Layout
+841|Ganzes Layout
+842|Links und rechts vertauschen
+843|Für die andere Hand
+844|Zurück auf den früheren Stand
+845|Macht alles rückgängig, seit du dies geöffnet hast
+846|So sehen sie aus
+847|Stärke
+848|Schließen
+849|Art
+850|Größe
+851|Verschieben
+852|Ein Schritt des Rasters
+853|Links
+854|Hoch
+855|Runter
+856|Rechts
+857|Aktion
+858|Drücken
+859|Zusammen mit
+860|Bleibt gedrückt
+861|Bis erneut getippt wird
+862|Aussehen
+863|Beschriftung
+864|Aus dem, was es tut
+865|Tasten
+866|Welche
+867|Gleichzeitig angezeigt
+868|Eine weniger
+869|Eine mehr
+870|Quer
+871|Welche Tasten
+872|Bis zu 8 Buchstaben
+873|Festlegen
+875|Speicher getrennt
+878|Spiel wird beendet
+879|Audio
+880|Controller verbunden
+881|Controller getrennt
+882|Dieser Container wird zum ersten Mal eingerichtet
+883|Windows wird vorbereitet
+884|Grafik wird eingerichtet
+885|Windows wird gestartet
+886|Warten auf das Spiel
+887|Warten auf den Desktop
+888|Turnip 27 · 6xx und 7xx
+889|Turnip 27 · 710 bis 722
+890|Turnip 27 · 8 Gen 2 One UI
+891|Turnip 27 · 8xx
+892|Turnip 27 · jeder Adreno
+893|Adreno 6xx und 7xx bis zum 8 Gen 3
+894|Experimentell, für Adreno 710, 720 und 722
+895|Nur wenn der andere den Bildschirm des Handys flackern lässt
+896|Experimentell, für die 8-Elite-Familie
+897|Ein Build für alle
+898|Wine
+899|Proton
+900|Epic
+902|Lokal
+903|Roaming
+904|Dokumente
+905|Gespeicherte Spiele
+906|Die Spielstände auf diesem Handy und in der Cloud von Epic unterscheiden sich. Wähle unter „Cloud-Spielstände“ aus, welche du behalten möchtest, und spiele dann.
+907|Orion Emu
+908|Download von Epic
+909|Warten auf das Netzwerk
+910|Dateien werden geprüft
+911|Wartet, bis es an der Reihe ist
+912|Wird abgeschlossen
+913|Epic wird gefragt
+914|Pausieren
+915|Melde dich auf der Epic-Seite erneut bei Epic an.
+916|Der Download ist fehlgeschlagen
+917|Installiert
+918|Epic {1}
+919|Die Dateiliste des Spiels von den Servern von Epic stimmte nicht mit ihrer Prüfsumme überein. Versuche es später erneut.
+920|Orion konnte die Dateiliste des Spiels von keinem der Server von Epic laden. Prüfe die Verbindung und versuche es erneut.
+2044|Die SD-Karte oder das USB-Laufwerk mit {1} wurde entfernt, deshalb musste das Spiel beendet werden.
+2045|Die SD-Karte oder das USB-Laufwerk mit diesem Spiel wurde entfernt, deshalb musste das Spiel beendet werden.
+921|Bibliothek wird gelesen: {1} gefunden
+922|Spieldetails werden gelesen: {1} von {2}
+929|Die Spielstände auf diesem Handy und in der Cloud von GOG unterscheiden sich. Wähle unter „Cloud-Spielstände“ aus, welche du behalten möchtest, und spiele dann.
+930|Dieses Spiel gibt es bei GOG nur als älteren Download-Typ, den Orion noch nicht lesen kann.
+931|GOG hat keinen Windows-Download dieses Spiels.
+932|Download von GOG
+933|GOG wird gefragt
+934|Melde dich auf der GOG-Seite erneut bei GOG an.
+935|Zusatzinhalte
+937|Das des Spiels
+941|Frametime
+942|Grafik-API
+943|Upscaler
+944|Orion FG
+945|GPU-Last
+946|GPU-Takt
+947|CPU-Last
+948|CPU-Takt
+949|Speicher
+950|Temperatur
+951|Leistungsaufnahme
+952|Akku
+953|Hitzewarnung
+954|Auflösung
+955|GPU-Name
+956|Uhrzeit
+957|Bildrate
+958|Frame-Diagramm
+959|1 % Low
+960|pausiert · hohe Last
+969|Aus
+970|Balken
+971|Panel
+972|Schärfe {1}
+973|Lebhaft
+974|Kräftig
+975|Kino
+976|Warm
+977|Kühl
+978|Nacht
+979|Weich
+980|Hell
+981|Retro
+982|Sepia
+983|Noir
+984|Beitreten
+985|Einladen
+986|Hat dich zum Spielen eingeladen
+987|In diesem Spiel · Beitritt möglich
+988|In diesem Spiel
+989|In einem anderen Spiel
+990|Offline
+991|Beschäftigt
+992|Abwesend
+993|Online
+994|Freunde sind für dieses Spiel aus. Wähle unter „Freunde“ auf der Seite des Spiels, wie du erscheinst; es gilt ab dem nächsten Start.
+995|Warten auf die Freundesliste von Steam …
+996|Keine Freunde zum Anzeigen.
+997|Menü öffnen
+998|Dauert es lange?
+999|Es wird geladen: Die Bildrate bleibt unverändert
+1000|Dieses Handy verrät nicht, wie viel Energie noch übrig ist
+1001|Dieses Handy verrät nicht, was der Akku liefert, daher kann das Ziel nichts steuern
+1002|Selbst bei {1} FPS braucht dieses Spiel mehr, als die Zeit erlaubt
+1003|Das Spiel passt so in die Zeit
+1004|{1} FPS halten, damit es reicht
+1005|Max
+1006|Video
+1010|Orion konnte den Download-Server nicht erreichen. Prüfe die Internetverbindung und versuche es erneut
+1011|Der Download-Server hat zu lange nicht geantwortet. Versuche es erneut
+1012|Die Verbindung zum Download-Server konnte nicht sicher hergestellt werden, deshalb wurde nichts geladen
+1013|Die Verbindung ist abgebrochen. Prüfe die Internetverbindung und versuche es erneut
+1014|Der Download hat nicht funktioniert
+1015|Orions interner Steam-Ordner
+1016|Laufwerk C des Containers ({1})
+1017|Laufwerk C (Orion-Speicher)
+1018|Handy-Speicher
+1019|Orion-Ordner · 
+1020|Orion findet das Programm des Spiels nicht.
+1021|Orion weiß nicht, woher dieses Spiel stammt.
+1022|Das Spiel liegt schon auf Laufwerk C.
+1023|Das Programm hat keinen eigenen Ordner.
+1024|Der Ordner des Spiels ist eine Verknüpfung.
+1025|{1} Gib dem Spiel zuerst einen eigenen Ordner.
+1026|Orion kann die Verknüpfung dieses Spiels nicht umschreiben.
+1027|Das Spiel ist schon dort.
+1028|An {1} liegt bereits etwas.
+1029|Laufwerk C
+1030|Lass zuerst den Download fertig laufen oder brich ihn ab.
+1031|Schließe zuerst die Installation des Spiels ab.
+1032|Der Speicher mit diesem Spiel ist nicht vorhanden.
+1033|Der Ordner des Spiels trägt nicht seinen Namen.
+1034|Ein anderes Spiel in deiner Bibliothek startet aus diesem Ordner.
+1035|Einige alte Dateien konnten nicht gelöscht werden: {1}
+1037|Wird vorbereitet
+1038|Alte Kopie wird entfernt
+1039|Verschieben von Laufwerk C
+1040|Verschieben auf Laufwerk C
+1041|PanVK G615
+1042|Offener Treiber von GunaCharanTeja, für G615 gebaut
+1043|Offener Treiber von zenithblue-oss, ein Build für die meisten Chips
+1044|faux123 PanVK
+1045|Experimentell, von faux123, für G57, G68, G77, G610, G615 und G710
+1046|FristOneRR PanVK
+1047|Für Mali-G52 bis G78; DXVK 2.7 und neuer braucht den eigenen Wrapper seines Autors
+1048|PanVK nach Chip-Familie
+1049|Die Test-Builds von The412Banner, eines für jede Familie
+1050|Banners Turnip
+1051|Die Turnip-Builds von The412Banner
+1052|Rutabaga
+1053|Turnip-Builds aus der Bannerlator-Liste
+1054|Adreno-Treiber von StevenMXZ
+1055|Whitebelyash
+1056|Turnip-Builds aus dem Hauptzweig
+1057|Turnip-Builds von WinNative
+1058|Turnip-Builds, einige für einzelne Handys
+1059|Mali
+1060|Adreno
+1061|faux123 Turnip
+1062|Turnip für Adreno 6xx bis 8xx
+1063|Frametime-Diagramm
+1064|Direct3D-Stufe
+1065|Was das Spiel angefordert hat
+1066|DXVK-Version
+1067|Grafikchip und Treiber
+1068|Grafiklast
+1069|Eine Schätzung
+1070|Videospeicher
+1071|Belegt und in Benutzung
+1072|Shader-Kompilierung
+1073|Wird angezeigt, solange Shader gebaut werden
+1074|Draw Calls
+1075|Und Render Passes, pro Bild
+1076|Command Buffer
+1077|Pro Bild gesendet
+1078|Pipelines
+1079|Grafik und Compute
+1080|Deskriptoren
+1081|Pools und Sets
+1082|Worker-Thread
+1083|Sampler
+1084|Nur Direct3D 9
+1085|Speicherblöcke
+1086|Wie der Videospeicher aufgeteilt ist
+1087|Fixed-Function-Shader
+1088|Software-Vertexverarbeitung
+1089|Mittel
+1090|Normal
+1091|Groß
+1092|Schwach
+1093|Leicht
+1102|Das Programm liegt in einem Ordner, den Windows selbst nutzt.
+1103|Das Programm liegt weder im Speicher des Handys noch auf einem externen Speicher oder in einem Container.
+1104|Das Programm liegt direkt in {1}, wo mehr als dieses Spiel liegt.
+1105|Der Ordner ist ein Laufwerk eines Containers oder enthält eines.
+1106|Das wäre der gesamte Speicher.
+1107|Eine Soundfont mit diesem Namen gibt es schon
+1108|Diese Datei ist keine Soundfont
+1109|Die Soundfont konnte nicht hinzugefügt werden
+1110|Ein Spiel läuft. Schließe es zuerst.
+1111|Dieser Container ist weg
+1112|{1} ist nicht mehr installiert
+1113|Die älteren Dateien konnten nicht zurückgelegt werden, daher bleibt {1} wie es ist
+1114|Der Container des Spiels ist nicht vorhanden
+1115|Die SD-Karte oder das USB-Laufwerk mit diesem Spiel wurde nicht gefunden.
+1116|Die Programmdatei wurde auf dem Handy nicht gefunden.
+1117|Orion braucht Dateizugriff, um das Programm zu sehen.
+1118|{1} ist wieder dort, wo es war
+1119|{1} liegt jetzt auf Laufwerk C
+1120|{1} wurde nach {2} verschoben
+1121|{1} wurde verschoben
+1122|Das Verschieben wurde gestoppt. {1} liegt dort, wo es war.
+1124|Von mir hinzugefügt
+1125|Spiele, die du aus den eigenen Dateien des Handys hinzugefügt hast
+1126|Name
+1127|Zuletzt gespielt
+1128|Zuletzt hinzugefügt
+1129|Am meisten gespielt
+1130|Store
+1131|Alle Spiele
+1132|Spiele, die auf dem Handy sind
+1133|Nicht installiert
+1134|Spiele deiner Konten, die noch nicht auf dem Handy sind
+1136|{1} wird geladen ({2}) …
+1137|{1} · {2} Download
+1138|Das Spiel ist nicht mehr in Orion
+1139|{1} Pakete werden hinzugefügt
+1140|Wird geladen
+1141|Wird entpackt
+1142|{1} wurde hinzugefügt
+1143|{1} ist bereits installiert
+1144|Das hat nicht geklappt
+1145|{1} wurde nicht hinzugefügt
+1147|Die Nightly-Builds von The412Banner: die größte Liste
+1148|Komponenten von nicholasx417
+1149|Winlator-Inhalte von StevenMXZ
+1150|Wine-Builds aus Orions eigenen Releases
+1151|Deine eigene Liste
+1152|arm64ec, läuft mit FEXCore
+1153|x86_64, läuft mit Box64
+1154|nutzt die Unix-Bibliothek von FEXCore
+1155|mit einer Unix-Bibliothek, für ein Wine, das eine nutzt
+1156|Windows-Bibliotheken
+1157|für x86_64-Wine
+1158|32-Bit-Programme auf arm64ec-Wine
+1159|DirectDraw und Direct3D 7
+1160|Keine Prüfungen
+1161|Überwacht Speicherseiten, das übliche Verfahren
+1162|Prüft vor jedem Lauf, langsam
+1163|x86-Speicherreihenfolge
+1164|Reihenfolge für Vektorverschiebungen
+1165|Halbe Barrieren für unausgerichtete Verschiebungen
+1166|Reihenfolge für String-Kopien
+1167|Verringerte x87-Genauigkeit
+1168|Multiblock
+1169|Größter Block, in Befehlen
+1170|Prozessorfunktionen
+1171|Langsamen Timer skalieren
+1172|Prüfungen auf selbstmodifizierenden Code
+1173|Volatile-Metadaten
+1174|Mono-Workarounds
+1175|Hypervisor-Bit verbergen
+1176|Kein Code-Cache der zweiten Ebene
+1177|Anpassbarer Code-Cache der ersten Ebene
+1178|Sichere Flags
+1179|Schnelles NaN
+1180|Schnelles Runden
+1181|x87 als double
+1182|Große Blöcke
+1183|Strenge Speicherreihenfolge
+1184|Block-Vorausschau
+1185|Schnelle Aufrufe und Rücksprünge
+1186|Auf Blöcke warten
+1187|Angezeigte Prozessorkerne
+1188|Workarounds für den Unity-Player
+1189|Schwache Barrieren
+1190|Nur ausgerichtete atomare Operationen
+1191|Verzögerte Flags
+1192|Umgeschriebene Blöcke weiter ausführen
+1193|Native Flags
+1194|PAUSE-Befehl
+1195|Wenig Speicher für 32-Bit
+1196|Bereit zur Installation
+1198|Laufzeiten wurden nicht hinzugefügt
+1199|Windows-Laufzeiten
+1200|Wird geladen, {1} von {2}
+1203|Gestoppt. Es wurde nichts installiert.
+1204|Der Container ist weg
+1205|{1} (stattdessen gilt Wines eigene)
+1206|Orion konnte den Server von {1} nicht erreichen. Prüfe die Internetverbindung und versuche es erneut
+1207|Der Server von {1} hat zu lange nicht geantwortet. Versuche es erneut
+1208|Die Verbindung zum Server von {1} konnte nicht sicher hergestellt werden, deshalb wurde nichts geladen
+1209|Die Verbindung zum Server von {1} ist abgebrochen. Prüfe die Internetverbindung und versuche es erneut
+1211|Eingebaut
+1212|SD-Karte {1}
+1213|Orions Speicher
+1214|Ordner wählen …
+1215|Handy-Speicher: 
+1216|Laufwerk C: 
+1217|Orions Speicher: 
+1226|USB-Laufwerk
+1227|SD-Karte
+1228|Externer Speicher
+1229|Handy
+1230|Downloads
+1231|Überprüft: Alle {1} Dateien sind in Ordnung
+1232|Überprüft: {1} von {2} Dateien wurden repariert ({3})
+1233|Gestoppt. Öffne Orion erneut, um weiterzumachen.
+1234|Es wird geprüft, was Orion braucht
+1235|Pakete werden geladen
+1236|Downloads werden geprüft
+1237|Wird eingerichtet
+1238|Orion ist bereit
+1239|Alles ist an seinem Platz. Öffne Orion, um weiterzumachen.
+1240|Orion konnte sich nicht bereitmachen
+1241|Orion wird vorbereitet
+1242|Texturen in einem eigenen Thread umwandeln
+1243|Ausschalten, um im anfragenden Thread umzuwandeln; langsamer, bei einem Hänger beim Laden
+1244|Sichere Geräteerstellung
+1245|Verhindert, dass die Geräteanfrage eines Spiels an Funktionen scheitert, die dem Treiber fehlen
+1246|DMA-Speicher mit Cache
+1247|Gemeinsamer Speicher, den der Prozessor zwischenspeichert; auf manchen Handys schneller
+1248|Bild auf den Bildschirm kopieren
+1249|Kopiert immer, statt direkt anzuzeigen; langsamer, bei einem Bild, das reißt oder kaputt ist
+1250|Push-Deskriptoren
+1251|Immer vom Wrapper erledigt, auch wo der Treiber sie hat
+1252|Texturen einzeln umwandeln
+1253|Langsamer; für ein Spiel, dessen Texturen falsch aussehen oder hängen
+1254|Für Mali-Handys gemacht; der Wrapper, mit dem Orion getestet wird
+1255|Emulation des dynamischen Zustands
+1256|Für Treiber, deren dynamischer Zustand falsch ist, den DXVK 2.7 und neuer nutzen
+1257|64-Bit-Ganzzahlen in Shadern
+1258|Für einen Treiber ohne sie; DXVK 2.7 und neuer brauchen sie
+1259|Volle Barrieren
+1260|Wartet zwischen den Schritten länger; bei Flackern und zerrissenen Bildern, langsamer
+1261|DXVK 3 auf altem Mali
+1262|Startet DXVK 3 auf Mali G52, G71 und G76, obwohl ihnen Funktionen fehlen, die es verlangt
+1263|Dual-Source-Blending
+1264|Immer in zwei Durchgängen zeichnen; für Treiber, die es falsch mischen
+1265|Immer einzeln zeichnen; für Treiber, die es falsch behandeln
+1266|Bereinigung von Geometry-Shadern
+1267|Faltet die Pro-Vertex-Werte von Geometry- und Tessellation-Shadern, die den Compiler von Mali abstürzen lassen; aus gibt sie unverändert weiter
+1268|Shader-Aufbereitung für Mali
+1269|Schreibt Shader für den Treiber von Mali um; aus gibt sie unberührt weiter, um einen Fehler zu finden
+1270|Clip- und Cull-Emulation
+1271|Im Shader erledigt; aus überlässt Clip- und Cull-Distanzen dem Treiber
+1272|Barriere bei jedem Absenden
+1273|Ein Warten am Ende jedes Befehlsstapels; langsamer, bei Flackern
+1274|Aus der GameNative-App, für Adreno und Mali gebaut
+1275|Texturqualität
+1276|Wie fein umgewandelte Texturen gespeichert werden
+1277|Niedrig
+1278|Hoch
+1279|Für den PanVK-Treiber von FristOneRR auf Mali gemacht; startet auf dem eigenen Treiber des Handys eventuell nicht
+1280|Clip-Distanz
+1281|Shader-Clip-Ebenen
+1282|Optimierungsbarrieren
+1283|Hält den Shader-Compiler des Treibers davon ab, Code über sie hinweg zu verschieben
+1284|Zusammengesetzte Konstanten
+1285|Für Shader, deren Konstanten der Treiber falsch behandelt
+1286|Shader optimieren
+1287|Lässt den SPIR-V-Optimierer über jeden Shader laufen; langsamer beim Laden
+1288|Speicherfreigabe
+1289|Ausschalten bei einem Treiber, der Speicher nicht als Dateideskriptoren teilen kann
+1290|Der Bionic-Vulkan-Wrapper, aus dem die anderen gemacht sind; das Wenigste, was man ihm sagen kann
+1291|der {1}-Wrapper
+1292|Automatisch
+1293|Immer
+1294|Nie
+1295|Tiefenpuffer
+1296|Kleinere Tiefenpuffer sparen Speicher und Bandbreite; manche Spiele zeichnen damit falsch
+1297|Wie das Spiel es verlangt
+1298|16 Bit, kein Stencil
+1299|BC-Texturen auf dem Prozessor dekodieren
+1300|Statt auf dem Grafikchip; langsamer, bei Texturen, die falsch aussehen
+1301|Alle Formate
+1302|Nur BC6 und BC7
+1303|Korrektur für Shader-Konstanten
+1304|Korrigiert Shader, die eine Konstante aus Teilen bauen; ausschalten bei einem Spiel, dessen Shader kaputtgehen
+1305|Bereinigung der Clip-Distanz
+1306|Entfernt die Clip-Distanz aus Shadern, die der Treiber nicht ausführen kann; ausschalten, um sie so zu lassen, wie das Spiel sie geschrieben hat
+1307|Platzierte Bild-Images
+1308|Ausschalten bei einem Bild, das schwarz bleibt oder kaputtgeht
+1309|Von dir erstellt
+1310|Nach dem Spielen
+1311|Vor einer Wiederherstellung
+1312|Orion darf den Speicher des Handys noch nicht nutzen.
+1313|Das Kopieren ist fehlgeschlagen.
+1318|Hält ein laufendes Spiel am Leben
+1319|Orion Emu läuft, beende oder wische diese Benachrichtigung nicht weg
+1322|: Online-Spiel wird hier wahrscheinlich nicht funktionieren. Die Offline-Modi des Spiels meist schon.
+1323|Einladung gesendet
+1324|Status geändert
+1325|An das Spiel gesendet
+1326|Noch nichts, wozu man einladen kann: tritt einer Lobby bei oder erstelle eine
+1327|Nicht in einer Lobby, der man beitreten kann
+1328|Nicht in deiner Freundesliste
+1329|Steam hat abgelehnt
+1330|Keine Antwort von Steam
+1331|Freunde sind nicht verfügbar
+1332|Keine Freundesliste, und nichts wird angekündigt
+1333|Freunde sehen, dass du spielst
+1334|Freunde sehen dich als abwesend
+1335|Unsichtbar
+1336|Du siehst Freunde; sie sehen dich offline
+1337|Erfolg
+1338|Dieser Container hat schon sein eigenes Steam in Program Files. Verschiebe das Spiel in einen anderen Container.
+1339|Orion auf {1}
+1340|die gespeicherte Anmeldung muss erneuert werden
+1341|diese Anmeldung kann nicht übergeben werden
+1342|das ist kein Steam-Benutzerkonto
+1343|Dieser Build von Valves Client wird vom Dock nicht unterstützt. Installiere die Client-Dateien auf der Steam-Seite neu.
+1344|Steam hat sich angemeldet, aber die Lizenz nicht rechtzeitig bestätigt. Versuche es erneut.
+1345|Steam akzeptiert diese Anmeldung nicht mehr. Melde dich auf der Steam-Seite ab und neu an.
+1346|Valves Client konnte Steam nicht erreichen. Prüfe Netzwerk, VPN und DNS-Filter.
+1347|Die Anmeldung bei Steam wurde nicht abgeschlossen. Prüfe die Verbindung und versuche es erneut.
+1348|Steam bestätigt für dieses Spiel keine Lizenz auf dem angemeldeten Konto.
+1349|Die Anmeldung konnte nicht an Valves Client übergeben werden.
+1350|Diesem Build von Valves Client fehlt, was das Dock zum Starten von Spielen braucht.
+1351|Valves Client sieht das Spiel in seinem Ordner nicht. Überprüfe die Dateien auf der Steam-Seite.
+1352|Die Steam-Einträge in der Windows-Registry konnten nicht geschrieben werden.
+1353|Valves Client hat die Anfrage zum Starten des Spiels nicht angenommen.
+1354|Valves Client hat sich geweigert, das Spiel zu starten.
+1355|Steam muss etwas aktualisieren, wovon dieses Spiel abhängt, bevor es starten kann.
+1356|Valves Client konnte das Programm dieses Spiels für dieses Konto nicht vorbereiten.
+1357|Dieses Spiel kann noch nicht offline gestartet werden. Starte es einmal, solange du online bist.
+1358|Valves Client konnte das Spiel nicht starten (Code {1}).
+1359|Dateien von Valves Client werden geholt
+1360|Dateien werden überprüft
+1361|Wird repariert
+1362|Download von Steam
+1363|Nicht abgeschlossen. {1}
+1364|Steam nennt keinen Ordner für dieses Spiel
+1365|während des Downloads abgemeldet
+1366|Installiert, aber Orion fand im Ordner des Spiels kein Programm zum Starten. Füge es über „Spiel hinzufügen“ hinzu.
+1367|Jetzt auf 
+1368|Aktualisiert
+1369|die Standardversion
+1370|Größe nicht angegeben
+1371|<1 Min.
+1372|noch unter einer Minute
+1373|{1}{2} Std. {3} Min.{4}
+1404|Steam startet das Spiel
+1405|Anmeldung bei Steam
+1406|Valves Client wird geladen
+1407|Das ist kein Steam-Spiel
+1408|Die Spielstände auf diesem Handy und in der Cloud von Steam unterscheiden sich. Wähle unter „Cloud-Spielstände“ aus, welche du behalten möchtest, und spiele dann.
+1409|Steam hat den Kontonamen oder das Passwort nicht akzeptiert.
+1410|Zu viele Anmeldeversuche. Warte eine Weile und versuche es dann erneut.
+1411|Die Anmeldeanfrage ist abgelaufen. Beginne von vorn.
+1413|gerade eben
+1414|Überprüft {1}: Alle {2} Dateien sind in Ordnung
+1415|Überprüft {1}: {2} von {3} Dateien wurden repariert
+1416|Dieses Spiel hat keine Steam-Erfolge.
+1417|Verborgen, bis freigeschaltet
+1418|Freigeschaltet
+1419|Freigeschaltet 
+1420|Steam konnte nicht gefragt werden.
+1421|Erfolge
+1422|Steam wird gefragt …
+1423|So hat das Handy es zuletzt von Steam gelesen.
+1424|{1} So viel weiß das Handy.
+1425|Für dieses Spiel wurde noch nichts gelesen.
+1426|Artwork
+1427|In Verwendung
+1428|Von deinem Handy
+1429|Kein Logo
+1430|Bilder aus den Stores brauchen Internet. Deine eigenen funktionieren ohne.
+1431|Schalte in den Einstellungen „Cover online suchen“ ein, um zu sehen, was die Stores haben.
+1432|Die Stores haben nichts dieser Art. „Falsches oder fehlendes Artwork?“ auf der Spielseite sucht unter einem anderen Namen.
+1433|Cover
+1434|Logo
+1435|Eine Sicherung enthält keine Spiele, kein Wine, keine Systemdateien und keine Anmeldung: Steam, GOG und Epic fragen erneut danach, und auf dem Handy gebliebene Steam-Spiele werden nach der Anmeldung wiedergefunden.
+1438|Abbrechen
+1439|Löschen
+1440|Wiederherstellen
+1442|nichts hat gefehlt
+1446|Die Sicherung konnte nicht wiederhergestellt werden
+1447|Diese Sicherung löschen?
+1448|Sicherung und Wiederherstellung
+1449|Sichern
+1450|Orion die Verwaltung von Dateien erlauben
+1451|Eine Sicherung wird im Orion-Ordner gespeichert, der beim Deinstallieren von Orion erhalten bleibt
+1452|Deine Bibliothek, Container-Einstellungen, Einstellungen von Orion und Steuerung
+1453|{1} gespeichert
+1454|Die Sicherung konnte nicht gespeichert werden
+1455|Sicherungen
+1456|Noch keine Sicherung. Sichere jetzt, und Orion behält die letzten fünf in {1}.
+1457|Orion sucht Sicherungen in {1}.
+1458|Nicht lesbar
+1460|Die Cloud von {1} war nicht erreichbar.
+1461|1 Spielstand-Datei
+1462|{1} Spielstand-Dateien
+1463|der Store
+1464|In die Cloud von {1} senden?
+1465|Senden
+1468|Cloud-Spielstände
+1469|Der Container dieses Spiels fehlt.
+1470|Zum Vergleichen, Holen und Senden von Spielständen brauchst du Internet. Die Spielstände auf dem Handy bleiben, wie sie sind.
+1471|{1} von {2} holen
+1472|{1} an {2} senden
+1473|Automatisch synchronisieren
+1474|Holt neuere Spielstände vor dem Spielstart und sendet deine nach dem Ende
+1475|Nicht geprüft
+1476|Noch keine Spielstände, weder hier noch in der Cloud von {1}
+1477|{1} zur Auswahl
+1478|Beide Seiten haben etwas Neues
+1479|Die Cloud von {1} hat etwas Neues
+1480|Dieses Handy hat etwas Neues
+1481|Alles stimmt mit der Cloud von {1} überein
+1482|Nichts zu tun
+1483|Den von {1} behalten
+1484|Zurückholen
+1485|Den des Handys behalten
+1486|Erneut senden
+1487|Stimmt mit {1} überein
+1488|Nur in der Cloud von {1}
+1489|Nur auf diesem Handy
+1490|Neuer in der Cloud von {1}
+1491|Neuer auf diesem Handy
+1492|Auf beiden Seiten verschieden
+1493|Auf diesem Handy gelöscht
+1494|In der Cloud von {1} gelöscht
+1495|Orion weiß nicht, wohin das gehört
+1496|Gerade geprüft
+1497|{1} von {2} wird geholt …
+1498|Holen von {1}: {2} von {3} …
+1499|Ergebnis wird geprüft …
+1500|{1} von {2} geholt. Die ersetzten Dateien wurden beiseitegelegt.
+1501|{1} wird an {2} gesendet …
+1502|Senden an {1}: {2} von {3} …
+1503|{1} an {2} gesendet
+1504|Umbenennen
+1505|Sammlung umbenennen
+1506|„{1}“ löschen?
+1507|Die Sammlung verschwindet. Die Spiele darin bleiben mit ihren Tags in deiner Bibliothek.
+1508|Spiele in {1}
+1509|Speichern
+1510|Deine Spiele durchsuchen
+1511|In der Sammlung
+1512|Sammlungen von {1}
+1513|1 Spiel
+1514|Du hast bereits eine Sammlung namens „{1}“.
+1515|Sammlung
+1516|Beliebige Sammlung
+1517|Sammlungen erstellen oder ändern
+1518|Sammlungen
+1519|Neue Sammlung
+1520|Eine Sammlung ist ein eigener Ordner von dir: Shooter, Noch durchzuspielen, Spiele fürs Sofa. Ein Spiel kann in mehreren sein, und du kannst die Bibliothek nach Sammlung und Tag zugleich eingrenzen.
+1521|Erstellen
+1522|Spiele darin
+1523|Nur diese Spiele zeigen
+1524|Arten
+1525|Komponenten
+1526|Was Orion mitbringt und was du hinzufügst
+1527|Wird hinzugefügt
+1528|Von dir hinzugefügt
+1529|{1} entfernen
+1530|Kommt mit Orion
+1531|Herunterladen von
+1532|Aus Datei hinzufügen
+1533|Ein .wcp-Paket. Füge nur Pakete hinzu, denen du vertraust.
+1534|Es wird gefragt, was es gibt …
+1535|Die Liste konnte nicht geholt werden
+1536|Sie wird abgefragt, sobald du wieder online bist
+1537|Tippen, um es erneut zu versuchen
+1538|Diese Liste hat nichts Weiteres dieser Art
+1539|zum Holen
+1540|Zum Download · {1}
+1541|Suchen
+1542|Dieses Handy
+1543|Grafikchip
+1544|Aus einer Zip-Datei hinzufügen
+1545|Ein für libadrenotools verpackter Treiber. Füge nur Treiber hinzu, denen du vertraust.
+1546|Ein hinzugefügter Treiber wird in den Einstellungen eines Spiels oder Containers unter Treiber gewählt. DXML nutzt immer den des Handys. Wenn Spiele nicht mehr starten, wähle wieder System.
+1547|Tippen, um es erneut zu versuchen. GitHub antwortet nur eine bestimmte Anzahl Mal pro Stunde.
+1548|Diese Quelle hat nichts Weiteres
+1549|für {1}-Chips
+1550|nicht für deinen Chip gemacht
+1551|für deinen Chip
+1552|Test-Build
+1553|{1} ist in Verwendung
+1558|{1} entfernen?
+1559|Seine Dateien werden gelöscht. Alles, was es nutzt, braucht eine andere Wahl.
+1560|Entfernen
+1561|Container und Spiele, die ihn nutzen, wechseln zurück zum eingebauten Treiber.
+1562|Treiber herunterladen von
+1563|{1} {2} hinzufügen?
+1564|Nicht hinzufügen
+1565|Hinzufügen
+1566|Dieses Paket schreibt auch Dateien, die Pakete dieser Art normalerweise nicht schreiben. Füge es nur hinzu, wenn du der Herkunft vertraust:
+1567|Wartet auf dein Ja
+1568|Holen
+1569|{1} abbrechen
+1570|Ansehen
+1571|Erneut
+1572|Verwerfen
+1573|1 Datei
+1574|und {1} weitere
+1575|{1} · Versionscode {2}
+1576|Controller
+1577|Drücke eine Taste oder bewege einen Stick
+1578|Er erscheint hier; tippe ihn an, um zu wählen, was er tut. Alles andere funktioniert weiter als Gamepad.
+1579|Zum Hinzufügen. Alles, was nicht aufgelistet ist, funktioniert weiter als Gamepad.
+1580|Maus
+2046|{1} nicht mehr auf dem Handy
+2047|Steam-Spiele kommen zurück, wenn du dich bei Steam anmeldest
+2048|Wiederhergestellt: {1}
+1581|Gamepad
+1582|Tasten suchen
+1583|Linker Stick, links
+1584|Linker Stick, rechts
+1585|Linker Stick, hoch
+1586|Linker Stick, runter
+1587|Rechter Stick, links
+1588|Rechter Stick, rechts
+1589|Rechter Stick, hoch
+1590|Rechter Stick, runter
+1591|Steuerkreuz hoch
+1592|Steuerkreuz runter
+1593|Steuerkreuz links
+1594|Steuerkreuz rechts
+1595|Linker Stick drücken
+1596|Rechter Stick drücken
+1597|Linker Trigger
+1598|Rechter Trigger
+1599|Start
+1600|Select
+1601|Nichts
+1602|Maus: {1}
+1603|Gamepad: {1}
+1604|Noch keine Layouts
+1605|Erstelle eines mit der Taste +.
+1606|Deckkraft der Tasten
+1607|Wie stark die Touch-Steuerung über dem Spiel zu sehen ist
+1608|Leeres Layout
+1609|Platziere die Tasten selbst
+1610|Layouts, die andere für bestimmte Spiele gemacht haben, aus dem Winlator-Projekt auf GitHub
+1611|Aus einer Datei
+1612|Eine .icp-Datei auf dem Handy
+1613|Neues Layout
+1614|Fertige Layouts
+1615|Fertige Layouts werden aus dem Internet geladen.
+1616|Die Liste konnte nicht gelesen werden.
+1617|Suche läuft …
+1618|Erneut versuchen
+1619|Steuerung bearbeiten
+1620|Exportieren
+1621|In den Orion-Ordner
+1622|Controller
+1623|Kein Controller verbunden
+1624|Verbinde einen, um bei diesem Layout festzulegen, was seine Tasten tun
+1625|Nichts geändert
+1626|1 Belegung
+1627|Verbunden · {1}
+1628|Nicht verbunden · {1}
+1629|{1} vergessen
+1630|Belegungen von {1} vergessen?
+1631|Vergessen
+1632|Noch nichts darauf
+1633|1 Bedienelement
+1634|Steuerung
+1635|Touch-Layouts für deine Spiele
+1636|Layout hinzufügen
+1637|Zurückverschieben?
+1638|Auf Laufwerk C verschieben?
+1640|Verschieben
+1641|Von
+1642|Nach
+1645|Es ist nicht genug Platz vorhanden.
+1646|Die Dateien werden zuerst kopiert und geprüft und erst dann dort gelöscht, wo sie jetzt liegen.
+1647|Laufwerk C ist Orions eigener Speicher: Wenn du Orion entfernst, wird auch das Spiel entfernt.
+1650|Wird zurückverschoben
+1651|Wird nach {1} verschoben
+1652|Alte Kopie wird entfernt …
+1653|Spieldateien verschieben
+1654|Handy, SD-Karte oder USB-Laufwerk
+1655|Der Ordner konnte nicht gelesen werden: {1}
+1656|Keine Internetverbindung. Deine Epic-Bibliothek wird gelesen, sobald du wieder online bist.
+1657|Epic wird gefragt …
+1658|Die Bibliothek von Epic konnte nicht gelesen werden
+1659|Anmeldung läuft …
+1660|Epic hat die Anmeldung nicht akzeptiert. Versuche es erneut.
+1661|Die des Containers verwenden
+1662|Keine Internetverbindung. Deine GOG-Bibliothek wird gelesen, sobald du wieder online bist.
+1663|GOG wird gefragt …
+1664|Bibliothek wird gelesen: {1} von {2}
+1665|Die Bibliothek von GOG konnte nicht gelesen werden
+1666|GOG hat die Anmeldung nicht akzeptiert. Versuche es erneut.
+1667|Die Bibliothek konnte nicht gelesen werden: {1}
+1668|Keine Internetverbindung. Deine Stores werden gelesen, sobald du wieder online bist.
+1669|Deine Bibliotheken von Steam, GOG und Epic werden gelesen …
+1670|Ein Wine-Container wird eingerichtet …
+1671|Spiel wird hinzugefügt …
+1672|Das Spiel konnte nicht hinzugefügt werden
+1673|Für {1} konnten keine Bilder geladen werden
+1674|Dieses Bild konnte nicht geladen werden
+1675|Online-Bilder sind in den Einstellungen ausgeschaltet
+1676|Die Suche nach Covern braucht Internet
+1677|Jedes Spiel hat sein Cover
+1678|Cover gefunden
+1679|Cover für alle {1} Spiele gefunden
+1680|Cover für {1} von {2} Spielen gefunden. Wähle die übrigen von Hand auf der Spielseite
+1683|Diese Datei ist kein Bild
+1684|Wird gelöscht …
+1685|Ein Spiel scheint noch zu laufen, daher sind seine Spielstände noch nicht synchronisiert
+1686|{1}: Spielstände gesichert
+1687|{1}: Die Spielstände konnten nicht gesichert werden. {2}
+1688|{1}: Spielstände wurden auf beiden Seiten geändert. Wähle unter „Cloud-Spielstände“.
+1691|{1}: Die Spielstände konnten nicht an {2} gesendet werden. {3}
+1692|Spiel wird verschoben …
+1693|Beende zuerst das laufende Spiel
+1694|Die Dateien eines Spiels werden verschoben. Spiele, wenn das fertig ist.
+1695|Steam wird vorbereitet …
+1696|Container wird kopiert …
+1697|Container wird gelöscht …
+1698|Die Systemdateien wurden neu installiert
+1699|Die Systemdateien sind aktuell
+1700|Ein Spiel läuft. Beende es und wechsle dann.
+1701|Die Dateien des Containers konnten nicht aktualisiert werden, daher bleibt er auf dem älteren Build
+1702|Wechsel auf {2}: bei {1} Containern geklappt; {3} konnten nicht aktualisiert werden und bleiben auf dem älteren Build
+1704|. Der ältere Build wird entfernt: {1} freigegeben
+1705|Es konnte nicht rückgängig gemacht werden
+1706|{1} ist wieder auf {2}
+1707|Der Download braucht es.
+1708|{1} wird geladen ({2} von {3})
+1709|Aktualisiert 
+1711|Diese Version von Orion weiß nicht, wo sie suchen soll
+1712|Es wird nach einem neueren Orion gesucht …
+1713|Orion ist aktuell
+1715|Erlaube Orion, Updates zu installieren, und versuche es dann erneut
+1716|Wird geladen {1} %
+1717|Wird installiert …
+1718|Warten auf deine Bestätigung der Installation
+1719|Wähle zuerst ein Wine oder Proton
+1720|Dieses Spiel ist nicht mehr in Orion
+1721|Nach {1} geschrieben
+1722|Cache wird geleert …
+1723|Keine Internetverbindung. {1}
+1724|Ein Spiel hat ein Update
+1725|{1} Spiele haben Updates
+1728|Das Update startet, sobald du wieder online bist
+1729|{1} wird hinzugefügt …
+1730|Wird entfernt …
+1731|Die Voreinstellung wurde hinzugefügt
+1732|Das Layout konnte nicht gespeichert werden
+1734|Der Download von {1} wird fortgesetzt
+1735|{1} Downloads werden fortgesetzt
+1736|Wieder online
+1737|Dunkel
+1738|Glas
+1739|Grundlagen
+1740|Braucht DXVK {1} oder neuer
+1741|Deckkraft
+1742|Tabs
+1743|Automatisch ({1})
+1744|Container {1}
+1745|Neu: {1}
+1746|Verwenden
+1747|Nutzt {1}
+1748|Orion richtet beim ersten Mal einen ein
+1749|Neuer Container …
+1750|Eine eigene Wine-Umgebung für Spiele, die ihre eigene brauchen
+1751|Das Spiel finden
+1752|Spielname
+1753|Die Suche in den Stores braucht Internet.
+1754|Nichts gefunden. Prüfe die Schreibweise.
+1755|YouTube-Link einfügen
+1756|Verwenden
+1757|Ein Video auf diesem Handy
+1758|Orions Wahl aus dem Store
+1759|Kein Trailer
+1760|Die Videos der Stores brauchen Internet. Ein Video auf diesem Handy funktioniert ohne.
+1761|Der Store listet keine Videos oder war nicht erreichbar.
+1762|Ordner wählen
+1763|Diesen Ordner verwenden
+1764|In diesem Ordner gibt es keine Ordner.
+1765|Einstellungen dieses Spiels vergessen?
+1766|Vergessen
+1767|{1} geht zurück auf das, was sein Container hat. Eigene Auflösung, Direct3D und andere Werte gehen verloren.
+1768|DXML braucht den Wrapper von Orion
+1769|Dieses Spiel nutzt den {1}-Wrapper. DXML läuft nur auf dem eigenen Wrapper von Orion mit eingeschaltetem Passthrough und kann daher jetzt nicht gewählt werden.
+1770|Um DXML zu nutzen, wähle zuerst unter Treiber > Wrapper den Wrapper von Orion.
+1771|DXML ist in einem frühen Stadium
+1772|DXML verwenden
+1773|DXML ist in einem sehr frühen Stadium und noch nicht fertig. Rechne mit Fehlern, Darstellungsfehlern, Abstürzen und fehlenden Funktionen.
+1774|Es lässt sich nicht mit DXVK vergleichen, hinter dem Jahre an Optimierungen und Spielkorrekturen stehen. Für die beste Kompatibilität und Stabilität nutze DXVK + VKD3D.
+1775|DXML ist nur für Mali-GPUs und erzwingt den System-Treiber mit eingeschaltetem Passthrough (kein VKD3D-Proton).
+1776|Mache eine Kopie, um diese zu ändern
+1777|Für neue Container verwenden
+1778|Voreinstellung importieren
+1779|Deine
+1780|Neue Container starten hiermit
+1781|Neue Voreinstellung
+1782|Beginnt als Kopie der Voreinstellung, die neue Container bekommen
+1783|Meine Voreinstellung
+1784|Der nächste Bericht
+1789|Beim Beheben von Abstürzen helfen?
+1790|Nein, danke
+1791|Berichte senden
+1792|Orion oder ein Spiel wurde gerade unerwartet beendet. Darf Orion einen kleinen Absturzbericht an die Entwickler senden, jetzt und wenn es wieder passiert?
+1793|Du kannst das in den Einstellungen unter „Datenschutz und Sicherheit“ ändern und den Bericht dort lesen, bevor er gesendet wird.
+1794|Absturzberichte
+1795|Absturzberichte senden
+1796|Nur nachdem etwas unerwartet beendet wurde
+1797|Protokolle dieses Laufs beifügen
+1798|Die letzten Zeilen, die ein Spiel und Orion ausgegeben haben. Ohne sie enthält ein Bericht nur die Ablaufverfolgung und die Versionen
+1801|Es wurde nichts gesendet
+1802|Wartende löschen
+1803|Jetzt senden
+1804|Wird gestoppt …
+1805|Du kannst das schließen. Der Download läuft weiter, und Orion sagt dir Bescheid, wenn er fertig ist.
+1806|Überprüfen
+1807|Warten
+1808|{1} neu installieren
+1809|{1} hinzufügen
+1810|Orion lädt jede Laufzeit vom Server ihrer Hersteller, prüft sie und installiert sie in diesem Container mit einer kurzen Sitzung, die sich von selbst beendet.
+1811|Hinzugefügt, und alle Dateien sind da
+1812|Nicht vollständig: {1}
+1813|Hinzugefügt. {1}
+1814|Der letzte Versuch endete mit Code {1}. {2}
+1815|Wird neu installiert
+1816|Laufzeiten hinzufügen
+1817|Visual C++, PhysX, OpenAL, Wine Mono und Wine Gecko, von den Servern der Hersteller
+1818|{1} gesichert
+1819|{1} im Speicher von Orion und im Handy-Speicher
+1820|{1} im Speicher von Orion. Die zweite Kopie im Handy-Speicher wurde nicht erstellt: {2}
+1821|{1} im Speicher von Orion
+1822|Eine Sicherung von {1} wurde importiert. Tippe unten darauf, um sie zurückzuspielen.
+1823|Die Sicherung wurde in die gewählte Datei gespeichert
+1824|Wird wiederhergestellt …
+1825|{1} dorthin zurückgelegt, woher sie stammen
+1826|Sicherung gelöscht
+1827|Wird gespeichert …
+1828|Dieses Spiel ist nicht mehr in der Bibliothek.
+1829|Das hat nicht geklappt.
+1830|Windows-Benutzer
+1831|Spielordner
+1832|Laufwerk C:
+1833|Spielstand-Ordner von Steam
+1834|Wo Sicherungen aufbewahrt werden
+1835|Speicher von Orion und Handy-Speicher
+1836|Nur Speicher von Orion
+1837|Speicher von Orion und ein Ordner deiner Wahl
+1838|Empfohlen. Die zweite Kopie unter Orion › Spielstand-Sicherungen auf dem Handy bleibt erhalten, wenn Orion entfernt wird
+1839|Sicherungen gehen verloren, wenn Orion entfernt wird
+1840|Die zweite Kopie kommt in einen Ordner deiner Wahl; du kannst sie kopieren oder synchronisieren
+1842|Was gesichert wird
+1843|Zu viel für eine Spielstand-Sicherung
+1844|Im Moment nichts da
+1845|{1} nicht mehr sichern
+1846|Dateien, die das Spiel gerade geschrieben hat: Tippe eine an, um sie zu sichern
+1847|Das sichern
+1848|So funktioniert es:\n1. Spiele und speichere einmal. Orion listet hier die Dateien auf, die es geschrieben hat.\n2. Tippe daneben auf + und dann auf Jetzt sichern.\n3. Neues Handy oder Orion neu installiert? Nutze Sicherung importieren und tippe dann auf die Sicherung, um sie zurückzuspielen.
+1849|Seit dem letzten Start wurde nichts Neues gesehen. Tippe auf Auswählen, was gesichert wird, und wähle die Spielstand-Ordner des Spiels, oder spiele, speichere und komme zurück. Hast du schon eine Sicherungsdatei? Importiere sie.
+1850|Optionen
+1851|Nach dem Spielen sichern
+1852|Eine Kopie nach jedem Spiel, das diese Orte verändert hat; die letzten 10 bleiben
+1853|Sicherungen aufbewahren in
+1854|Nur Orion
+1855|Orion und ein Ordner
+1856|Orion und Handy
+1857|Sicherungen gehen verloren, wenn Orion entfernt wird. Tippe, um eine zweite Kopie auch im Handy-Speicher zu behalten
+1858|Tippe, um Orion den Handy-Speicher für die zweite Kopie zu erlauben
+1859|Eine zweite Kopie liegt in {1}
+1860|Jetzt sichern
+1861|Sicherung importieren
+1862|Auswählen, was gesichert wird
+1863|Noch keine Sicherung
+1864|Wähle die Ordner, in denen dieses Spiel seine Spielstände ablegt, oder importiere eine Sicherung, die du früher gemacht hast
+1865|1 Ort wird kopiert
+1866|{1} Orte werden kopiert
+1867|Gerade eben gesichert
+1868|Letzte Sicherung {1}
+1869|Beim Wiederherstellen kommen diese Dateien dorthin zurück, woher sie stammen, über die jetzt vorhandenen. Was jetzt dort ist, wird zuvor gesichert.
+1870|Kopie als Datei speichern
+1871|Um sie anderswo aufzubewahren oder auf ein anderes Handy mitzunehmen; Importieren legt sie zurück
+1872|Neuere Dateien entfernen
+1873|Die Ordner sind danach genau wie zuvor
+1874|Seither hinzugekommene Dateien bleiben, wo sie sind
+1875|Windows
+1876|Spiel
+1877|Ordner und Dateien
+1878|Auch den Handy-Speicher zeigen
+1879|Dieser Ordner ist leer.
+1880|Hake die Kreise an; tippe auf den Namen eines Ordners, um ihn zu öffnen
+1881|Wird gesichert …
+1882|{1} · {2} GHz
+1883|Kern {1}
+1884|Verborgene Vulkan-Erweiterungen
+1885|Für ein Spiel, das über eine stolpert
+1886|Keine verbergen
+1887|Der Treiber listet keine Erweiterungen auf.
+1888|Wie im Container
+1889|Ein Jahr Parallaxe, 40.000-fach vergrößert
+1891|unter dem Horizont
+1892|Beteigeuze
+1893|Rigel
+1894|Bellatrix
+1895|Mintaka
+1896|Alnilam
+1897|Alnitak
+1898|Saiph
+1899|Meissa
+1912|Aldebaran
+1913|Sirius
+1914|Keine Internetverbindung. Deine Steam-Bibliothek wird gelesen, sobald du wieder online bist.
+1915|Auf diesem Handy gefunden: 
+1916|Die Bibliothek von Steam konnte nicht gelesen werden
+1917|Keine Internetverbindung. Verbinde das Handy und versuche es erneut.
+1918|Die Anmeldung wurde nicht abgeschlossen. Versuche es erneut.
+1919|Zusatzinhalte {1}
+1920|Deine Spiele
+1921|Sie sind mit all deinen anderen Spielen in der Bibliothek. Tippe, um sie zu sehen.
+1922|Konto
+1923|Abmelden. Installierte Spiele bleiben auf dem Handy.
+1924|Bibliothek erneut lesen
+1925|Findet, was du seither gekauft hast
+2049|{1}° hoch im Norden
+2050|{1}° hoch im Nordosten
+2051|{1}° hoch im Osten
+2052|{1}° hoch im Südosten
+2053|{1}° hoch im Süden
+2054|{1}° hoch im Südwesten
+2055|{1}° hoch im Westen
+2056|{1}° hoch im Nordwesten
+2057|{1} warten auf den Versand
+2058|{1} warten auf deine Antwort
+2059|Auf diesem Handy gefunden: {1}
+1926|Verborgener Erfolg
+1927|Dieser Store hat keine Erfolge, die Orion lesen kann.
+1928|{1} konnte nicht gefragt werden.
+1929|{1} wird gefragt …
+1930|So hat das Handy es zuletzt von {1} gelesen.
+1931|Dieses Spiel hat keine {1}-Erfolge.
+1932|Details
+1933|{1} im Besitz oder angeboten
+1934|Wähle es beim Download oder füge es später hinzu
+1935|Versionen
+1936|Wähle im Download-Dialog eine aus
+1937|Wähle vor dem Download, wohin es kommt, und die Optionen
+1938|Installiere zuerst das Spiel und füge es dann von hier hinzu
+1939|Wähle vor dem Download, wohin es kommt
+1940|Nach der Installation bekommt diese Seite alles, was ein installiertes Spiel hat: Spielen, Einstellungen für dieses Spiel, Spielstände und mehr.
+1941|{1}. Aktualisiere, wenn du wieder online bist.
+1944|Dateien prüfen und reparieren
+1945|Läuft gerade
+1946|Gleicht jede Datei mit der Liste des Stores ab und lädt nur Geändertes oder Beschädigtes
+1947|Versionscode {1} · Kanal {2}
+1948|Nach Updates suchen
+1949|Neu in {1}
+1950|Systemdateien
+1951|Noch nichts geladen
+1952|Sie kommen beim ersten Start
+1953|Eine neuere Version
+1954|Systemdateien aktualisieren
+1956|Aktuell
+1957|Systemdateien selbst aktualisieren
+1958|Sonst fragt Orion zuerst. Große warten auf WLAN.
+1959|Rückgängig für {1}
+1960|Zurück von {1} auf {2}
+1961|{1} verwenden
+1963|Pakete
+1964|Wine, DXML, DXVK, Box64 und der Rest
+1965|Alles aktuell
+1966|Versionscode {1}
+1967|Aus anderen Quellen
+1968|Hier werden nur Pakete verfolgt, die von Orion kamen. Eines aus einer anderen Quelle wird unter Komponenten aktualisiert.
+1969|{1} verwenden?
+1970|Wechseln
+1973|Bleibt, wie es ist: deine Spielstände und Benutzerordner, installierte Spiele, Registry, Laufwerksverknüpfungen und Einstellungen sowie jeder von dir hinzugefügte Spielordner.
+1974|Ändert sich: Die Windows-Dateien und Bibliotheken des neuen Builds ersetzen die Systemdateien des Containers, und beim nächsten Start werden Grafik-Wrapper und Windows-Komponenten neu eingerichtet. Orion behält eine Kopie der früheren Registry. Ein so aktualisierter Container startet auf dem älteren Build eventuell nicht mehr gut, teste also ein Spiel, bevor du dich darauf verlässt.
+1975|Du kannst das danach von hier aus rückgängig machen: Die Registry und die älteren Dateien werden zurückgelegt.
+1976|Auch den älteren Build entfernen
+1977|Gibt {1} frei. Danach gibt es keinen Weg zurück.
+1978|Behält ihn, um zurückzugehen
+1979|Zurück zu {1}?
+1980|Behalten
+1981|Zurückgehen
+1985|Spiele, Spielstände und Einstellungen bleiben, wie sie sind.
+1987|Spiele, Spielstände und Einstellungen bleiben, wie sie sind. Der ältere Build bleibt installiert; wähle ihn in der Einrichtung des Containers erneut, um zurückzugehen.
+1991|Das Spiel ist deinstalliert: Seine Dateien werden vom Handy gelöscht, und es kehrt zu deinen {1}-Spielen zurück, bereit zum erneuten Download. Spielstände in Containern bleiben.
+1995|{1} von einem entfernten Spiel behalten
+1996|{1} von {2} auf dem Handy
+1997|Gib den Code ein, der an {1} gesendet wurde.
+1998|Enthält {1}.
+2000|Zurück zu {1}
+2001|{1} konnte nicht verschoben werden: {2}
+2002|{1} heruntergeladen. Öffne Orion zum Installieren.
+2003|Version {1}. {2}
+2004|Steam hat die Anmeldung abgelehnt{1}.
+2007|Nach {1} verschieben?
+2011|Das Update hat nicht funktioniert: {1}
+2012|Es konnte nicht nachgesehen werden: {1}
+2013|{1} hat ein Update
+2014|Auf {1} gibt es einen neueren Build. Tippe zum Aktualisieren.
+2015|{1} zu aktualisieren, {2}
+2016|{1} · {2}. Darin gespeicherte Spielstände gehen ebenfalls verloren.
+2017|{1}, {2}. Sie können Dateinamen zeigen; sieh nach, bevor du eine teilst.
+2018|Aus dem Orion-Ordner gelöscht: {1}. Spiele und Spielstände bleiben unberührt.
+2019|1 Protokolldatei
+2020|{1} Protokolldateien
+2021|1 Container
+2022|{1} Container
+2023|{1} Spiele
+2024|Der Container {1} läuft darauf. Gib ihm zuerst unter Container ein anderes Wine und entferne dann dieses.
+2025|{1} Container ({2}) laufen darauf. Gib ihnen zuerst unter Container ein anderes Wine und entferne dann dieses.
+2026|{1} · {2} · {3} dort frei
+2027|{1} Dateien
+2028|Für dieses Spiel wurde kein Cover gefunden. Wähle eines von Hand auf der Spielseite
+2029|Für diese {1} Spiele wurden keine Cover gefunden. Wähle sie von Hand auf den Spielseiten
+2030|{1}: {2} an {3} gesendet
+2031|1 Spielstand
+2032|{1} Spielstände
+2033|1 Container nutzt jetzt {1}
+2034|{1} Container nutzen jetzt {2}
+2035|{1} ist auf einem älteren Build. Spiele und Spielstände bleiben.
+2036|{1} sind auf einem älteren Build. Spiele und Spielstände bleiben.
+2037|{1}, die Form dieses Bildschirms
+2060|{1} laufen auf dem neueren Build.
+2061|Der Container {1} geht von {2} auf {3} zurück, mit der Registry, die er vorher hatte.
+2062|Der Container {1} geht von {2} auf {3} zurück, beim nächsten Start eingespielt.
+2063|{1} laufen auf dem neueren Build, beim nächsten Start eingespielt.
+2064|1 Minute
+2065|{1} Minuten
+2066|1 Stunde
+2067|{1} Stunden
+2068|1 Tag
+2069|{1} Tagen
+2070|Zuletzt gespielt: {1} · insgesamt {2}
+2071|{1} Min.
+2072|vor {1}
+2073|{1} gespielt
+2076|Warten auf die Bilder des Spiels
+2078|Diese Sitzung
+2082|{1}-Voreinstellungen
+2083|Orion-Ordner
+2084|Wohin Exporte und Protokolle geschrieben werden
+2085|Übliche Kanäle
+2087|Geprüft
+2091|Nur für Orion sichtbar und wird mit ihm entfernt
+2092|Aussehen des DXML-HUD
+2093|Shader im Hintergrund kompilieren
+2094|Weniger Ruckeln; Dinge erscheinen evtl. einen Moment später
+2095|Kompilierte Shader behalten
+2096|Feature-Level
+2097|Konvertierte Texturen im Speicher behalten
+2098|Einfarbige Flächen kleiner speichern
+2099|DXVK und VKD3D-Proton
+2100|Wine-Farben
+2101|Eine Farbe
+2102|Bild auswählen
+2103|Epic führt dieses Spiel für dein Konto nicht auf.
+2104|Epics Antwort zu diesem Spiel entsprach nicht Orions Erwartung.
+2105|kein Platz, um sich die Spielstände zu merken
+2106|Epics Konto- oder Spielname sieht falsch aus.
+2107|Diese Spielstände sind größer, als Orion verarbeitet ({1} MB).
+2108|Epic hat keine Adresse für einen Teil des Spielstands geliefert.
+2109|Ein Teil des Spielstands von Epic war beschädigt.
+2110|Der Spielstand von Epic entsprach nicht Orions Erwartung.
+2111|„{1}“ von Epic war beschädigt.
+2112|kein Platz für den Spielstand
+2113|{1} konnte nicht geschrieben werden
+2114|kein Platz für eine Kopie der Cloud
+2115|{1} ist zu groß für eine Spielstanddatei
+2116|Diese Spielstände sind größer, als Orion sendet ({1} MB).
+2117|Epic hat keinen Ort angegeben, an den der Spielstand gesendet wird.
+2118|Nur Epics Cloud
+2119|keine Adresse, an die Orion sendet
+2120|Epics Cloud-Spielstände konnten nicht geprüft werden: {1}. Um trotzdem zu spielen, schalte die automatische Synchronisierung unter „Cloud-Spielstände“ aus.
+2121|Epic speichert keine Cloud-Spielstände für dieses Spiel.
+2122|Orion weiß nicht, wo dieses Spiel seine Spielstände auf dem Telefon ablegt.
+2123|Ein Teil von Epic war keine Chunk-Datei
+2124|Ein Teil von Epic hat ein neueres Format
+2125|Ein Teil von Epic hatte einen fehlerhaften Header
+2126|Die Dateien dieses Spiels sind von Epic verschlüsselt (Vorab-Download). Orion kann sie nicht lesen.
+2127|Ein Teil von Epic hatte die falsche Größe
+2128|Ein Teil von Epic wurde größer entpackt, als er sollte
+2129|Ein Teil von Epic wurde auf die falsche Größe entpackt
+2130|Epics Antwort zum Download dieses Spiels entsprach nicht Orions Erwartung.
+2131|Epic bietet dieses Spiel derzeit nicht als Windows-Download an.
+2132|Nicht genug Platz: Das Spiel braucht {1}, frei sind {2}.
+2133|Epic nennt kein Programm für dieses Spiel. Sein Ordner ist {1}: Füge das Programm von dort hinzu.
+2134|Das Programm des Spiels ({1}) ist nicht unter seinen Dateien.
+2135|Eine heruntergeladene Datei stimmte nicht mit Epics Prüfsumme überein: {1}
+2136|{1} konnte nicht abgelegt werden
+2137|Ein Teil des Spiels hat einen Namen, den Orion nicht herunterlädt
+2138|Ein heruntergeladener Teil stimmte nicht mit Epics Prüfsumme überein
+2139|Ein Teil des Spiels konnte nicht geladen werden
+2140|Epics Dateiliste enthält einen Pfad, den Orion nicht schreibt: {1}
+2141|Epics Dateiliste nennt eine Datei doppelt: {1}
+2142|Epics Bibliothek entsprach nicht Orions Erwartung
+2143|Dieser Build des Spiels ist von Epic verschlüsselt (Vorab-Download). Orion kann ihn nicht lesen.
+2144|Epic beschreibt dieses Spiel in einem neueren Format, als diese Orion-Version liest.
+2145|Epics Antwort entsprach nicht Orions Erwartung
+2146|Epics Antwort ist größer als erwartet
+2147|Melde dich erneut bei Epic an.
+2148|Die Antwort von GOG ist größer als erwartet
+2149|Nur GOGs Erfolge
+2150|Nur GOGs Cloud
+2151|GOGs Cloud-Spielstände konnten nicht geprüft werden: {1}. Um trotzdem zu spielen, schalte die automatische Synchronisierung unter „Cloud-Spielstände“ aus.
+2152|GOG speichert keine Cloud-Spielstände für dieses Spiel.
+2153|GOGs Dateiliste entsprach nicht Orions Erwartung.
+2154|Der Download dieses Spiels nutzt einen Teil, den Orion noch nicht lesen kann.
+2155|Eine Datei in diesem Download hat einen Namen, den Orion nicht schreibt.
+2156|GOGs Download-Link entsprach nicht Orions Erwartung.
+2157|GOGs Liste der Builds entsprach nicht Orions Erwartung.
+2158|GOGs Build-Eintrag entsprach nicht Orions Erwartung.
+2159|GOGs Liste dessen, was das Konto besitzt, entsprach nicht Orions Erwartung.
+2160|GOGs Build-Manifest entsprach nicht Orions Erwartung.
+2161|Die Dateien des Spiels nennen kein Programm zum Starten. Sein Ordner ist {1}: Füge das Programm von dort hinzu.
+2162|GOG gibt diesem Spiel keine Cloud-Kennung, daher hat es keine Cloud-Spielstände oder Erfolge.
+2163|Eine heruntergeladene Datei stimmte nicht mit GOGs Prüfsumme überein: {1}
+2164|Ein heruntergeladener Teil stimmte nicht mit GOGs Prüfsumme überein
+2165|Ein entpackter Teil stimmte nicht mit GOGs Prüfsumme überein
+2166|Ein Teil wurde auf die falsche Größe entpackt
+2167|GOGs Liste entsprach nicht Orions Erwartung
+2168|GOGs Antwort entsprach nicht Orions Erwartung
+2169|Melde dich erneut bei GOG an.
+2170|Das Update wurde nicht heruntergeladen
+2171|In den Orion-Ordner kann nicht geschrieben werden. Erlaube Orion in den Einstellungen, Dateien zu verwalten.
+2172|Dieses Backup stammt von einem neueren Orion
+2173|Das Backup enthält einen Namen, den Orion nicht verwendet
+2174|Das Backup enthält zu viele Dateien
+2175|Das Backup ist größer, als Orion erwartet
+2176|Das ist kein Orion-Backup
+2177|kein Laufwerksbuchstabe frei
+2178|Nicht genug freier Speicherplatz
+2179|Der Server ist ausgelastet
+2180|Der Download musste neu beginnen
+2181|Der Server antwortete: {1}
+2182|Das ist nicht die Datei, die Orion erwartet hat
+2183|Die Datei ist größer, als sie sein sollte
+2184|Die Datei ist weit größer, als sie sein sollte
+2185|Der Download wurde vorzeitig abgebrochen
+2186|Das ist nicht die Datei, die Orion erwartet hat, daher wurde sie nicht verwendet
+2187|Die Datei konnte nicht gespeichert werden
+2188|Der Server hat Orion zu einer unsicheren Adresse geschickt
+2189|Der Server hat keine Adresse genannt
+2190|Der Server hat Orion im Kreis geschickt
+2191|Keine Adresse zum Herunterladen
+2192|Das Spiel ist nicht mehr in der Bibliothek
+2193|Das Spiel hat sich inzwischen geändert
+2194|Nicht genug Platz
+2195|Orion kann nicht nach {1} schreiben
+2196|Die Kopie konnte nicht abgelegt werden
+2197|Das Programm ist nicht angekommen
+2198|Der alte Ort des Spiels konnte nicht beiseitegelegt werden
+2199|{1} ist schon da
+2200|Der Link {1} kann nicht auf externen Speicher kopiert werden
+2201|{1} wurde nicht vollständig kopiert
+2202|Das Programm liegt in einem Ordner, den Android verwaltet.
+2203|Die Datei hat keinen Namen
+2204|Wähle zuerst ein Wine oder Proton. Öffne „Komponenten“, um eines hinzuzufügen.
+2205|Dieser Container existiert nicht mehr
+2206|Der Container konnte nicht erstellt werden
+2207|Die Verknüpfung des Spiels konnte nicht neu geschrieben werden
+2208|Die Verknüpfung des Spiels konnte nicht gespeichert werden
+2209|In Laufwerk C des anderen Containers kann nicht geschrieben werden
+2210|Die Dateien des Spiels konnten nicht mitgenommen werden
+2211|Die Liste der Layouts konnte nicht gelesen werden
+2212|Dieses Layout ist weg
+2213|Das Layout konnte nicht nach {1} geschrieben werden
+2214|Die Datei kann nicht gelesen werden
+2215|Das ist kein Touch-Layout
+2216|ungültige Spiel-ID
+2217|Die Download-Liste ist mit einem Schlüssel signiert, den dieser Orion nicht kennt
+2218|Die Download-Liste ist nicht korrekt signiert und wurde daher nicht verwendet
+2219|Die Download-Liste konnte nicht gelesen werden
+2220|Die Download-Liste hat ein Format, das dieser Orion nicht versteht
+2221|Die Download-Liste ist älter als eine bereits gesehene und wurde daher nicht verwendet
+2222|Die Download-Liste ist veraltet
+2223|Diese Orion-Version weiß nicht, wo sie herunterladen soll
+2224|Die Download-Liste konnte nicht gespeichert werden
+2225|{1} muss heruntergeladen werden, bevor dieses Spiel starten kann, und das Telefon hat keine Internetverbindung. Verbinde dich mit dem Internet und versuche es erneut, oder wähle in den Einstellungen des Spiels eine andere Version.
+2226|{1} ist noch nicht auf diesem Telefon und konnte nicht heruntergeladen werden: {2}
+2227|Dieser Startbildschirm nimmt keine Verknüpfungen an
+2228|Der Ordner {1} konnte nicht erstellt werden
+2229|Kein Platz zum Arbeiten
+2230|für NTSync gemacht, das dieses Telefon nicht hat
+2231|Keine https-Adresse
+2232|Dieses Wine kommt ohne den Windows-Ordner, aus dem ein Container erstellt wird
+2233|{1} wurde mit diesem Wine erstellt und bleibt daher
+2234|Das ist kein Treiberpaket, oder der Treiber ist bereits installiert
+2235|Das ist keine {1}-Voreinstellung
+2237|Der Download wurde vorzeitig beendet
+2238|{1} ist nicht die Datei, die Orion erwartet hat, daher wurde sie nicht verwendet
+2239|{1} ist nicht in {2}
+2240|Eine halb geschriebene Datei ist kürzer, als ihre Notiz sagt
+2241|Kein Platz mehr
+2242|Schreibgeschütztes Dateisystem
+2243|Orion konnte nicht finden, was es herunterladen muss
+2244|Die Systemdateien online sind nicht für diese Orion-Version. Aktualisiere Orion und versuche es dann erneut
+2245|Orion braucht etwa {1} freien Speicher auf dem Telefon
+2246|Eine heruntergeladene Datei hat die Prüfung nicht bestanden. Versuche es erneut
+2247|Die Systemdateien konnten nicht entpackt werden. Prüfe, ob auf dem Telefon einige Gigabyte frei sind
+2248|Der {1}-Wrapper ist nicht auf diesem Telefon
+2249|{1} ist nicht in der Datei des {2}-Wrappers
+2250|Der {1}-Wrapper konnte nicht abgelegt werden
+2251|Dieses Backup kann nicht gelesen werden.
+2252|Orion weiß nicht, wohin {1} jetzt gehört.
+2253|Dieses Backup nennt eine Datei außerhalb seines Ordners.
+2254|{1} kann nicht erstellt werden.
+2255|{1} enthält zu viel für ein Spielstand-Backup. Wähle die Ordner, in denen die Spielstände liegen.
+2256|An keinem der gewählten Orte liegt eine Datei.
+2257|Es gibt keinen Ort für das Backup.
+2258|Der Backup-Ordner kann nicht erstellt werden.
+2259|Das Backup konnte nicht abgelegt werden.
+2260|Wähle zuerst, was gesichert werden soll.
+2261|Der Ordner {1} kann nicht erstellt werden.
+2262|Die Kopie kann nicht abgeschlossen werden.
+2263|Diese Datei ist zu groß für ein Spielstand-Backup.
+2264|Diese Datei ist kein von Orion erstelltes Spielstand-Backup.
+2265|Das Backup konnte nicht hinzugefügt werden.
+2266|Das Backup konnte nicht gelöscht werden.
+2267|Die Anfrage konnte nicht übergeben werden
+2268|kein Platz für die Erfolge
+2269|ein Download von Valve hat die Prüfung nicht bestanden
+2270|Valves Paket ist kein Zip
+2271|unerwartete Datei in Valves Paket
+2272|Valves Paket ist größer als erwartet
+2273|Valves Paket enthielt keine Dateien
+2274|Valves Client-Dateien sind noch nicht installiert
+2275|der Dock konnte nicht in den Container gelegt werden
+2276|ein alter Steam-Link konnte nicht ersetzt werden
+2277|kein Platz, um Valves Client zu entpacken
+2278|Valves Client hat die Prüfung nicht bestanden
+2279|{1} konnte nicht geschrieben werden
+2280|Valves Server antwortete: {1}
+2281|Valves Datei ist größer als erwartet
+2282|kein Platz für den Eintrag des Clients
+2283|Steam hält {1} verschlüsselt; Orion kann es nicht abrufen
+2284|Steam hat keine sichere Adresse für {1} geliefert
+2285|Steams Dateiserver antwortete: {1}
+2286|{1} kam nicht so an, wie Steam es beschrieben hat
+2287|Eine Cloud-Datei ist zu groß
+2288|Von Steam kam ein leeres Archiv
+2289|Steam will {1} verschlüsselt; Orion kann es nicht senden
+2290|Steam hat {1} nicht akzeptiert
+2291|Melde dich zuerst bei Steam an.
+2292|Orion hat keine Informationen zu diesem Spiel. Öffne einmal die Steam-Seite.
+2293|Steam hat nicht rechtzeitig geantwortet
+2294|nicht lesbare App-Informationen
+2295|dieser Kontoname kann nicht übergeben werden
+2296|Steam bietet diese Version nicht mehr an
+2297|Steam listet in dieser Version nichts zum Herunterladen für Windows auf
+2298|Nicht genug Platz: Etwa {1} müssen frei sein
+2299|{1} konnte nicht ersetzt werden
+2300|der Ordner des Spiels konnte nicht erstellt werden
+2301|Steam hat keine Dateien dieses Spiels geliefert. Gehört es zu diesem Konto?
+2302|Steam hat die Dateiliste des Depots {1} nicht herausgegeben
+2303|die Dateiliste des Depots {1} hat zu lange gedauert
+2304|Die Liste der Dateien des Spiels konnte nicht von Steam gelesen werden.
+2305|Dem Telefon ist der Platz ausgegangen. Gib etwas frei und setze fort.
+2306|{1} konnte nicht geschrieben werden: {2}
+2307|ein Teil hat zu lange gedauert
+2308|Steams Server haben einen Teil des Spiels nicht geliefert.
+2309|Steam hat keinen Download-Server genannt.
+2310|Der Speicher, auf dem dieses Spiel liegt, ist nicht da
+2311|der Spieleordner konnte nicht erstellt werden
+2312|der Installationseintrag konnte nicht geschrieben werden
+2313|Steam hat keine Informationen zu diesem Spiel geliefert
+2314|Steams Informationen zu diesem Spiel konnten nicht gelesen werden
+2315|Melde dich zuerst auf der Steam-Seite bei Steam an.
+2316|Die Steam-Anmeldung ist abgelaufen. Melde dich auf der Steam-Seite erneut an.
+2317|Dieses Spiel ist nicht vollständig installiert. Installiere es von der Steam-Seite.
+2318|Steams Cloud-Spielstände konnten nicht geprüft werden: {1}. Um trotzdem zu spielen, schalte die automatische Synchronisierung unter „Cloud-Spielstände“ aus.
+2319|Die Verbindung zu Steam wurde unterbrochen
+2320|Steam war nicht erreichbar. Prüfe das Netzwerk und versuche es erneut.
+2321|Steam war nicht erreichbar. Prüfe das Netzwerk.
+2322|Steam akzeptiert die gespeicherte Anmeldung nicht mehr. Melde dich erneut an.
+2323|Steam hat die Anmeldung nicht angenommen ({1})
+2324|Steam hat nicht geantwortet
+2325|Die Anmeldung ist abgelaufen. Melde dich erneut an.
+2326|Steam hat keine Möglichkeit geboten, diese Anmeldung zu bestätigen.
+2327|Steam verlangt eine Bestätigung, die Orion nicht hat. Melde dich stattdessen mit einem Code an.
+2328|Steams Antwort enthielt kein Konto
+2329|Steam hat nicht gesagt, wer angemeldet ist
+2330|Steam hat die Erfolge dieses Spiels nicht geliefert ({1}).
+2331|Steam hat die Cloud nicht aufgelistet ({1}).
+2332|Erneut prüfen
+2333|Vergleich mit der Cloud von {1}…
+2334|Soundfont wird hinzugefügt…
+2335|Paket wird gelesen…
+2336|Treiber wird hinzugefügt…
+2337|Letzter Bericht gesendet {1}
+2338|Importieren…
+2339|Diese Datei konnte nicht geöffnet werden.
+2340|Datei wird gespeichert…
+2341|Diese Datei konnte nicht geschrieben werden.
+2342|Telefonspeicher › 
+2343|Orion-Speicher › 
+2344|Geprüft {1}
+2345|Spiel {1} FPS  →  angezeigt {2} FPS  ({3}×, {4} ms pro Bild)
+2346|Spiel {1} FPS: keine Generierung (zu langsam, zu schnell oder pausiert)
+2347|Spiel {1} FPS: eine Weile pausiert, die GPU ist für generierte Bilder in diesem Tempo zu ausgelastet. Es versucht es von selbst erneut; „Einstellung erzwingen“ hält es eingeschaltet
+2348|Durchschnittlich {1} W
+2349|Epic verlangt zuerst einen Schritt auf epicgames.com ({1}). Erledige das in einem Browser und melde dich dann hier an.
+2350|Epic verlangt zuerst einen Schritt auf epicgames.com ({1}). Schließe das in deinem Browser ab und füge dann den neuen Code ein.
+2352|{1} Std.
+2353|{1} Prozesse
+2354|{1} Sicherungen
+2355|{1} neu
+2356|{1} im Besitz
+2360|{1} von {2}
+2361|Taste {1}
+2362|{1} Belegungen
+2363|{1} Bedienelemente
+2364|{1}-Voreinstellung
+2365|{1} hinzugefügt
+2366|{1} ausgewählt
+2367|{1} angeboten

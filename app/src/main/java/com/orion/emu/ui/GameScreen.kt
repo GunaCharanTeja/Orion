@@ -57,7 +57,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.orion.emu.i18n.Text
+import com.orion.emu.i18n.counted
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -337,20 +338,25 @@ private fun Identity(game: Game, fetching: Boolean, cover: Boolean = true) {
 
 internal fun playedText(game: Game): String? {
     val time = game.playtimeMs / 60_000
-    // held together by spaces no line breaks at
     val spent = when {
-        time >= 60 -> "${time / 60}\u00A0h\u00A0${time % 60}\u00A0min"
-        time >= 1 -> "$time\u00A0min"
+        time >= 60 -> "${time / 60} h ${time % 60} min"
+        time >= 1 -> "$time min"
         else -> null
     }
     val now = System.currentTimeMillis()
-    val last = if (game.info.lastPlayed <= 0) null
-    else if (now - game.info.lastPlayed < DateUtils.MINUTE_IN_MILLIS) "just now"
-    else DateUtils.getRelativeTimeSpanString(game.info.lastPlayed, now, DateUtils.MINUTE_IN_MILLIS).toString().replaceFirstChar { it.lowercase() }
+    val ago = now - game.info.lastPlayed
+    val last = when {
+        game.info.lastPlayed <= 0 -> null
+        ago < DateUtils.MINUTE_IN_MILLIS -> "just now"
+        ago < DateUtils.HOUR_IN_MILLIS -> "${counted((ago / DateUtils.MINUTE_IN_MILLIS).toInt(), "minute", "minutes")} ago"
+        ago < DateUtils.DAY_IN_MILLIS -> "${counted((ago / DateUtils.HOUR_IN_MILLIS).toInt(), "hour", "hours")} ago"
+        ago < 7 * DateUtils.DAY_IN_MILLIS -> "${counted((ago / DateUtils.DAY_IN_MILLIS).toInt(), "day", "days")} ago"
+        else -> DateUtils.formatDateTime(null, game.info.lastPlayed, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH)
+    }
     return when {
         last == null -> spent?.let { "$it played" }
         spent == null -> "Last played $last"
-        else -> "Last played $last · $spent\u00A0in\u00A0total"
+        else -> "Last played $last · $spent in total"
     }
 }
 
@@ -555,13 +561,13 @@ private fun Panel(model: LibraryViewModel, host: Host, game: Game, settings: Gam
                 icon = Icons.Begin,
             )
             SettingRow("Direct3D", value = wrapperName(settings.wrapper), onClick = { onSheet(Sheet.WRAPPER) }, icon = Icons.Cube)
-            if (settings.wrapper != "wined3d") SettingRow("Frame limit", value = limitText(settings.frameLimit), onClick = { onSheet(Sheet.LIMIT) }, icon = Icons.Gauge)
+            if (settings.wrapper != "wined3d") SettingRow("Frame limit", value = limitText(settings.frameLimit), onClick = { onSheet(Sheet.LIMIT) }, icon = Icons.Gauge, variable = if (dxml) "DXMALI_FRAME_LIMIT" else "DXVK_FRAME_RATE")
             val flipOverlay = { model.saveSettings(game, settings, settings.copy(overlay = !settings.overlay)) }
             SettingRow("Orion HUD", detail = "Frame rate, processor and graphics", onClick = flipOverlay, trailing = {
                 Toggle(settings.overlay) { flipOverlay() }
             }, icon = Icons.Levels)
-            if (dxml) SettingRow("DXML HUD", value = dxmlOverlayText(settings.dxmlOverlay), onClick = { onSheet(Sheet.DXML_OVERLAY) }, icon = Icons.Eye)
-            if (settings.wrapper.contains("dxvk")) SettingRow("DXVK HUD", value = DxvkOverlay.summary(settings.dxvkOverlay), onClick = { onSheet(Sheet.DXVK_OVERLAY) }, icon = Icons.Eye)
+            if (dxml) SettingRow("DXML HUD", value = dxmlOverlayText(settings.dxmlOverlay), onClick = { onSheet(Sheet.DXML_OVERLAY) }, icon = Icons.Eye, variable = "DXMALI_HUD  DXMALI_HUD_THEME")
+            if (settings.wrapper.contains("dxvk")) SettingRow("DXVK HUD", value = DxvkOverlay.summary(settings.dxvkOverlay), onClick = { onSheet(Sheet.DXVK_OVERLAY) }, icon = Icons.Eye, variable = "DXVK_HUD")
             val profiles = remember(model.revision) { model.library.controlProfiles() }
             SettingRow(
                 "Touch controls", value = profiles.firstOrNull { it.first == settings.controlsProfile }?.second ?: "None",
@@ -649,7 +655,7 @@ private fun Sheets(model: LibraryViewModel, host: Host, game: Game, settings: Ga
                 detail = {
                     when (it) {
                         standard -> "The default"
-                        DeviceScreen.AUTO -> resolutionText(automatic) + ", the shape of this screen"
+                        DeviceScreen.AUTO -> "${resolutionText(automatic)}, the shape of this screen"
                         in fitting -> "Fills this screen"
                         else -> null
                     }
@@ -766,7 +772,7 @@ private fun DeleteDialog(model: LibraryViewModel, game: Game, close: () -> Unit)
             found is GameFiles.Plan.Folder -> {
                 line("This folder and everything in it is deleted for good:")
                 line(placeText(context, found.folder), Ink)
-                line("${found.files} ${if (found.files == 1) "file" else "files"} · ${SteamDownloads.size(found.bytes)}. Saved games kept inside it go too.")
+                line("${counted(found.files, "file", "files")} · ${SteamDownloads.size(found.bytes)}. Saved games kept inside it go too.")
             }
             found is GameFiles.Plan.Refused -> {
                 line("Orion will not delete this one. ${found.why}")

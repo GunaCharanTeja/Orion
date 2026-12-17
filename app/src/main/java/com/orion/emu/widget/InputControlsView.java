@@ -711,6 +711,11 @@ public class InputControlsView extends View {
     }
 
     private Boolean dynamicJoysticksOverride; // per-shortcut setting; null = follow the global preference
+    private Boolean hapticsOverride;           // the game's own choice; null = follow the global preference
+
+    public void setHapticsOverride(Boolean value) {
+        hapticsOverride = value;
+    }
 
     public void setDynamicJoysticksOverride(Boolean value) {
         dynamicJoysticksOverride = value;
@@ -851,7 +856,7 @@ public class InputControlsView extends View {
 
     private void touched(ControlElement element) {
         invalidateElement(element);
-        if (preferences.getBoolean("touchscreen_haptics_enabled", true)) {
+        if (hapticsOverride != null ? hapticsOverride : preferences.getBoolean("touchscreen_haptics_enabled", true)) {
             Vibrator v = (Vibrator)getContext().getSystemService(Context.VIBRATOR_SERVICE);
             if (v != null && v.hasVibrator()) v.vibrate(VibrationEffect.createOneShot(50, VibrationEffect.DEFAULT_AMPLITUDE));
         }

@@ -66,7 +66,7 @@ class SteamDownloadService : Service() {
         val builder = NotificationCompat.Builder(this, NotificationService.CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_steam)
             .setContentTitle(download?.name ?: "Orion Emu")
-            .setContentText(
+            .setContentText(com.orion.emu.i18n.Tr.t(
                 when (download?.step) {
                     Download.Step.CLIENT -> "Getting Valve's client files"
                     Download.Step.CHECKING -> (if (download.verify) "Verifying files" else "Checking files") + (percent?.let { " · $it%" } ?: "")
@@ -76,7 +76,7 @@ class SteamDownloadService : Service() {
                     Download.Step.FINISHING -> "Finishing"
                     else -> "Preparing"
                 },
-            )
+            ))
             .setContentIntent(open)
             .setOnlyAlertOnce(true)
             .setOngoing(true)
@@ -108,8 +108,8 @@ class SteamDownloadService : Service() {
                 NotificationService.createChannel(app)
                 val open = PendingIntent.getActivity(app, 0, app.packageManager.getLaunchIntentForPackage(app.packageName), PendingIntent.FLAG_IMMUTABLE)
                 val notice = NotificationCompat.Builder(app, NotificationService.CHANNEL_ID)
-                    .setSmallIcon(R.drawable.ic_stat_steam).setContentTitle(name).setContentText(what)
-                    .setStyle(NotificationCompat.BigTextStyle().bigText(what))
+                    .setSmallIcon(R.drawable.ic_stat_steam).setContentTitle(name).setContentText(com.orion.emu.i18n.Tr.t(what))
+                    .setStyle(NotificationCompat.BigTextStyle().bigText(com.orion.emu.i18n.Tr.t(what)))
                     .setContentIntent(open).setAutoCancel(true).build()
                 NotificationManagerCompat.from(app).notify(ENDED + appId, notice)
             }

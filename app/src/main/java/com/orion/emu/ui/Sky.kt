@@ -4,7 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.orion.emu.i18n.Text
 import androidx.compose.ui.draw.clip
 import android.provider.Settings
 import androidx.compose.foundation.Canvas
@@ -281,16 +281,23 @@ private fun SkyNote(words: String, modifier: Modifier) {
     )
 }
 
-private val DIRECTIONS = listOf("north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west")
-
 /** How high Orion stands at [time] and which way to look. */
 fun orionWhere(time: Long, observer: Astronomy.Observer): String {
     val julian = Astronomy.julianDay(time)
     val (ra, dec) = Astronomy.precessed(OrionStars.centreRa, OrionStars.centreDec, julian)
     val seen = Astronomy.horizontal(ra, dec, julian, observer)
     val height = Math.round(seen.altitude / DEG)
-    val direction = DIRECTIONS[((seen.azimuth / DEG / 45.0) + 0.5).toInt() % 8]
-    return if (height > 0) "$height° up in the $direction" else "below the horizon"
+    if (height <= 0) return "below the horizon"
+    return when (((seen.azimuth / DEG / 45.0) + 0.5).toInt() % 8) {
+        0 -> "$height° up in the north"
+        1 -> "$height° up in the north-east"
+        2 -> "$height° up in the east"
+        3 -> "$height° up in the south-east"
+        4 -> "$height° up in the south"
+        5 -> "$height° up in the south-west"
+        6 -> "$height° up in the west"
+        else -> "$height° up in the north-west"
+    }
 }
 
 /** The next time Orion's middle rises or sets, as a time of day on the phone. */

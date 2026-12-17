@@ -104,18 +104,28 @@ public class TouchpadView extends View {
     }
 
     // the part of the screen that is shown; 0 for all of it
-    private int areaWidth, areaHeight;
+    private int areaX, areaY, areaWidth, areaHeight;
 
     /** Touches land on the part of the screen that is shown (see XServerView.setScreenArea). */
-    public void setScreenArea(int width, int height) {
+    public void setScreenArea(int x, int y, int width, int height) {
+        areaX = x;
+        areaY = y;
         areaWidth = width;
         areaHeight = height;
         updateXform(getWidth(), getHeight(), xServer.screenInfo.width, xServer.screenInfo.height);
     }
 
     private void updateXform(int outerWidth, int outerHeight, int innerWidth, int innerHeight) {
-        if (areaWidth > 0 && areaWidth < innerWidth) innerWidth = areaWidth;
-        if (areaHeight > 0 && areaHeight < innerHeight) innerHeight = areaHeight;
+        // where the shown part starts, kept inside the screen as the renderer keeps it
+        int originX = 0, originY = 0;
+        if (areaWidth > 0 && areaWidth < innerWidth) {
+            originX = Math.max(0, Math.min(areaX, innerWidth - areaWidth));
+            innerWidth = areaWidth;
+        }
+        if (areaHeight > 0 && areaHeight < innerHeight) {
+            originY = Math.max(0, Math.min(areaY, innerHeight - areaHeight));
+            innerHeight = areaHeight;
+        }
         if (outerWidth <= 0 || outerHeight <= 0) return;
         ViewTransformation viewTransformation = new ViewTransformation();
         viewTransformation.update(outerWidth, outerHeight, innerWidth, innerHeight);
@@ -126,6 +136,7 @@ public class TouchpadView extends View {
             XForm.scale(xform, invAspect, invAspect);
         } else
             XForm.makeScale(xform, (float) innerWidth / outerWidth, (float) innerHeight / outerHeight);
+        XForm.translate(xform, originX, originY);
     }
 
     private class Finger {

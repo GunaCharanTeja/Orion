@@ -66,14 +66,14 @@ class PackageDownloadService : Service() {
         val percent = first?.takeIf { it.total > 0 }?.let { (it.done * 100 / it.total).toInt() }
         return NotificationCompat.Builder(this, NotificationService.CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_download)
-            .setContentTitle(if (tasks.size > 1) "Adding ${tasks.size} packages" else first?.offer?.verName ?: "Orion Emu")
-            .setContentText(
+            .setContentTitle(com.orion.emu.i18n.Tr.t(if (tasks.size > 1) "Adding ${tasks.size} packages" else first?.offer?.verName ?: "Orion Emu"))
+            .setContentText(com.orion.emu.i18n.Tr.t(
                 when (first?.step) {
                     PackageTask.Step.DOWNLOADING -> "Downloading" + (percent?.let { " · $it%" } ?: "")
                     PackageTask.Step.UNPACKING -> "Unpacking"
                     else -> "Preparing"
                 },
-            )
+            ))
             .setProgress(100, percent ?: 0, percent == null)
             .setContentIntent(open)
             .setOnlyAlertOnce(true)

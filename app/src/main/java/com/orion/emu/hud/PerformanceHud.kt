@@ -227,6 +227,7 @@ class PerformanceHud(context: Context) : View(context) {
                 2 -> list.add(Entry("fg", "FG", listOf(Cell(String.format(Locale.US, "%.1f×", v[1]), "0.0×"), Cell(String.format(Locale.US, "%.1f ms", v[4]), "00.0 ms")), AMBER, live = true))
                 1 -> if (v[2] > 0) list.add(Entry("fg", "FG", String.format(Locale.US, "idle · %.0f", v[2]), SOFT))
                 3 -> list.add(Entry("fg", "FG", "unavailable", SOFT))
+                4 -> list.add(Entry("fg", "FG", "paused · heavy", SOFT))
             }
         }
         val p = phone
@@ -247,8 +248,18 @@ class PerformanceHud(context: Context) : View(context) {
                 val used = String.format(Locale.US, "%.1f", p.ramUsed / GIB)
                 list.add(Entry("ram", "RAM", listOf(Cell("$used$most GB", "0.0$most GB")), RAM, live = true))
             }
-            if (shown(HudItem.TEMP)) p.batteryCelsius?.let {
-                list.add(Entry("temp", "TEMP", listOf(Cell(String.format(Locale.US, "%.0f°C", it), "00°C")), heat(it, p.thermal), live = true))
+            if (shown(HudItem.TEMP)) {
+                // the processor's and the GPU's own sensors where the phone lets an app read them, the battery's always; the panel shows each, the bar the hottest
+                val cells = ArrayList<Cell>()
+                if (full) {
+                    p.cpuCelsius?.let { cells.add(Cell("CPU $it°", "CPU 00°")) }
+                    p.gpuCelsius?.let { cells.add(Cell("GPU $it°", "GPU 00°")) }
+                    p.batteryCelsius?.let { cells.add(Cell(String.format(Locale.US, "%sBAT %.0f°", "", it), "BAT 00°")) }
+                } else {
+                    val hottest = listOfNotNull(p.cpuCelsius?.toFloat(), p.gpuCelsius?.toFloat(), p.batteryCelsius).maxOrNull()
+                    hottest?.let { cells.add(Cell(String.format(Locale.US, "%.0f°C", it), "00°C")) }
+                }
+                if (cells.isNotEmpty()) list.add(Entry("temp", "TEMP", cells, heat(p.batteryCelsius ?: 0f, p.thermal), live = true))
             }
             // what the battery gives out cannot be read while it is being filled; say so rather than leave a gap
             if (shown(HudItem.POWER)) {
