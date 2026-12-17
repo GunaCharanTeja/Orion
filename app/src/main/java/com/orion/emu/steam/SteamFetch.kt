@@ -1,5 +1,6 @@
 package com.orion.emu.steam
 
+import android.os.SystemClock
 import android.util.Log
 import `in`.dragonbra.javasteam.enums.EDepotFileFlag
 import `in`.dragonbra.javasteam.enums.EResult
@@ -24,6 +25,8 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.future.await
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
@@ -342,31 +345,69 @@ class SteamFetch(
             item.missing.sortedBy { it.offset }.forEach { work.add(item to it) }
         }
         val next = AtomicInteger()
+        // how much may be in flight follows from what this phone can hold; the tuner then finds what the line carries
+        val rt = Runtime.getRuntime()
+        val limits = DownloadLimits.of(rt.maxMemory(), rt.availableProcessors(), work.maxOfOrNull { it.second.uncompressedLength } ?: 0)
+        val tuner = Tuner(limits)
+        val gate = Semaphore(limits.most)
         // JavaSteam's VZipUtil caches an 8 MiB window per ThreadLocal: confine decompression to a tiny pool that shuts down cleanly so those buffers never leak onto Dispatchers.IO.
-        val unpackExecutor = Executors.newFixedThreadPool(UNPACKERS) { runnable ->
+        val unpackExecutor = Executors.newFixedThreadPool(limits.unpackers) { runnable ->
             Thread(runnable, "orion-steam-unpack").apply { isDaemon = true }
         }
         val unpacker = unpackExecutor.asCoroutineDispatcher()
+        Log.i(TAG, "download: up to ${limits.most} pieces at once (starting at ${limits.start}), ${limits.unpackers} unpacking, ${work.size} pieces, heap ${rt.maxMemory() shr 20} MiB")
         try {
             coroutineScope {
-                repeat(minOf(PARALLEL, work.size)) {
+                val workers = List(minOf(limits.most, work.size)) {
                     launch {
                         while (true) {
-                            val (item, chunk) = work.getOrNull(next.getAndIncrement()) ?: break
-                            ensureActive()
-                            val bytes = piece(item.depot, chunk, cdn, servers, unpacker)
-                            write(item, chunk.offset, bytes, chunk.uncompressedLength)
-                            progress.present.addAndGet(chunk.uncompressedLength.toLong())
-                            progress.network.addAndGet(chunk.compressedLength.toLong())
-                            if (item.left.decrementAndGet() == 0) item.finish()
+                            // a permit is held from asking for a piece until it is written, so what is in flight is what is counted
+                            val more = gate.withPermit {
+                                val (item, chunk) = work.getOrNull(next.getAndIncrement()) ?: return@withPermit false
+                                ensureActive()
+                                val bytes = piece(item.depot, chunk, cdn, servers, unpacker)
+                                write(item, chunk.offset, bytes, chunk.uncompressedLength)
+                                progress.present.addAndGet(chunk.uncompressedLength.toLong())
+                                progress.network.addAndGet(chunk.compressedLength.toLong())
+                                if (item.left.decrementAndGet() == 0) item.finish()
+                                true
+                            }
+                            if (!more) break
                         }
                     }
                 }
+                val tuning = launch {
+                    var held = limits.most - limits.start
+                    repeat(held) { gate.acquire() }
+                    var before = progress.network.get()
+                    var at = SystemClock.elapsedRealtime()
+                    while (true) {
+                        delay(TUNE_MS)
+                        val now = SystemClock.elapsedRealtime()
+                        val got = progress.network.get()
+                        val rate = (got - before) * 1000 / maxOf(1L, now - at)
+                        before = got
+                        at = now
+                        val used = rt.totalMemory() - rt.freeMemory()
+                        val pressure = oom.getAndSet(false) || used > rt.maxMemory() / 100 * FULL_PERCENT
+                        val goal = tuner.step(rate, trouble.getAndSet(0), pressure)
+                        Log.i(TAG, "download: ${rate / 1_000_000.0} MB/s, $goal at once, heap ${used shr 20} of ${rt.maxMemory() shr 20} MiB")
+                        // permits are withheld to hold the number in flight down and given back to let it up
+                        while (limits.most - held > goal) { gate.acquire(); held++ }
+                        while (limits.most - held < goal && held > 0) { gate.release(); held-- }
+                    }
+                }
+                workers.forEach { it.join() }
+                tuning.cancel()
             }
         } finally {
             unpackExecutor.shutdown()
         }
     }
+
+    /** Pieces that failed, and whether memory ran out, since the tuner last looked. */
+    private val trouble = AtomicInteger()
+    private val oom = java.util.concurrent.atomic.AtomicBoolean()
 
     /** One piece of a file, unpacked and proven by its checksum. */
     private suspend fun piece(
@@ -384,11 +425,21 @@ class SteamFetch(
                 val bytes = ByteArray(chunk.uncompressedLength)
                 withContext(unpacker) { DepotChunk.process(chunk, packed, bytes, depot.key) }
                 return bytes
+            } catch (e: OutOfMemoryError) {
+                // the phone is out of room for this many pieces: the tuner takes some away, and this piece is tried again
+                oom.set(true)
+                failure = e
+                delay(pause(attempt))
             } catch (e: Exception) {
                 if (e is CancellationException) currentContextActive()
                 failure = e
                 if (e is SteamKitWebRequestException && e.statusCode == 403) servers.authorise(holder, depot.info.id, server)
-                else delay(pause(attempt))
+                else {
+                    Log.w(TAG, "piece failed on ${server.host} (try ${attempt + 1}): ${e.javaClass.simpleName}: ${e.message?.take(120)}")
+                    trouble.incrementAndGet()
+                    servers.rest(server)
+                    delay(pause(attempt))
+                }
             }
         }
         throw IOException("Steam's servers did not give part of the game.", failure)
@@ -410,12 +461,31 @@ class SteamFetch(
             val content = checkNotNull(client.getHandler(SteamContent::class.java))
             val found = withTimeout(ASK_MS) { supervisorScope { content.getServersForSteamPipe(client.cellID ?: 0, 32, this).await() } }
             proxy = found.firstOrNull { it.useAsProxy }
-            list = found.filter { (it.allowedAppIds.isEmpty() || it.allowedAppIds.contains(appId)) && (it.type == "SteamCache" || it.type == "CDN") }
-                .sortedBy { it.weightedLoad }
+            // Orion does not speak plain HTTP (Android blocks it), so a server that offers only that would fail every piece sent to it; nor are the servers made for China used
+            list = found.filter {
+                (it.allowedAppIds.isEmpty() || it.allowedAppIds.contains(appId)) && (it.type == "SteamCache" || it.type == "CDN") &&
+                    it.protocol == Server.ConnectionProtocol.HTTPS && !it.steamChinaOnly
+            }
+                .sortedBy { it.weightedLoad }.take(SERVERS)
             if (list.isEmpty()) throw IOException("Steam named no download server.")
         }
 
-        fun next(): Server = list[Math.floorMod(turn.getAndIncrement(), list.size)]
+        /** The next of the least loaded servers, leaving out any that failed a moment ago. */
+        fun next(): Server {
+            val now = SystemClock.elapsedRealtime()
+            repeat(list.size) {
+                val server = list[Math.floorMod(turn.getAndIncrement(), list.size)]
+                if ((resting[server.host] ?: 0L) <= now) return server
+            }
+            return list[Math.floorMod(turn.getAndIncrement(), list.size)]
+        }
+
+        private val resting = ConcurrentHashMap<String?, Long>()
+
+        /** A server that just failed is left alone for a while. */
+        fun rest(server: Server) {
+            resting[server.host] = SystemClock.elapsedRealtime() + REST_MS
+        }
 
         fun token(depot: Int, server: Server): String? = tokens["$depot ${server.host}"]
 
@@ -470,9 +540,12 @@ class SteamFetch(
         private const val NOTE = "orion-installed"
         private const val REBUILD = ".orion-new"
         private const val TAG = "SteamFetch"
-        /** Pieces asked for at once; each holds at most a couple of megabytes. */
-        private const val PARALLEL = 6
-        private const val UNPACKERS = 2
+        /** How often the number of pieces in flight is looked at again, and the share of the heap that counts as nearly full. */
+        private const val TUNE_MS = 4_000L
+        private const val FULL_PERCENT = 90L
+        /** The least loaded servers that are used, and how long one that failed is left out. */
+        private const val SERVERS = 12
+        private const val REST_MS = 30_000L
         private const val CHECKERS = 4
         private const val TRIES = 12
         private const val ASK_MS = 30_000L

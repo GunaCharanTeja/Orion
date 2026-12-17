@@ -405,6 +405,7 @@ object SteamDownloads {
             ),
         )
         val carded = SteamPlay(context).addToLibrary(GameLibrary(context), app)
+        if (wanted.verify) SteamVerified.save(context, id, app.buildId, result.checkedFiles, result.repairedFiles)
 
         return when {
             !carded -> "Installed, but Orion found no program to start in the game's folder. Add it with Add game."

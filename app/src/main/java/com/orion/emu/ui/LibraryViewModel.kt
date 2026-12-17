@@ -1281,20 +1281,47 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
 
     fun automaticTrailer(game: Game) = task(null) { io { library.automaticTrailer(game.id) } }
 
+    /** Where "Look for missing covers" is, as "3 of 12"; null when it is not running. */
+    var coverSearch by mutableStateOf<String?>(null)
+        private set
+
+    /** A store cover is held, or the game's own picture is, or the player chose one: nothing is missing. */
+    private fun hasCover(game: Game) = when {
+        game.info.artState == LibraryStore.ArtState.OWN -> true
+        game.program == null -> game.cover != null
+        else -> game.info.artState == LibraryStore.ArtState.FOUND && game.cover != null
+    }
+
     fun refetchAll() {
-        val list = games ?: return
+        if (coverSearch != null) return
+        if (!library.onlineArt) return run { message = "Online pictures are switched off in Settings" }
+        if (!library.online()) return run { message = "Looking for covers needs the internet" }
+        // installed games, and the ones an account owns that are not on the phone; a match the player chose by hand is never touched
+        val missing = games.orEmpty().filter { !hasCover(it) && (it.program != null || owned[it.id] != null) }
+        if (missing.isEmpty()) return run { message = "Every game has its cover" }
         viewModelScope.launch {
-            for (game in list) {
-                val program = game.program ?: continue
-                if (game.info.artState == LibraryStore.ArtState.OWN) continue
-                // a match the user chose by hand is kept: only games without store pictures are looked up again
-                if (game.info.artState == LibraryStore.ArtState.FOUND) continue
-                fetch(game.id) {
-                    library.store.artFile(game.id, LibraryStore.Art.COVER).delete()
-                    library.lookUp(game.id, program)
+            var found = 0
+            try {
+                missing.forEachIndexed { index, game ->
+                    coverSearch = "${index + 1} of ${missing.size}"
+                    fetch(game.id) {
+                        val program = game.program
+                        if (program != null) {
+                            library.store.artFile(game.id, LibraryStore.Art.COVER).delete()
+                            library.lookUp(game.id, program)
+                        } else owned[game.id]?.let { library.lookUpOwned(it) }
+                    }
+                    if (games?.firstOrNull { it.id == game.id }?.let(::hasCover) == true) found++
                 }
+            } finally {
+                coverSearch = null
             }
-            message = "Covers are up to date"
+            val rest = missing.size - found
+            message = when {
+                rest == 0 -> if (found == 1) "Found the cover" else "Found covers for all $found games"
+                found > 0 -> "Found covers for $found of ${missing.size} games. For the rest, pick one by hand on the game's page"
+                else -> "No covers found for ${if (rest == 1) "that game" else "those $rest games"}. Pick one by hand on the game's page"
+            }
         }
     }
 

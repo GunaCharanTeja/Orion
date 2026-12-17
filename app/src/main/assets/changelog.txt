@@ -1,4 +1,10 @@
-## 1.0.0-beta.3-hotfix3
+## 1.0.0-beta.3-hotfix4
+- Steam downloads: the number of pieces fetched at once now follows your line and your phone, climbing while it brings more speed and backing off when pieces fail or memory runs short, so a fast line is used far better than before without risking a crash on a small phone
+- Steam downloads: servers that only speak plain HTTP, which Orion cannot use, and the servers made for China are no longer asked for pieces; they made pieces fail and slowed the download
+- Steam: a Verify files row on a game's page checks every file and fetches what is wrong, shows how far it is, and keeps the result ("Verified 3 days ago: all 3273 files are correct") until the game is updated
+- Covers: Look for missing covers now searches the games that really lack one, including games not installed yet, shows how far it is, and tells you what it found; it says so when you are offline or online pictures are off
+- Colours: every game and container that was set to the colour order RGBA, a workaround for the swapped colours, goes back to Automatic once with this update; choosing RGBA by hand afterwards is kept
+### Also new in 1.0.0-beta.3-hotfix3
 - Colours: red and blue are no longer swapped with GameNative's and other wrappers; Orion fixes it by itself, whatever the wrapper (the Colour order setting now reads Automatic or RGBA)
 - Logs: a Logs page for every game with switches for Wine, DXVK, VKD3D, DXML, the Vulkan wrapper, FEXCore and Box64 (and Box64's crash and dynarec logs), and one switch that turns all logging off for that game
 - Logs: the logs can be written to files in Orion's logs folder, one file per component and run

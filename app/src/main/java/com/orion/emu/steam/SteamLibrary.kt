@@ -174,6 +174,7 @@ class SteamLibrary(context: Context) {
 
     fun forgetRecord(appId: Int) {
         recordFile(appId).delete()
+        SteamVerified.forget(app, appId)
     }
 
     /** Removes a game's files and its record, and what only it had borrowed. Saves inside containers stay. */

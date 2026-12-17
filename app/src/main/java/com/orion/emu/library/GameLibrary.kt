@@ -216,6 +216,7 @@ class GameLibrary(context: Context) {
         if (!systemReady()) return emptyList()
         adoptDefaultResolution()
         adoptQuietOverlays()
+        adoptAutomaticColours()
         adoptBundledDrivers()
         val playtime = app.getSharedPreferences("playtime_stats", Context.MODE_PRIVATE)
         val seen = HashSet<String>()
@@ -353,6 +354,29 @@ class GameLibrary(context: Context) {
             shortcut.saveData()
         }
         prefs.edit().putBoolean(KEY_QUIET_OVERLAYS, true).apply()
+    }
+
+    /**
+     * Once: every container and game that was set to the colour order RGBA goes back to Automatic. RGBA was a way round colours that came out
+     * with red and blue swapped; the renderer now gets them right from the buffer itself, so a game left on RGBA would keep its old workaround.
+     * A later choice of RGBA, made by hand, is kept.
+     */
+    private fun adoptAutomaticColours() {
+        if (prefs.getBoolean(KEY_AUTOMATIC_COLOURS, false)) return
+        fun automatic(config: String) =
+            if (Parts.read("eglConfig", config)["surfaceFormat"] == "rgba8") Parts.put("eglConfig", config, "surfaceFormat", "bgra8") else null
+        val manager = ContainerManager(app)
+        manager.containers.forEach { container ->
+            val config = automatic(container.eglConfig) ?: return@forEach
+            container.eglConfig = config
+            container.saveData()
+        }
+        manager.loadShortcuts().forEach { shortcut ->
+            val config = automatic(shortcut.getExtra("eglConfig")) ?: return@forEach
+            shortcut.putExtra("eglConfig", config)
+            shortcut.saveData()
+        }
+        prefs.edit().putBoolean(KEY_AUTOMATIC_COLOURS, true).apply()
     }
 
     /** Once for each set of drivers Orion brings: unpacks this phone's, and moves on settings that name one that is gone. */
@@ -1409,6 +1433,7 @@ class GameLibrary(context: Context) {
         const val KEY_WINE_PROMPT = "orion_wine_prompt_dismissed"
         const val KEY_PLAYED = "orion_played"
         const val KEY_QUIET_OVERLAYS = "orion_quiet_overlays"
+        const val KEY_AUTOMATIC_COLOURS = "orion_automatic_colours"
         const val KEY_BUNDLED_DRIVERS = "orion_drivers_turnip27"
         const val OLD_DXVK_HUD = "devinfo,fps,frametimes,gpuload,version,api"
         const val NOT_SET = "\u0000"

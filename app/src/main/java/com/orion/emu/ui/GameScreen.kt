@@ -15,6 +15,8 @@ import com.orion.emu.steam.SteamOffline
 import com.orion.emu.steam.SteamAchievements
 import com.orion.emu.library.GameFiles
 import com.orion.emu.steam.SteamDownloads
+import com.orion.emu.steam.SteamLibrary
+import com.orion.emu.steam.SteamVerified
 import com.orion.emu.library.DxvkOverlay
 import com.orion.emu.container.Container
 import androidx.compose.runtime.CompositionLocalProvider
@@ -427,6 +429,24 @@ private fun SteamGroup(model: LibraryViewModel, game: Game, appId: Int) {
             onClick = { model.open(Screen.CloudSaves(Store.STEAM, appId.toString(), game.name, game.containerId)) }, icon = Icons.Cloud,
         )
         BackupsRow(model, game)
+        // the row is also where the check shows how far it is, and what it found when it is over
+        val work = downloads[appId]
+        val working = work?.running == true
+        // kept past a restart, for the build that was checked; read again when a check ends
+        val last by produceState<SteamVerified.Check?>(null, appId, work?.step) {
+            value = withContext(Dispatchers.IO) { SteamVerified.of(context, appId, SteamLibrary(context).record(appId)?.buildId) }
+        }
+        SettingRow(
+            "Verify files", icon = Icons.Check, onClick = if (missing != null || working) null else ({ SteamDownloads.start(context, appId, game.name, verify = true) }),
+            detail = when {
+                work != null && work.unfinished -> downloadText(work)
+                last != null -> SteamVerified.line(last!!)
+                work?.note != null -> work.note
+                missing != null -> "Needs the internet"
+                else -> "Checks every file and fetches what is wrong. Not checked yet"
+            },
+        )
+        if (working) DownloadBar(work!!, Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 6.dp).height(4.dp).clip(RoundedCornerShape(2.dp)), Color(0x33FFFFFF))
         SettingRow("Friends", value = friends.title, onClick = { choosing = true }, icon = Icons.People)
         offline?.let { state ->
             SettingRow(

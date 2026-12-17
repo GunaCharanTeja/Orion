@@ -113,7 +113,10 @@ fun SettingsScreen(model: LibraryViewModel, host: Host, landscape: Boolean, padd
                         model.library.trailers = it
                     }
                 }
-                SettingRow("Look for missing covers", onClick = { model.refetchAll() }, icon = Icons.Sync)
+                SettingRow(
+                    "Look for missing covers", icon = Icons.Sync, onClick = if (model.coverSearch != null) null else ({ model.refetchAll() }),
+                    detail = model.coverSearch?.let { "Looking… $it" } ?: "Games without a store cover are searched for again",
+                )
             }
         }
         item {
