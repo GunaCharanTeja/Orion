@@ -53,27 +53,20 @@ jobs:
           KEY_ALIAS: ${{ secrets.ORION_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ORION_KEY_PASSWORD }}
         run: |
-          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/orion.jks"
-            KS_PASS="$KEYSTORE_PASSWORD"
-            KS_ALIAS="$KEY_ALIAS"
-            K_PASS="$KEY_PASSWORD"
-          else
-            KS_PASS="tempstore123"
-            KS_ALIAS="orion-temp"
-            K_PASS="tempstore123"
-            keytool -genkeypair -keystore "$RUNNER_TEMP/orion.jks" -storepass "$KS_PASS" -keypass "$K_PASS" \
-              -alias "$KS_ALIAS" -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Orion"
-          fi
+          test -n "$KEYSTORE_BASE64" || { echo "ORION_KEYSTORE_BASE64 is not set" >&2; exit 1; }
+          test -n "$KEYSTORE_PASSWORD" || { echo "ORION_KEYSTORE_PASSWORD is not set" >&2; exit 1; }
+          test -n "$KEY_ALIAS" || { echo "ORION_KEY_ALIAS is not set" >&2; exit 1; }
+          test -n "$KEY_PASSWORD" || { echo "ORION_KEY_PASSWORD is not set" >&2; exit 1; }
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/orion.jks"
           {
             echo "storeFile=$RUNNER_TEMP/orion.jks"
-            echo "storePassword=$KS_PASS"
-            echo "keyAlias=$KS_ALIAS"
-            echo "keyPassword=$K_PASS"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
           } > "$RUNNER_TEMP/keystore.properties"
-          echo "KS_PASS=$KS_PASS" >> "$GITHUB_ENV"
-          echo "KS_ALIAS=$KS_ALIAS" >> "$GITHUB_ENV"
-          echo "K_PASS=$K_PASS" >> "$GITHUB_ENV"
+          echo "KS_PASS=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "KS_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "K_PASS=$KEY_PASSWORD" >> "$GITHUB_ENV"
 
       - name: Build the release APK
         env:
