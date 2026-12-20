@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: build-${{ github.ref }}
@@ -78,9 +78,9 @@ jobs:
       - name: Remove the key from the runner
         if: always()
         run: rm -f "$RUNNER_TEMP/orion.jks" "$RUNNER_TEMP/keystore.properties"
-      - name: Publish the release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "beta-${GITHUB_RUN_NUMBER}" dist/* --target "$GITHUB_SHA" \
-            --title "Orion beta ${GITHUB_RUN_NUMBER}" --generate-notes
+      - name: Upload to Actions
+        uses: actions/upload-artifact@v4
+        with:
+          name: orion-beta-${{ github.run_number }}
+          path: dist/*
+          compression-level: 0
