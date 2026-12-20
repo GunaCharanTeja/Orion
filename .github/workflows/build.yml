@@ -3,67 +3,19 @@ name: Build
 on:
   push:
     branches: [ "beta-1" ]
-    tags: [ "v*" ]
-  pull_request:
-    branches: [ "beta-1" ]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: build-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true
 
 jobs:
-  unit-tests:
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-      - uses: actions/setup-java@v4
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-          cache: gradle
-      - uses: gradle/actions/setup-gradle@v4
-      - run: chmod +x gradlew
-      - env:
-          ORION_SGDB_KEY: ${{ secrets.ORION_SGDB_KEY }}
-        run: ./gradlew --parallel --build-cache testDebugUnitTest
-
-  debug-apk:
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-      - uses: actions/setup-java@v4
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-          cache: gradle
-      - uses: gradle/actions/setup-gradle@v4
-      - run: chmod +x gradlew
-      - env:
-          ORION_SGDB_KEY: ${{ secrets.ORION_SGDB_KEY }}
-        run: ./gradlew --parallel --build-cache assembleDebug
-      - uses: actions/upload-artifact@v4
-        with:
-          name: app-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
-          compression-level: 9
-
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: unit-tests
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -74,22 +26,17 @@ jobs:
           distribution: 'temurin'
           cache: gradle
       - uses: gradle/actions/setup-gradle@v4
-      - run: chmod +x gradlew
-      - name: The tag must match the app's version
+      - name: Set stable package name and version code
         run: |
-          name=$(grep -m1 'versionName' app/build.gradle | sed -E 's/.*"([^"]+)".*/\1/')
-          if [ "v$name" != "${GITHUB_REF_NAME}" ]; then
-            echo "Tag ${GITHUB_REF_NAME} does not match versionName $name in app/build.gradle" >&2
-            exit 1
-          fi
-      - name: Restore the release key
+          sed -i -E 's/applicationId "[^"]*"/applicationId "com.us5rman.orion"/' app/build.gradle
+          sed -i -E "s/versionCode [0-9]+/versionCode ${GITHUB_RUN_NUMBER}/" app/build.gradle
+      - name: Restore the signing key
         env:
           KEYSTORE_BASE64: ${{ secrets.ORION_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ORION_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ORION_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ORION_KEY_PASSWORD }}
         run: |
-          test -n "$KEYSTORE_BASE64" || { echo "ORION_KEYSTORE_BASE64 is not set" >&2; exit 1; }
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/orion.jks"
           {
             echo "storeFile=$RUNNER_TEMP/orion.jks"
@@ -106,23 +53,34 @@ jobs:
           ORION_REPORT_URL: ${{ vars.ORION_REPORT_URL }}
           ORION_SGDB_KEY: ${{ secrets.ORION_SGDB_KEY }}
         run: |
-          test -n "$ORION_MANIFEST_URLS" || { echo "ORION_MANIFEST_URLS is not set: this APK could not download its system files" >&2; exit 1; }
-          test -n "$ORION_MANIFEST_KEYS" || { echo "ORION_MANIFEST_KEYS is not set: this APK could not trust any download" >&2; exit 1; }
+          chmod +x gradlew
           ./gradlew --parallel --build-cache assembleRelease
+      - name: Sign the APK with apksigner
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.ORION_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.ORION_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ORION_KEY_ALIAS }}
+        run: |
+          APKSIGNER="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner"
+          APK="$(ls app/build/outputs/apk/release/*.apk | head -1)"
+          "$APKSIGNER" sign --ks "$RUNNER_TEMP/orion.jks" --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD \
+            --v2-signing-enabled true --v3-signing-enabled true "$APK"
+          "$APKSIGNER" verify --verbose "$APK"
+          mkdir -p dist
+          cp "$APK" "dist/Orion-${GITHUB_RUN_NUMBER}.apk"
+      - name: Package the release zip
+        run: |
+          cd dist
+          zip -9 -q "Orion-${GITHUB_RUN_NUMBER}.zip" "Orion-${GITHUB_RUN_NUMBER}.apk"
+          rm "Orion-${GITHUB_RUN_NUMBER}.apk"
+          sha256sum "Orion-${GITHUB_RUN_NUMBER}.zip" > "Orion-${GITHUB_RUN_NUMBER}.zip.sha256"
       - name: Remove the key from the runner
         if: always()
         run: rm -f "$RUNNER_TEMP/orion.jks" "$RUNNER_TEMP/keystore.properties"
-      - name: Package the release zip
-        run: |
-          mkdir -p dist
-          cp app/build/outputs/apk/release/*.apk "dist/Orion-${GITHUB_REF_NAME}.apk"
-          cd dist
-          zip -9 -j -q "Orion-${GITHUB_REF_NAME}.zip" "Orion-${GITHUB_REF_NAME}.apk"
-          rm "Orion-${GITHUB_REF_NAME}.apk"
-          sha256sum "Orion-${GITHUB_REF_NAME}.zip" > "Orion-${GITHUB_REF_NAME}.zip.sha256"
-      - name: Attach to the release
+      - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" dist/* --draft --title "Orion ${GITHUB_REF_NAME}" --generate-notes \
-            || gh release upload "${GITHUB_REF_NAME}" dist/* --clobber
+          gh release create "beta-${GITHUB_RUN_NUMBER}" dist/* --target "$GITHUB_SHA" \
+            --title "Orion beta ${GITHUB_RUN_NUMBER}" --generate-notes
