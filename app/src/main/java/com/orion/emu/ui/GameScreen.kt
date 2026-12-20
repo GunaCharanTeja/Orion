@@ -721,10 +721,7 @@ private fun Sheets(model: LibraryViewModel, host: Host, game: Game, settings: Ga
         }
         Sheet.DELETE -> DeleteDialog(model, game, close)
         Sheet.DRIVE -> MoveDialog(model, game, close)
-        Sheet.PATH -> FolderDialog(game.program?.parentFile?.path, close) { path ->
-            close()
-            model.changePath(game, File(path))
-        }
+        Sheet.PATH -> ChangePathDialog(game, close) { model.changePath(game, it) }
         Sheet.REMOVE -> GlassDialog(
             "Remove ${game.name}?", close,
             actions = {

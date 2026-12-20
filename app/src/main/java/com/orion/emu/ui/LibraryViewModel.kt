@@ -1497,7 +1497,7 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    fun changePath(game: Game, folder: File) = task(null) { io { library.repoint(game, folder) } }
+    fun changePath(game: Game, picked: File) = task(null) { io { library.relink(game, picked) } }
 
     fun saveSettings(game: Game, before: GameSettings, after: GameSettings) = task(null) { io { library.saveSettings(game, before, after) } }
 

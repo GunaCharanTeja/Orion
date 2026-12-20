@@ -179,7 +179,7 @@ fun AddGameScreen(model: LibraryViewModel, host: Host, landscape: Boolean) {
 }
 
 @Composable
-private fun Files(folder: File, chosen: File?, modifier: Modifier, onFolder: (File) -> Unit, onProgram: (File) -> Unit) {
+internal fun Files(folder: File, chosen: File?, modifier: Modifier, onFolder: (File) -> Unit, onProgram: (File) -> Unit) {
     val entries by produceState<List<ProgramList.Entry>?>(null, folder) {
         value = null
         value = withContext(Dispatchers.IO) { ProgramList.of(folder) }
