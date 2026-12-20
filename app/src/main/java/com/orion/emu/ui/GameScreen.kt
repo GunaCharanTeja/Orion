@@ -91,7 +91,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.io.File
 
-private enum class Sheet { NONE, MENU, CONTAINER, RESOLUTION, LIMIT, WRAPPER, DXML_NOTICE, DXML_NEEDS_ORION, CONTROLS, ARGUMENTS, SEARCH, RENAME, REMOVE, DELETE, TRAILER, FORGET, DXML_OVERLAY, DXVK_OVERLAY, DRIVE, TAGS, COLLECTIONS }
+private enum class Sheet { NONE, MENU, CONTAINER, RESOLUTION, LIMIT, WRAPPER, DXML_NOTICE, DXML_NEEDS_ORION, CONTROLS, ARGUMENTS, SEARCH, RENAME, REMOVE, DELETE, TRAILER, FORGET, DXML_OVERLAY, DXVK_OVERLAY, DRIVE, PATH, TAGS, COLLECTIONS }
 
 /** The parts of a game's page that are read from files. */
 class PageFacts(val settings: GameSettings?, val achievements: String?, val offline: SteamOffline.State?, val backups: Int?, val place: GamePlace) {
@@ -539,6 +539,9 @@ private fun Panel(model: LibraryViewModel, host: Host, game: Game, settings: Gam
             onClick = { onSheet(Sheet.CONTAINER) },
             icon = Icons.Wine,
         )
+        game.program?.takeIf { game.steamApp == null }?.let { program ->
+            SettingRow("Change path", detail = program.parentFile?.path ?: program.path, onClick = { onSheet(Sheet.PATH) }, icon = Icons.Folder)
+        }
         when (rememberPlace(model, game)) {
             GamePlace.OUTSIDE -> SettingRow(
                 "Move to drive C", detail = "Its files are outside Orion", onClick = { onSheet(Sheet.DRIVE) }, icon = Icons.Disk,
@@ -718,6 +721,10 @@ private fun Sheets(model: LibraryViewModel, host: Host, game: Game, settings: Ga
         }
         Sheet.DELETE -> DeleteDialog(model, game, close)
         Sheet.DRIVE -> MoveDialog(model, game, close)
+        Sheet.PATH -> FolderDialog(game.program?.parentFile?.path, close) { path ->
+            close()
+            model.changePath(game, File(path))
+        }
         Sheet.REMOVE -> GlassDialog(
             "Remove ${game.name}?", close,
             actions = {

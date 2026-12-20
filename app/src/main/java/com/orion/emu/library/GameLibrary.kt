@@ -448,6 +448,16 @@ class GameLibrary(context: Context) {
         store.update(game.id) { it.copy(program = program.absolutePath, cameFrom = cameFrom) }
     }
 
+    /** Points a game at the folder that now holds its files, keeping the same place inside it. */
+    internal fun repoint(game: Game, folder: File) {
+        val program = checkNotNull(game.program) { "Orion cannot find the game's program" }
+        val whole = checkNotNull(FolderCopy.wholeFolder(program)) { "The program has no folder of its own" }
+        val moved = File(folder, program.absoluteFile.relativeTo(whole.absoluteFile).path)
+        check(moved.isFile) { "The game's program is not in ${folder.path}" }
+        check(canRetarget(game)) { "Orion cannot rewrite this game's shortcut" }
+        retarget(game, moved, cameFrom = store.read(game.id).cameFrom)
+    }
+
     /** Deletes the game's folder for good and takes its card out. The folder is looked at again first. */
     fun delete(game: Game) {
         when (val plan = deletion(game)) {
