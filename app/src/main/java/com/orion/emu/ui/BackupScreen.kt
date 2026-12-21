@@ -65,17 +65,17 @@ fun BackupScreen(model: LibraryViewModel, host: Host) {
     PinnedPage(page, scrolled = { list.canScrollBackward }, header = { ScreenTitle("Backup and restore", modifier = wide, onBack = { model.back() }) }) { inner ->
         LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = inner, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(18.dp)) {
             item {
-                SettingsGroup("Export", wide) {
+                SettingsGroup("Backup", wide) {
                     if (!model.fileAccess) SettingRow(
                         "Allow Orion to manage files", icon = Icons.Folder, detail = "A backup is saved in the Orion folder, which stays when Orion is uninstalled",
                         onClick = { host.requestFileAccess() },
                     ) else SettingRow(
-                        if (working == "backup") "Exporting…" else "Export", icon = Icons.Save,
-                        detail = "Settings, cache and downloads, saved in the Orion backup folder",
+                        if (working == "backup") "Backing up…" else "Backup", icon = Icons.Save,
+                        detail = "Settings, cache and downloads, saved to the Orion backup folder. Keep Orion open until it finishes. Takes up to ${android.text.format.Formatter.formatShortFileSize(context, Backup.size(context))}.",
                         onClick = if (working != null) null else ({
                             working = "backup"
                             scope.launch {
-                                val result = runCatching { withContext(Dispatchers.IO) { Backup.exportData(context) } }
+                                val result = runCatching { withContext(Dispatchers.IO) { Backup.backupData(context) } }
                                 working = null
                                 revision++
                                 model.message = result.fold({ "Saved ${it.name}" }, { it.message ?: "The backup could not be saved" })
@@ -87,7 +87,7 @@ fun BackupScreen(model: LibraryViewModel, host: Host) {
             item {
                 SettingsGroup("Backups", wide) {
                     if (found.isEmpty()) Text(
-                        if (model.fileAccess) "No backup yet. Export now, and Orion lists it from ${Backup.folder(context).path}."
+                        if (model.fileAccess) "No backup yet. Make one now, and Orion lists it from ${Backup.folder(context).path}."
                         else "Orion looks for backups in ${Backup.folder(context).path}.",
                         Modifier.padding(12.dp), color = InkSoft, style = MaterialTheme.typography.bodyMedium,
                     )

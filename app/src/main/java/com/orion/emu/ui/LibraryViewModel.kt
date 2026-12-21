@@ -178,7 +178,7 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun restoreFrom(file: File) = task(null) {
-        if (file.name.startsWith("Orion-export-")) io { file.inputStream().use { DataArchive.unpack(getApplication(), it) } }
+        if (file.name.startsWith("Orion-data-")) io { file.inputStream().use { DataArchive.unpack(getApplication(), it) } }
         else Backup.restore(getApplication(), file, library)
         closeInstall()
     }
