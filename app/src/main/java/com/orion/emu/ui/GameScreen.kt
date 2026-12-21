@@ -539,8 +539,8 @@ private fun Panel(model: LibraryViewModel, host: Host, game: Game, settings: Gam
             onClick = { onSheet(Sheet.CONTAINER) },
             icon = Icons.Wine,
         )
-        game.program?.takeIf { game.steamApp == null }?.let { program ->
-            SettingRow("Change path", detail = program.parentFile?.path ?: program.path, onClick = { onSheet(Sheet.PATH) }, icon = Icons.Folder)
+        if (game.steamApp == null && game.shortcut.isFile) {
+            SettingRow("Change path", detail = game.program?.parentFile?.path ?: "The program is not there", onClick = { onSheet(Sheet.PATH) }, icon = Icons.Folder)
         }
         when (rememberPlace(model, game)) {
             GamePlace.OUTSIDE -> SettingRow(

@@ -432,12 +432,12 @@ class GameLibrary(context: Context) {
     }
 
     /** Points a game at its program's new place. */
-    internal fun retarget(game: Game, program: File, cameFrom: String?) {
+    internal fun retarget(game: Game, program: File, cameFrom: String?, from: String = program.name) {
         val container = checkNotNull(ContainerManager(app).getContainerById(game.containerId)) { "The game's container is not there" }
         val dos = reach(container, program)
         var found = false
         val text = game.shortcut.readLines().joinToString("") { line ->
-            val next = DosPaths.retargeted(line, program.name, dos)
+            val next = DosPaths.retargeted(line, from, dos)
             if (next != null) found = true
             (next ?: line) + "\n"
         }
@@ -448,13 +448,24 @@ class GameLibrary(context: Context) {
         store.update(game.id) { it.copy(program = program.absolutePath, cameFrom = cameFrom) }
     }
 
-    /** Points a game at the program the player picked. It must have the same name as the one the game starts. */
+    /** Points a game at the program the player picked, whether or not the old one is still there. */
     internal fun relink(game: Game, picked: File) {
-        val program = checkNotNull(game.program) { "Orion cannot find the game's program" }
-        check(picked.name.equals(program.name, ignoreCase = true)) { "Pick ${program.name}" }
+        val from = checkNotNull(storedName(game)) { "The game's shortcut does not name a program" }
         check(picked.isFile) { "The file is not there" }
-        check(canRetarget(game)) { "Orion cannot rewrite this game's shortcut" }
-        retarget(game, picked.absoluteFile, cameFrom = store.read(game.id).cameFrom)
+        check(game.shortcut.isFile) { "Orion cannot rewrite this game's shortcut" }
+        retarget(game, picked.absoluteFile, cameFrom = store.read(game.id).cameFrom, from = from)
+    }
+
+    /** The program file name the game's shortcut starts, read from its Exec line. */
+    internal fun storedName(game: Game): String? {
+        val line = game.shortcut.readLines().firstOrNull { it.startsWith("Exec=") && it.contains("wine ") } ?: return null
+        val raw = line.substringAfter("wine ")
+        val end = Regex("""(?i)\.(exe|bat|cmd|msi|lnk)""").findAll(raw).lastOrNull()?.range?.last ?: return null
+        return raw.substring(0, end + 1)
+            .replace(Regex("""\\+ """), " ")
+            .replace(Regex("""\\+"""), "/")
+            .substringAfterLast('/')
+            .trim('"')
     }
 
     /** Deletes the game's folder for good and takes its card out. The folder is looked at again first. */
