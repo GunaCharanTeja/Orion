@@ -4,6 +4,7 @@ import android.content.Context
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 import java.io.File
+import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.nio.file.Files
@@ -56,17 +57,26 @@ object DataArchive {
         }
     }
 
-    fun unpack(context: Context, input: InputStream) {
+    private fun compiled(name: String) = name.startsWith("cache/oat") || name.startsWith("code_cache/")
+
+    fun unpack(context: Context, input: InputStream): Int {
         val root = File(context.applicationInfo.dataDir).canonicalFile
+        var failed = 0
         ZipInputStream(BufferedInputStream(input, BUFFER)).use { zip ->
             while (true) {
                 val entry = zip.nextEntry ?: break
-                if (entry.isDirectory) continue
+                if (entry.isDirectory || compiled(entry.name)) continue
                 val target = File(root, entry.name).canonicalFile
                 require(target.path.startsWith(root.path + File.separator)) { "This is not an Orion backup" }
-                target.parentFile?.mkdirs()
-                target.outputStream().buffered(BUFFER).use { zip.copyTo(it, BUFFER) }
+                try {
+                    target.parentFile?.mkdirs()
+                    if (target.exists()) target.delete()
+                    target.outputStream().buffered(BUFFER).use { zip.copyTo(it, BUFFER) }
+                } catch (e: IOException) {
+                    failed++
+                }
             }
         }
+        return failed
     }
 }
