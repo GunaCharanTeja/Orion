@@ -6,6 +6,7 @@ import java.io.BufferedOutputStream
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
+import java.nio.file.Files
 import java.util.zip.Deflater
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
@@ -17,8 +18,15 @@ object DataArchive {
     private val LEFT_OUT = setOf("lib", "code_cache")
     private const val BUFFER = 1 shl 20
 
+    private val SIGN_IN = setOf("shared_prefs/epic_account.xml", "shared_prefs/gog_account.xml", "shared_prefs/steam_account.xml")
+
+    private fun linked(file: File) = Files.isSymbolicLink(file.toPath())
+
     private fun files(root: File): List<File> =
-        root.walkTopDown().onEnter { it == root || it.name !in LEFT_OUT }.filter { it.isFile }.toList()
+        root.walkTopDown()
+            .onEnter { it == root || (!linked(it) && it.name !in LEFT_OUT) }
+            .filter { it.isFile && !linked(it) && it.relativeTo(root).path.replace(File.separatorChar, '/') !in SIGN_IN }
+            .toList()
 
     /** How many bytes a backup of the data folder will take, before zipping. */
     fun size(context: Context): Long = files(File(context.applicationInfo.dataDir)).sumOf { it.length() }
