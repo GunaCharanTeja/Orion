@@ -46,7 +46,6 @@ fun CustomSizeDialog(native: Pair<Int, Int>, initial: String, close: () -> Unit,
         fracW = (w * scale / nativeW).coerceAtMost(1.0)
         fracH = (h * scale / nativeH).coerceAtMost(1.0)
     }
-    val percent = Math.round(fracW * fracH * 100).toInt()
 
     GlassDialog("Custom size", close, actions = {
         ButtonRow {
@@ -74,7 +73,7 @@ fun CustomSizeDialog(native: Pair<Int, Int>, initial: String, close: () -> Unit,
                 }
             }
             Text(
-                if (valid) "Fills $percent% of the screen" else "Type a width and height, like 1280 × 720",
+                if (w != null && h != null && valid) "Aspect ratio ${ratioText(w, h)}" else "Type a width and height, like 1280 × 720",
                 Modifier.padding(start = 6.dp),
                 color = if (valid) InkSoft else Danger,
                 style = MaterialTheme.typography.bodySmall,
@@ -97,4 +96,17 @@ fun CustomSizeDialog(native: Pair<Int, Int>, initial: String, close: () -> Unit,
             )
         }
     }
+}
+
+private fun ratioText(w: Int, h: Int): String {
+    var a = w
+    var b = h
+    while (b != 0) {
+        val t = a % b
+        a = b
+        b = t
+    }
+    val rw = w / a
+    val rh = h / a
+    return if (rw <= 99 && rh <= 99) "$rw:$rh" else String.format(java.util.Locale.US, "%.2f:1", w.toDouble() / h)
 }
