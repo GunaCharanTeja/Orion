@@ -1,5 +1,7 @@
 package com.orion.emu.ui
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -14,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -22,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.orion.emu.i18n.Text
+import kotlinx.coroutines.delay
 
 @Composable
 fun CustomSizeDialog(native: Pair<Int, Int>, initial: String, close: () -> Unit, onSave: (String) -> Unit) {
@@ -34,7 +38,14 @@ fun CustomSizeDialog(native: Pair<Int, Int>, initial: String, close: () -> Unit,
             .filter { it.second <= nativeH }
             .distinct()
     }
-    var example by remember { mutableStateOf(0) }
+    var hint by remember { mutableStateOf(0) }
+    LaunchedEffect(examples) {
+        while (true) {
+            delay(2500)
+            hint = (hint + 1) % examples.size
+        }
+    }
+    val shown = examples[hint % examples.size]
 
     val w = width.toIntOrNull()
     val h = height.toIntOrNull()
@@ -46,15 +57,12 @@ fun CustomSizeDialog(native: Pair<Int, Int>, initial: String, close: () -> Unit,
         fracW = (w * scale / nativeW).coerceAtMost(1.0)
         fracH = (h * scale / nativeH).coerceAtMost(1.0)
     }
+    val animW by animateFloatAsState(targetValue = fracW.toFloat(), animationSpec = tween(450), label = "fillWidth")
+    val animH by animateFloatAsState(targetValue = fracH.toFloat(), animationSpec = tween(450), label = "fillHeight")
 
     GlassDialog("Custom size", close, actions = {
         ButtonRow {
             GlassButton("Cancel") { close() }
-            GlassButton("Next example") {
-                example = (example + 1) % examples.size
-                width = examples[example].first.toString()
-                height = examples[example].second.toString()
-            }
             GlassButton("Save", tint = Amber) {
                 if (w != null && h != null && valid) onSave("${w}x${h}")
             }
@@ -63,37 +71,40 @@ fun CustomSizeDialog(native: Pair<Int, Int>, initial: String, close: () -> Unit,
         Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(Modifier.fillMaxWidth().height(150.dp), contentAlignment = Alignment.Center) {
                 Box(
-                    Modifier.aspectRatio(nativeW.toFloat() / nativeH).fillMaxHeight().border(1.dp, InkSoft, RoundedCornerShape(10.dp)),
+                    Modifier.aspectRatio(nativeW.toFloat() / nativeH).fillMaxHeight()
+                        .border(1.dp, InkFaint, RoundedCornerShape(8.dp)),
                     contentAlignment = Alignment.Center,
                 ) {
                     Box(
-                        Modifier.fillMaxWidth(fracW.toFloat()).fillMaxHeight(fracH.toFloat())
-                            .background(Amber.copy(alpha = 0.55f), RoundedCornerShape(3.dp)),
+                        Modifier.fillMaxWidth(animW).fillMaxHeight(animH)
+                            .background(Amber.copy(alpha = 0.3f), RoundedCornerShape(3.dp)),
                     )
                 }
             }
-            Text(
-                if (w != null && h != null && valid) "Aspect ratio ${ratioText(w, h)}" else "Type a width and height, like 1280 × 720",
-                Modifier.padding(start = 6.dp),
-                color = if (valid) InkSoft else Danger,
-                style = MaterialTheme.typography.bodySmall,
-            )
+            if (w != null && h != null && valid) {
+                Text(
+                    "Aspect ratio ${ratioText(w, h)}",
+                    Modifier.padding(start = 6.dp),
+                    color = InkFaint,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            } else {
+                Text(
+                    "Type a width and height, like ${shown.first} × ${shown.second} (${shown.second}p)",
+                    Modifier.padding(start = 6.dp),
+                    color = Danger,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) {
-                    GlassField(width, { width = it.filter(Char::isDigit).take(4) }, "1280", onDone = {})
+                    GlassField(width, { width = it.filter(Char::isDigit).take(4) }, "Width", onDone = {})
                 }
-                Text("×", Modifier.padding(horizontal = 12.dp), color = InkSoft, style = MaterialTheme.typography.titleMedium)
+                Text("×", Modifier.padding(horizontal = 12.dp), color = InkFaint, style = MaterialTheme.typography.titleMedium)
                 Box(Modifier.weight(1f)) {
-                    GlassField(height, { height = it.filter(Char::isDigit).take(4) }, "720", onDone = {})
+                    GlassField(height, { height = it.filter(Char::isDigit).take(4) }, "Height", onDone = {})
                 }
             }
-            val shown = examples[example]
-            Text(
-                "Example: ${shown.first} × ${shown.second} (${shown.second}p)",
-                Modifier.padding(start = 6.dp),
-                color = InkSoft,
-                style = MaterialTheme.typography.bodySmall,
-            )
         }
     }
 }
