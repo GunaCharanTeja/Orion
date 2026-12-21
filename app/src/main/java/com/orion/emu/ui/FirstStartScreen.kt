@@ -153,7 +153,7 @@ fun FirstStartScreen(model: LibraryViewModel, host: Host, install: Install) {
             val landscape = maxWidth > maxHeight
             val heading: @Composable () -> Unit = { Heading(now, install, size, access) }
             val panel: @Composable () -> Unit = { Panel(now, install, shown, access, model, host, task, finishing = asked && task == null, onAsk = { asked = true }) }
-            val buttons: @Composable () -> Unit = { Buttons(now, install, access, model) }
+            val buttons: @Composable () -> Unit = { Buttons(now, install, access, model, host) }
             val insets = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)
             if (landscape) {
                 Row(insets.padding(horizontal = 32.dp, vertical = 16.dp), horizontalArrangement = Arrangement.spacedBy(40.dp)) {
@@ -271,12 +271,15 @@ private fun Progress(install: Install, shown: Float) {
 }
 
 @Composable
-private fun Buttons(phase: Phase, install: Install, access: Boolean, model: LibraryViewModel) {
+private fun Buttons(phase: Phase, install: Install, access: Boolean, model: LibraryViewModel, host: Host) {
     val button = Modifier.fillMaxWidth().heightIn(min = 52.dp)
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         when (phase) {
             Phase.FAILED -> AccentButton("Try again", button) { model.installSystem() }
-            Phase.ASK -> AccentButton("Download", button, enabled = access) { SystemSetup.accept() }
+            Phase.ASK -> {
+                GlassButton("Import files", button) { host.pickFile { model.importData(it) { model.closeInstall() } } }
+                AccentButton("Download", button, enabled = access) { SystemSetup.accept() }
+            }
             Phase.PICK -> {
                 GlassButton("Browse all sources", button) { model.browseSources() }
                 GlassButton("Choose later", button) { model.closeInstall() }

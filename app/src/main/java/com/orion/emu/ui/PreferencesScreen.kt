@@ -195,6 +195,8 @@ fun PreferencesScreen(model: LibraryViewModel, host: Host) {
             }
             item {
                 SettingsGroup("Files", wide) {
+                    SettingRow("Export", detail = "Settings, cache and downloads in one zip", icon = Icons.Save, onClick = { host.createFile("orion-data.zip") { model.exportData(it) } })
+                    SettingRow("Import", detail = "Replaces files from an Orion export zip", icon = Icons.Download, onClick = { host.pickFile { model.importData(it) } })
                     SettingRow("Orion folder", detail = "Where exports and logs are written", value = StorageVolumes.placeLabel(context, java.io.File(path)), icon = Icons.Folder, onClick = {
                         host.pickFolder {
                             if (folder.choose(it)) path = folder.path() else model.message = "Choose a readable folder on phone, SD card, or USB drive"
