@@ -53,7 +53,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RangeSlider
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.rememberCoroutineScope
 import android.content.Context
 import kotlinx.coroutines.launch
@@ -685,7 +690,7 @@ private fun SetupEditor.ProcessorSection() {
     RootClocksGroup()
 }
 
-/** Root clocks. Always shown, greyed out without root. Root is checked once per app launch, never in game. */
+/** Root clocks. Always shown, greyed out without root. The sliders show what the kernel reports. */
 @Composable
 private fun SetupEditor.RootClocksGroup() {
     val context = LocalContext.current
@@ -696,12 +701,27 @@ private fun SetupEditor.RootClocksGroup() {
         }
     }
     val usable = found.orEmpty()
-    val stored = usable.any { hasStored(it) }
+    var live by remember { mutableStateOf(emptyMap<String, Long>()) }
+    var reads by remember { mutableIntStateOf(0) }
 
+    // a domain never touched here keeps what the kernel has for it
+    fun wanted(d: RootClocks.Domain): Pair<Long, Long> =
+        if (hasStored(d)) storedRange(d)
+        else (live[d.minPath] ?: d.steps.first()) to (live[d.maxPath] ?: d.steps.last())
+
+    // read once when the page opens and once after each change; nothing polls
     LaunchedEffect(usable) {
-        if (usable.any { hasStored(it) }) {
-            val ranges = usable.map { storedRange(it) }
-            withContext(Dispatchers.IO) { writeRootClocks(context, usable, ranges) }
+        if (usable.isNotEmpty()) {
+            live = withContext(Dispatchers.IO) { RootClocks.values(usable) }
+            if (usable.any { hasStored(it) }) {
+                val ranges = usable.map { wanted(it) }
+                live = withContext(Dispatchers.IO) {
+                    writeRootClocks(context, usable, ranges)
+                    delay(250)
+                    RootClocks.values(usable)
+                }
+            }
+            reads++
         }
     }
 
@@ -711,8 +731,22 @@ private fun SetupEditor.RootClocksGroup() {
             LockedClockRange("CPU")
             LockedClockRange("GPU")
         } else {
-            usable.forEach { RootClockRange(it, usable, displayName(it, usable)) }
-            if (stored) SettingRow(
+            usable.forEach { d ->
+                RootClockRange(d, displayName(d, usable), live[d.minPath], live[d.maxPath], reads) { newLow, newHigh ->
+                    set(O.rootClock(d.id, "low"), newLow.toString())
+                    set(O.rootClock(d.id, "high"), newHigh.toString())
+                    val ranges = usable.map { if (it.id == d.id) newLow to newHigh else wanted(it) }
+                    scope.launch {
+                        live = withContext(Dispatchers.IO) {
+                            writeRootClocks(context, usable, ranges)
+                            delay(250)
+                            RootClocks.values(usable)
+                        }
+                        reads++
+                    }
+                }
+            }
+            if (usable.any { hasStored(it) }) SettingRow(
                 "Reset clocks", detail = "Puts back the clocks Orion found before it changed them",
                 icon = Icons.Cpu,
                 onClick = {
@@ -720,7 +754,13 @@ private fun SetupEditor.RootClocksGroup() {
                         set(O.rootClock(d.id, "low"), "")
                         set(O.rootClock(d.id, "high"), "")
                     }
-                    scope.launch(Dispatchers.IO) { RootClocks.restore(context) }
+                    scope.launch {
+                        live = withContext(Dispatchers.IO) {
+                            RootClocks.restore(context)
+                            RootClocks.values(usable)
+                        }
+                        reads++
+                    }
                 },
             )
         }
@@ -731,42 +771,88 @@ private fun SetupEditor.RootClocksGroup() {
 private fun LockedClockRange(name: String) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 8.dp)) {
         Text(name, color = InkFaint, style = MaterialTheme.typography.bodyLarge)
-        RangeSlider(value = 0f..1f, onValueChange = {}, enabled = false)
+        ClockSlider(2, 0, 1, enabled = false, onChange = { _, _ -> }, onDone = {})
     }
 }
 
-/** One floor and limit as a two-thumbed slider over the steps the phone really has. */
 @Composable
-private fun SetupEditor.RootClockRange(domain: RootClocks.Domain, all: List<RootClocks.Domain>, name: String) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
+private fun RootClockRange(
+    domain: RootClocks.Domain, name: String, reportedLow: Long?, reportedHigh: Long?, reads: Int,
+    onPicked: (Long, Long) -> Unit,
+) {
     val steps = domain.steps
-    val (low, high) = storedRange(domain)
-    var range by remember(domain.id, low, high) {
-        mutableStateOf(nearestStep(steps, low).toFloat()..nearestStep(steps, high).toFloat())
-    }
-    val floor = steps[range.start.roundToInt()]
-    val limit = steps[range.endInclusive.roundToInt()]
+    val kernelLow = reportedLow ?: steps.first()
+    val kernelHigh = reportedHigh ?: steps.last()
+    var picked by remember(domain.id, reads) { mutableStateOf(nearestStep(steps, kernelLow) to nearestStep(steps, kernelHigh)) }
+    var moved by remember(domain.id, reads) { mutableStateOf(false) }
+    val floor = if (moved) steps[picked.first] else kernelLow
+    val limit = if (moved) steps[picked.second] else kernelHigh
     Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 8.dp)) {
-        Text(name, color = Ink, style = MaterialTheme.typography.bodyLarge)
-        Spacer(Modifier.height(6.dp))
-        RangeSlider(
-            value = range,
-            onValueChange = { range = it },
-            valueRange = 0f..(steps.size - 1).toFloat(),
-            steps = steps.size - 2,
-            onValueChangeFinished = {
-                val newLow = steps[range.start.roundToInt()]
-                val newHigh = steps[range.endInclusive.roundToInt()]
-                set(O.rootClock(domain.id, "low"), newLow.toString())
-                set(O.rootClock(domain.id, "high"), newHigh.toString())
-                val ranges = all.map { d -> if (d.id == domain.id) newLow to newHigh else storedRange(d) }
-                scope.launch(Dispatchers.IO) { writeRootClocks(context, all, ranges) }
-            },
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(name, color = Ink, style = MaterialTheme.typography.bodyLarge)
+            Text("${domain.speed(steps.first())} to ${domain.speed(steps.last())}", color = InkFaint, style = MaterialTheme.typography.bodySmall)
+        }
+        ClockSlider(
+            steps.size, picked.first, picked.second, enabled = true,
+            onChange = { low, high -> picked = low to high; moved = true },
+            onDone = { onPicked(steps[picked.first], steps[picked.second]) },
         )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text("Floor ${domain.speed(floor)}", color = InkSoft, style = MaterialTheme.typography.bodySmall)
             Text("Limit ${domain.speed(limit)}", color = InkSoft, style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+/** A two-knob slider without tick marks. Knobs that meet are drawn side by side, and the drag direction picks one. */
+@Composable
+private fun ClockSlider(count: Int, low: Int, high: Int, enabled: Boolean, onChange: (Int, Int) -> Unit, onDone: () -> Unit) {
+    val now by rememberUpdatedState(low to high)
+    val change by rememberUpdatedState(onChange)
+    val done by rememberUpdatedState(onDone)
+    val last = (count - 1).coerceAtLeast(1)
+    Canvas(
+        Modifier.fillMaxWidth().height(48.dp).pointerInput(count, enabled) {
+            if (!enabled) return@pointerInput
+            val radius = 13.dp.toPx()
+            val gap = 2 * radius + 6.dp.toPx()
+            var startX = 0f
+            var knob = -1
+            detectHorizontalDragGestures(
+                onDragStart = { startX = it.x; knob = -1 },
+                onDragEnd = { if (knob >= 0) done() },
+                onDragCancel = { if (knob >= 0) done() },
+            ) { pointer, amount ->
+                pointer.consume()
+                val width = size.width - 2 * radius
+                val (lo, hi) = now
+                if (knob < 0) {
+                    val lowX = radius + width * lo / last
+                    val highX = radius + width * hi / last
+                    knob = if (highX - lowX < gap) (if (amount < 0) 0 else 1)
+                    else if (abs(startX - lowX) <= abs(startX - highX)) 0 else 1
+                }
+                val index = ((pointer.position.x - radius) / width * last).roundToInt().coerceIn(0, last)
+                if (knob == 0) change(minOf(index, hi), hi) else change(lo, maxOf(index, lo))
+            }
+        },
+    ) {
+        val radius = 13.dp.toPx()
+        val gap = 2 * radius + 6.dp.toPx()
+        val width = size.width - 2 * radius
+        val y = size.height / 2
+        var lowX = radius + width * low / last
+        var highX = radius + width * high / last
+        if (highX - lowX < gap) {
+            val middle = ((lowX + highX) / 2).coerceIn(radius + gap / 2, size.width - radius - gap / 2)
+            lowX = middle - gap / 2
+            highX = middle + gap / 2
+        }
+        val thick = 6.dp.toPx()
+        drawLine(Color(0x33FFFFFF), Offset(radius, y), Offset(size.width - radius, y), thick, StrokeCap.Round)
+        if (enabled) drawLine(Amber, Offset(lowX, y), Offset(highX, y), thick, StrokeCap.Round)
+        for (x in listOf(lowX, highX)) {
+            drawCircle(if (enabled) Color.White else Color(0x66FFFFFF), radius, Offset(x, y))
         }
     }
 }

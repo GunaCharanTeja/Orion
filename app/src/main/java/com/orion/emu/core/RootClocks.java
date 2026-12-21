@@ -52,6 +52,13 @@ public final class RootClocks {
 
     private RootClocks() {}
 
+    /** The floor and limit the kernel reports right now, by file path. */
+    public static synchronized Map<String, Long> values(List<Domain> domains) {
+        List<String> paths = new ArrayList<>();
+        for (Domain d : domains) { paths.add(d.minPath); paths.add(d.maxPath); }
+        return readRootValues(paths);
+    }
+
     private static Boolean rooted;
 
     /** Asks for root once per app process; later calls answer from memory, so nothing polls in the background. */
