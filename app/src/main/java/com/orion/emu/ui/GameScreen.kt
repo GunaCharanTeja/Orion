@@ -667,12 +667,7 @@ private fun Sheets(model: LibraryViewModel, host: Host, game: Game, settings: Ga
                 },
             ) { picked -> if (picked == CUSTOM_CHOICE) onSheet(Sheet.CUSTOM) else save { it.copy(resolution = picked) } }
         }
-        Sheet.CUSTOM -> TextDialog(
-            "Custom size",
-            settings?.resolution?.takeIf { it != DeviceScreen.AUTO && it != CUSTOM_CHOICE }.orEmpty(),
-            "1280x720", "Save", close,
-            reject = { typed -> if (Regex("""\d{3,4}x\d{3,4}""").matches(typed)) null else "Type width x height, like 1280x720" },
-        ) { typed ->
+        Sheet.CUSTOM -> CustomSizeDialog(DeviceScreen.panel(LocalContext.current), settings?.resolution?.takeIf { it != DeviceScreen.AUTO && it != CUSTOM_CHOICE }.orEmpty(), close) { typed ->
             close()
             save { it.copy(resolution = typed) }
         }
