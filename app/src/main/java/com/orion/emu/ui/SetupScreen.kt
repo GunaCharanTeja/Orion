@@ -804,7 +804,7 @@ private fun RootClockRange(
     }
 }
 
-/** A two-knob slider without tick marks. Knobs that meet are drawn side by side, and the drag direction picks one. */
+/** Two round knobs on a track. One function gives their positions for both drawing and dragging, so the knob you grab is the one drawn under your finger. */
 @Composable
 private fun ClockSlider(count: Int, low: Int, high: Int, enabled: Boolean, onChange: (Int, Int) -> Unit, onDone: () -> Unit) {
     val now by rememberUpdatedState(low to high)
@@ -817,44 +817,50 @@ private fun ClockSlider(count: Int, low: Int, high: Int, enabled: Boolean, onCha
             val radius = 13.dp.toPx()
             val gap = 2 * radius + 6.dp.toPx()
             var startX = 0f
-            var knob = -1
+            var grabbed = -1
             detectHorizontalDragGestures(
-                onDragStart = { startX = it.x; knob = -1 },
-                onDragEnd = { if (knob >= 0) done() },
-                onDragCancel = { if (knob >= 0) done() },
-            ) { pointer, amount ->
+                onDragStart = { startX = it.x; grabbed = -1 },
+                onDragEnd = { if (grabbed >= 0) done() },
+                onDragCancel = { if (grabbed >= 0) done() },
+            ) { pointer, _ ->
                 pointer.consume()
-                val width = size.width - 2 * radius
                 val (lo, hi) = now
-                if (knob < 0) {
-                    val lowX = radius + width * lo / last
-                    val highX = radius + width * hi / last
-                    knob = if (highX - lowX < gap) (if (amount < 0) 0 else 1)
-                    else if (abs(startX - lowX) <= abs(startX - highX)) 0 else 1
-                }
-                val index = ((pointer.position.x - radius) / width * last).roundToInt().coerceIn(0, last)
-                if (knob == 0) change(minOf(index, hi), hi) else change(lo, maxOf(index, lo))
+                val (lowX, highX) = knobXs(size.width.toFloat(), radius, gap, last, lo, hi)
+                if (grabbed < 0) grabbed = if (abs(startX - lowX) <= abs(startX - highX)) 0 else 1
+                val index = indexAt(pointer.position.x, size.width.toFloat(), radius, last)
+                if (grabbed == 0) change(minOf(index, hi), hi) else change(lo, maxOf(index, lo))
             }
         },
     ) {
         val radius = 13.dp.toPx()
         val gap = 2 * radius + 6.dp.toPx()
-        val width = size.width - 2 * radius
+        val (lowX, highX) = knobXs(size.width, radius, gap, last, low, high)
         val y = size.height / 2
-        var lowX = radius + width * low / last
-        var highX = radius + width * high / last
-        if (highX - lowX < gap) {
-            val middle = ((lowX + highX) / 2).coerceIn(radius + gap / 2, size.width - radius - gap / 2)
-            lowX = middle - gap / 2
-            highX = middle + gap / 2
-        }
-        val thick = 6.dp.toPx()
-        drawLine(Color(0x33FFFFFF), Offset(radius, y), Offset(size.width - radius, y), thick, StrokeCap.Round)
-        if (enabled) drawLine(Amber, Offset(lowX, y), Offset(highX, y), thick, StrokeCap.Round)
+        drawLine(Color(0x33FFFFFF), Offset(radius, y), Offset(size.width - radius, y), 6.dp.toPx(), StrokeCap.Round)
+        if (enabled) drawLine(Amber, Offset(lowX, y), Offset(highX, y), 6.dp.toPx(), StrokeCap.Round)
         for (x in listOf(lowX, highX)) {
             drawCircle(if (enabled) Color.White else Color(0x66FFFFFF), radius, Offset(x, y))
         }
     }
+}
+
+/** Where the two knobs sit, in pixels. Knobs that would overlap are pushed apart by the gap. */
+private fun knobXs(width: Float, radius: Float, gap: Float, last: Int, low: Int, high: Int): Pair<Float, Float> {
+    val span = width - 2 * radius
+    var lowX = radius + span * low / last
+    var highX = radius + span * high / last
+    if (highX - lowX < gap) {
+        val middle = ((lowX + highX) / 2).coerceIn(radius + gap / 2, width - radius - gap / 2)
+        lowX = middle - gap / 2
+        highX = middle + gap / 2
+    }
+    return lowX to highX
+}
+
+/** The step under a horizontal pixel position. */
+private fun indexAt(x: Float, width: Float, radius: Float, last: Int): Int {
+    val span = (width - 2 * radius).coerceAtLeast(1f)
+    return ((x - radius) / span * last).roundToInt().coerceIn(0, last)
 }
 
 private fun SetupEditor.hasStored(domain: RootClocks.Domain): Boolean =
