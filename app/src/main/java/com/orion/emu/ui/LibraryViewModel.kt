@@ -177,10 +177,19 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    fun restoreFrom(file: File) = task(null) {
-        if (file.name.startsWith("Orion-data-")) io { file.inputStream().use { DataArchive.unpack(getApplication(), it) } }
-        else Backup.restore(getApplication(), file, library)
-        closeInstall()
+    var restoreError by mutableStateOf<String?>(null)
+
+    fun restoreFrom(file: File) = task("Restoring…") {
+        try {
+            if (file.name.startsWith("Orion-data-")) io { file.inputStream().use { DataArchive.unpack(getApplication(), it) } }
+            else Backup.restore(getApplication(), file, library)
+            closeInstall()
+            message = "Restored ${file.name}. Restart Orion to finish."
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            Log.e(TAG, "Restore failed", e)
+            restoreError = e.message ?: "The restore did not work"
+        }
     }
 
     fun installSystem(again: Boolean = false) {

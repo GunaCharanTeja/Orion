@@ -1,6 +1,8 @@
 package com.orion.emu.ui
 
 import android.os.Build
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.ui.Alignment
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -280,6 +282,17 @@ private fun Progress(install: Install, shown: Float) {
 private fun Buttons(phase: Phase, install: Install, access: Boolean, model: LibraryViewModel, host: Host) {
     val button = Modifier.fillMaxWidth().heightIn(min = 52.dp)
     var restoring by remember { mutableStateOf(false) }
+    if (model.working == "Restoring…") GlassDialog("Restoring", {}) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
+            Text("Restoring your files. Keep Orion open until this finishes.", color = InkSoft, style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+    model.restoreError?.let { error ->
+        GlassDialog("Restore did not work", { model.restoreError = null }) {
+            Text(error, Modifier.padding(12.dp), color = InkSoft, style = MaterialTheme.typography.bodyMedium)
+        }
+    }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (restoring) RestoreChooser(model) { restoring = false }
         when (phase) {
