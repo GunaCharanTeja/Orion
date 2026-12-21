@@ -53,6 +53,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RangeSlider
+import androidx.compose.runtime.rememberCoroutineScope
+import android.content.Context
+import kotlinx.coroutines.launch
+import kotlin.math.abs
+import kotlin.math.roundToInt
+import com.orion.emu.core.RootClocks
 import com.orion.emu.i18n.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -157,6 +164,9 @@ private object O {
     val boxPreset = Option("box64Preset")
     val cores = Option("cpuList")
     val cores32 = Option("cpuListWoW64")
+
+    /** A floor or a limit for one clock domain, stored as a frequency; empty means the phone's own range. */
+    fun rootClock(id: String, part: String) = Option("rootClocks", "${id.replace('.', '_')}_$part", "")
 
     fun component(id: String) = Option("wincomponents", id, "0")
     val decoder = component("builtinDecoder").copy(fallback = "gstreamer")
@@ -672,7 +682,117 @@ private fun SetupEditor.ProcessorSection() {
             Cores("Cores for 32-bit programs", O.cores32, detail = "Unless a game sets its own", icon = Icons.Cpu)
         }
     }
+    RootClocksGroup()
 }
+
+/** Root clocks. Always shown, greyed out without root. Root is checked once per app launch, never in game. */
+@Composable
+private fun SetupEditor.RootClocksGroup() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val found by produceState<List<RootClocks.Domain>?>(null) {
+        value = withContext(Dispatchers.IO) {
+            if (RootClocks.hasRoot()) RootClocks.domains(context).filter { it.steps.size >= 2 } else emptyList()
+        }
+    }
+    val usable = found.orEmpty()
+    val stored = usable.any { hasStored(it) }
+
+    LaunchedEffect(usable) {
+        if (usable.any { hasStored(it) }) {
+            val ranges = usable.map { storedRange(it) }
+            withContext(Dispatchers.IO) { writeRootClocks(context, usable, ranges) }
+        }
+    }
+
+    SettingsGroup("Root clocks") {
+        if (usable.isEmpty()) {
+            Note(if (found == null) "Checking for root" else "Needs root. Grant it to Orion in your root manager, then close and reopen the app")
+            LockedClockRange("CPU")
+            LockedClockRange("GPU")
+        } else {
+            usable.forEach { RootClockRange(it, usable, displayName(it, usable)) }
+            if (stored) SettingRow(
+                "Reset clocks", detail = "Puts back the clocks Orion found before it changed them",
+                icon = Icons.Cpu,
+                onClick = {
+                    usable.forEach { d ->
+                        set(O.rootClock(d.id, "low"), "")
+                        set(O.rootClock(d.id, "high"), "")
+                    }
+                    scope.launch(Dispatchers.IO) { RootClocks.restore(context) }
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun LockedClockRange(name: String) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 8.dp)) {
+        Text(name, color = InkFaint, style = MaterialTheme.typography.bodyLarge)
+        RangeSlider(value = 0f..1f, onValueChange = {}, enabled = false)
+    }
+}
+
+/** One floor and limit as a two-thumbed slider over the steps the phone really has. */
+@Composable
+private fun SetupEditor.RootClockRange(domain: RootClocks.Domain, all: List<RootClocks.Domain>, name: String) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val steps = domain.steps
+    val (low, high) = storedRange(domain)
+    var range by remember(domain.id, low, high) {
+        mutableStateOf(nearestStep(steps, low).toFloat()..nearestStep(steps, high).toFloat())
+    }
+    val floor = steps[range.start.roundToInt()]
+    val limit = steps[range.endInclusive.roundToInt()]
+    Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 8.dp)) {
+        Text(name, color = Ink, style = MaterialTheme.typography.bodyLarge)
+        Spacer(Modifier.height(6.dp))
+        RangeSlider(
+            value = range,
+            onValueChange = { range = it },
+            valueRange = 0f..(steps.size - 1).toFloat(),
+            steps = steps.size - 2,
+            onValueChangeFinished = {
+                val newLow = steps[range.start.roundToInt()]
+                val newHigh = steps[range.endInclusive.roundToInt()]
+                set(O.rootClock(domain.id, "low"), newLow.toString())
+                set(O.rootClock(domain.id, "high"), newHigh.toString())
+                val ranges = all.map { d -> if (d.id == domain.id) newLow to newHigh else storedRange(d) }
+                scope.launch(Dispatchers.IO) { writeRootClocks(context, all, ranges) }
+            },
+        )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("Floor ${domain.speed(floor)}", color = InkSoft, style = MaterialTheme.typography.bodySmall)
+            Text("Limit ${domain.speed(limit)}", color = InkSoft, style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+private fun SetupEditor.hasStored(domain: RootClocks.Domain): Boolean =
+    this[O.rootClock(domain.id, "low")].isNotEmpty() || this[O.rootClock(domain.id, "high")].isNotEmpty()
+
+/** The floor and limit stored for a domain, or its whole range when nothing is stored. */
+private fun SetupEditor.storedRange(domain: RootClocks.Domain): Pair<Long, Long> =
+    (this[O.rootClock(domain.id, "low")].toLongOrNull() ?: domain.steps.first()) to
+        (this[O.rootClock(domain.id, "high")].toLongOrNull() ?: domain.steps.last())
+
+private fun writeRootClocks(context: Context, all: List<RootClocks.Domain>, ranges: List<Pair<Long, Long>>) {
+    val lows = IntArray(all.size) { nearestStep(all[it].steps, ranges[it].first) }
+    val highs = IntArray(all.size) { nearestStep(all[it].steps, ranges[it].second) }
+    RootClocks.apply(context, all, lows, highs)
+}
+
+private fun nearestStep(steps: LongArray, value: Long): Int =
+    steps.indices.minByOrNull { abs(steps[it] - value) } ?: 0
+
+private fun RootClocks.Domain.speed(value: Long): String =
+    if (unit == "kHz") "%.2f GHz".format(value / 1_000_000.0) else "%d MHz".format(value / 1_000_000)
+
+private fun displayName(domain: RootClocks.Domain, all: List<RootClocks.Domain>): String =
+    if (domain.unit == "kHz") "CPU cluster ${all.filter { it.unit == "kHz" }.indexOf(domain) + 1}" else "GPU"
 
 /** Levels the same way for DXVK, VKD3D-Proton and Wine's own errors; the names are the ones the programs read. */
 private val DXVK_LEVELS = values(

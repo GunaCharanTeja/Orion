@@ -52,6 +52,18 @@ public final class RootClocks {
 
     private RootClocks() {}
 
+    private static Boolean rooted;
+
+    /** Asks for root once per app process; later calls answer from memory, so nothing polls in the background. */
+    public static synchronized boolean hasRoot() {
+        if (rooted == null) {
+            String id = su("id -u");
+            rooted = id != null && id.trim().equals("0");
+            Log.i(TAG, "root available: " + rooted);
+        }
+        return rooted;
+    }
+
     /** Domains for this device. Detects on first use per model and kernel, then reads the cache. */
     public static synchronized List<Domain> domains(Context context) {
         String key = Build.MODEL + "|" + System.getProperty("os.version");
@@ -155,7 +167,9 @@ public final class RootClocks {
             java.util.Arrays.sort(policies);
             for (File p : policies) {
                 String base = p.getAbsolutePath() + "/";
-                long[] steps = parseSteps(readText(base + "scaling_available_frequencies"));
+                String text = readText(base + "scaling_available_frequencies");
+                if (text == null) text = su("cat " + base + "scaling_available_frequencies");
+                long[] steps = parseSteps(text);
                 if (steps.length == 0) continue;
                 out.add(new Domain("cpu-" + p.getName(), "CPU " + p.getName(), "kHz",
                     base + "scaling_min_freq", base + "scaling_max_freq", steps));
