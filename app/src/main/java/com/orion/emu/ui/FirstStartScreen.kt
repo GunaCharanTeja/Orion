@@ -2,7 +2,6 @@ package com.orion.emu.ui
 
 import android.os.Build
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.ui.Alignment
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
