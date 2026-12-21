@@ -91,7 +91,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.io.File
 
-private enum class Sheet { NONE, MENU, CONTAINER, RESOLUTION, LIMIT, WRAPPER, DXML_NOTICE, DXML_NEEDS_ORION, CONTROLS, ARGUMENTS, SEARCH, RENAME, REMOVE, DELETE, TRAILER, FORGET, DXML_OVERLAY, DXVK_OVERLAY, DRIVE, PATH, TAGS, COLLECTIONS }
+private enum class Sheet { NONE, MENU, CONTAINER, RESOLUTION, LIMIT, WRAPPER, DXML_NOTICE, DXML_NEEDS_ORION, CONTROLS, ARGUMENTS, SEARCH, RENAME, REMOVE, DELETE, TRAILER, FORGET, DXML_OVERLAY, DXVK_OVERLAY, DRIVE, PATH, CUSTOM, TAGS, COLLECTIONS }
 
 /** The parts of a game's page that are read from files. */
 class PageFacts(val settings: GameSettings?, val achievements: String?, val offline: SteamOffline.State?, val backups: Int?, val place: GamePlace) {
@@ -649,21 +649,32 @@ private fun Sheets(model: LibraryViewModel, host: Host, game: Game, settings: Ga
             val context = LocalContext.current
             // the sizes in the phone's own shape first: with them a game fills the whole screen
             val fitting = remember { DeviceScreen.sizes(DeviceScreen.panel(context)) }
-            val automatic = remember { DeviceScreen.recommended(context) }
             val standard = Container.DEFAULT_SCREEN_SIZE
-            val others = (listOfNotNull(settings?.resolution) + RESOLUTIONS).distinct().filter { it != DeviceScreen.AUTO && it != standard && it !in fitting }
+            val others = (listOfNotNull(settings?.resolution) + RESOLUTIONS).distinct()
+                .filter { it != DeviceScreen.AUTO && it != standard && it !in fitting && it != CUSTOM_CHOICE }
                 .sortedBy { it.substringBefore('x').toIntOrNull() ?: 0 }
             ChoiceDialog(
-                "Resolution", (listOf(standard, DeviceScreen.AUTO) + fitting + others).distinct().map { it to resolutionText(it) }, settings?.resolution, close,
+                "Resolution",
+                ((listOf(standard) + fitting + others).distinct() + CUSTOM_CHOICE).map { it to if (it == CUSTOM_CHOICE) "Custom" else resolutionText(it) },
+                settings?.resolution, close,
                 detail = {
                     when (it) {
                         standard -> "The default"
-                        DeviceScreen.AUTO -> "${resolutionText(automatic)}, the shape of this screen"
+                        CUSTOM_CHOICE -> "Type your own width and height"
                         in fitting -> "Fills this screen"
                         else -> null
                     }
                 },
-            ) { picked -> save { it.copy(resolution = picked) } }
+            ) { picked -> if (picked == CUSTOM_CHOICE) onSheet(Sheet.CUSTOM) else save { it.copy(resolution = picked) } }
+        }
+        Sheet.CUSTOM -> TextDialog(
+            "Custom size",
+            settings?.resolution?.takeIf { it != DeviceScreen.AUTO && it != CUSTOM_CHOICE }.orEmpty(),
+            "1280x720", "Save", close,
+            reject = { typed -> if (Regex("""\d{3,4}x\d{3,4}""").matches(typed)) null else "Type width x height, like 1280x720" },
+        ) { typed ->
+            close()
+            save { it.copy(resolution = typed) }
         }
         Sheet.LIMIT -> {
             val offered = if (settings?.wrapper == "dxml") listOf("off", "auto", "30", "45", "60", "90", "120") else listOf("off", "30", "45", "60", "90", "120")
@@ -787,3 +798,5 @@ private fun DeleteDialog(model: LibraryViewModel, game: Game, close: () -> Unit)
 }
 
 private val RESOLUTIONS = listOf("640x360", "800x600", "854x480", "960x544", "1024x768", "1280x720", "1280x800", "1560x720", "1600x900", "1920x1080")
+
+private const val CUSTOM_CHOICE = "custom"
