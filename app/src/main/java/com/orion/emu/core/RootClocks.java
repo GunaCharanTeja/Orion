@@ -255,7 +255,7 @@ public final class RootClocks {
     private static String su(String script) {
         try {
             Process p = new ProcessBuilder("su")
-                .redirectError(ProcessBuilder.Redirect.DISCARD)
+                .redirectError(new java.io.File("/dev/null"))
                 .start();
             try (OutputStream out = p.getOutputStream()) {
                 out.write((script + "\nexit\n").getBytes("UTF-8"));
