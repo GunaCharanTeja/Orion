@@ -1,6 +1,12 @@
 package com.orion.emu.ui
 
 import android.os.Build
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import com.orion.emu.library.Backup
 import android.text.format.Formatter
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.Crossfade
@@ -273,11 +279,13 @@ private fun Progress(install: Install, shown: Float) {
 @Composable
 private fun Buttons(phase: Phase, install: Install, access: Boolean, model: LibraryViewModel, host: Host) {
     val button = Modifier.fillMaxWidth().heightIn(min = 52.dp)
+    var restoring by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (restoring) RestoreChooser(model) { restoring = false }
         when (phase) {
             Phase.FAILED -> AccentButton("Try again", button) { model.installSystem() }
             Phase.ASK -> {
-                GlassButton("Import files", button) { host.pickFile { model.importData(it) { model.closeInstall() } } }
+                GlassButton("Restore", button) { restoring = true }
                 AccentButton("Download", button, enabled = access) { SystemSetup.accept() }
             }
             Phase.PICK -> {
@@ -398,4 +406,24 @@ private fun friendly(name: String): String {
     val parts = Regex("^(proton|wine)-([0-9][0-9.]*)(?:-(.+))?$", RegexOption.IGNORE_CASE).find(name)?.groupValues
         ?: return name.replace('-', ' ').replaceFirstChar { it.uppercase() }
     return parts[1].replaceFirstChar { it.uppercase() } + " " + parts[2] + if (parts[3].isNotEmpty()) " \u00B7 " + parts[3].uppercase() else ""
+}
+
+@Composable
+private fun RestoreChooser(model: LibraryViewModel, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val files = remember { Backup.available(context) }
+    GlassDialog("Restore", onDismiss) {
+        if (files.isEmpty()) Text(
+            "No backup or export in ${Backup.folder(context).path}",
+            Modifier.padding(12.dp), color = InkSoft, style = MaterialTheme.typography.bodyMedium,
+        )
+        files.forEach { file ->
+            val summary = Backup.summaryOf(file)
+            SettingRow(
+                file.name, icon = Icons.Save,
+                detail = summary?.let { "${it.containers} containers, ${it.games} games" } ?: "Export",
+                onClick = { onDismiss(); model.restoreFrom(file) },
+            )
+        }
+    }
 }

@@ -70,6 +70,7 @@ import com.orion.emu.steam.SteamPlay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import com.orion.emu.library.Backup
 import com.orion.emu.library.DataArchive
 
 sealed interface Screen {
@@ -176,13 +177,10 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    fun exportData(uri: Uri) = task(null) {
-        io { getApplication<Application>().contentResolver.openOutputStream(uri)!!.use { DataArchive.export(getApplication(), it) } }
-    }
-
-    fun importData(uri: Uri, done: () -> Unit = {}) = task(null) {
-        io { getApplication<Application>().contentResolver.openInputStream(uri)!!.use { DataArchive.unpack(getApplication(), it) } }
-        done()
+    fun restoreFrom(file: File) = task(null) {
+        if (file.name.startsWith("Orion-export-")) io { file.inputStream().use { DataArchive.unpack(getApplication(), it) } }
+        else Backup.restore(getApplication(), file, library)
+        closeInstall()
     }
 
     fun installSystem(again: Boolean = false) {
