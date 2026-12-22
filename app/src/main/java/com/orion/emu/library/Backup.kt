@@ -154,38 +154,6 @@ object Backup {
 
     fun folder(context: Context): File = File(OrionFolder(context).path(), "backup")
 
-    /** How much space a data backup takes before it is zipped. */
-    fun size(context: Context): Long = DataArchive.size(context)
-
-    /** Writes the whole data folder (settings, cache and downloads) as an uncompressed zip in the Orion backup folder. */
-    fun backupData(context: Context, now: Long = System.currentTimeMillis(), progress: (Int) -> Unit = {}): File {
-        val folder = folder(context)
-        if (!folder.isDirectory && !folder.mkdirs()) throw IOException("The Orion folder cannot be written. Allow Orion to manage files in its settings.")
-        val stamp = SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(Date(now))
-        var file = File(folder, "Orion-data-$stamp.zip")
-        var n = 2
-        while (file.exists()) file = File(folder, "Orion-data-$stamp-${n++}.zip")
-        val part = File(folder, file.name + ".part")
-        val notice = BackupNotice(context)
-        notice.update(0)
-        try {
-            part.outputStream().use { DataArchive.export(context, it) { percent -> notice.update(percent); progress(percent) } }
-            if (!part.renameTo(file)) throw IOException("The backup could not be saved")
-            notice.done(file.name)
-        } catch (e: Exception) {
-            part.delete()
-            notice.failed(e.message)
-            throw e
-        }
-        return file
-    }
-
-    /** Backups and data backups in the Orion folder, newest first. */
-    fun available(context: Context): List<File> =
-        folder(context).listFiles { f ->
-            f.isFile && f.name.endsWith(".zip") && (f.name.startsWith("Orion-backup-") || f.name.startsWith("Orion-data-"))
-        }.orEmpty().sortedByDescending { it.name }
-
     /** The backups in the Orion folder, newest first. */
     fun list(context: Context): List<File> =
         folder(context).listFiles { f -> f.isFile && f.name.endsWith(".zip") && f.name.startsWith("Orion-backup-") }.orEmpty().sortedByDescending { it.name }

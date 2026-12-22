@@ -1,13 +1,6 @@
 package com.orion.emu.ui
 
 import android.os.Build
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalContext
-import com.orion.emu.library.Backup
 import android.text.format.Formatter
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.Crossfade
@@ -160,7 +153,7 @@ fun FirstStartScreen(model: LibraryViewModel, host: Host, install: Install) {
             val landscape = maxWidth > maxHeight
             val heading: @Composable () -> Unit = { Heading(now, install, size, access) }
             val panel: @Composable () -> Unit = { Panel(now, install, shown, access, model, host, task, finishing = asked && task == null, onAsk = { asked = true }) }
-            val buttons: @Composable () -> Unit = { Buttons(now, install, access, model, host) }
+            val buttons: @Composable () -> Unit = { Buttons(now, install, access, model) }
             val insets = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)
             if (landscape) {
                 Row(insets.padding(horizontal = 32.dp, vertical = 16.dp), horizontalArrangement = Arrangement.spacedBy(40.dp)) {
@@ -278,28 +271,12 @@ private fun Progress(install: Install, shown: Float) {
 }
 
 @Composable
-private fun Buttons(phase: Phase, install: Install, access: Boolean, model: LibraryViewModel, host: Host) {
+private fun Buttons(phase: Phase, install: Install, access: Boolean, model: LibraryViewModel) {
     val button = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-    var restoring by remember { mutableStateOf(false) }
-    if (model.working == "Restoring…") GlassDialog("Restoring", {}) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
-            Text("Restoring your files. Keep Orion open until this finishes.", color = InkSoft, style = MaterialTheme.typography.bodyMedium)
-        }
-    }
-    model.restoreError?.let { error ->
-        GlassDialog("Restore did not work", { model.restoreError = null }) {
-            Text(error, Modifier.padding(12.dp), color = InkSoft, style = MaterialTheme.typography.bodyMedium)
-        }
-    }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        if (restoring) RestoreChooser(model) { restoring = false }
         when (phase) {
             Phase.FAILED -> AccentButton("Try again", button) { model.installSystem() }
-            Phase.ASK -> {
-                GlassButton("Restore", button) { restoring = true }
-                AccentButton("Download", button, enabled = access) { SystemSetup.accept() }
-            }
+            Phase.ASK -> AccentButton("Download", button, enabled = access) { SystemSetup.accept() }
             Phase.PICK -> {
                 GlassButton("Browse all sources", button) { model.browseSources() }
                 GlassButton("Choose later", button) { model.closeInstall() }
@@ -418,24 +395,4 @@ private fun friendly(name: String): String {
     val parts = Regex("^(proton|wine)-([0-9][0-9.]*)(?:-(.+))?$", RegexOption.IGNORE_CASE).find(name)?.groupValues
         ?: return name.replace('-', ' ').replaceFirstChar { it.uppercase() }
     return parts[1].replaceFirstChar { it.uppercase() } + " " + parts[2] + if (parts[3].isNotEmpty()) " \u00B7 " + parts[3].uppercase() else ""
-}
-
-@Composable
-private fun RestoreChooser(model: LibraryViewModel, onDismiss: () -> Unit) {
-    val context = LocalContext.current
-    val files = remember { Backup.available(context) }
-    GlassDialog("Restore", onDismiss) {
-        if (files.isEmpty()) Text(
-            "No backup or export in ${Backup.folder(context).path}",
-            Modifier.padding(12.dp), color = InkSoft, style = MaterialTheme.typography.bodyMedium,
-        )
-        files.forEach { file ->
-            val summary = Backup.summaryOf(file)
-            SettingRow(
-                file.name, icon = Icons.Save,
-                detail = summary?.let { "${it.containers} containers, ${it.games} games" } ?: "Export",
-                onClick = { onDismiss(); model.restoreFrom(file) },
-            )
-        }
-    }
 }

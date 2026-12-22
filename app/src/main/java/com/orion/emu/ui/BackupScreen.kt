@@ -22,7 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -37,8 +36,6 @@ import java.io.File
 import java.text.DateFormat
 import java.util.Date
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -51,13 +48,9 @@ fun BackupScreen(model: LibraryViewModel, host: Host) {
     var working by remember { mutableStateOf<String?>(null) }
     var chosen by remember { mutableStateOf<File?>(null) }
     var deleting by remember { mutableStateOf<File?>(null) }
-    val found by produceState(initialValue = emptyList<Pair<File, Backup.Summary?>>(), revision, model.fileAccess) {
-        value = withContext(Dispatchers.IO) { Backup.list(context).map { it to Backup.summaryOf(it) } }
+    val found = remember(revision, model.fileAccess) {
+        Backup.list(context).map { it to Backup.summaryOf(it) }
     }
-    val size by produceState<Long?>(initialValue = null) {
-        value = withContext(Dispatchers.IO) { Backup.size(context) }
-    }
-    var job by remember { mutableStateOf<Job?>(null) }
 
     val list = rememberLazyListState()
     val screen = LocalScreenful.current
@@ -72,42 +65,29 @@ fun BackupScreen(model: LibraryViewModel, host: Host) {
     PinnedPage(page, scrolled = { list.canScrollBackward }, header = { ScreenTitle("Backup and restore", modifier = wide, onBack = { model.back() }) }) { inner ->
         LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = inner, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(18.dp)) {
             item {
-                SettingsGroup("Backup", wide) {
+                SettingsGroup("Back up", wide) {
                     if (!model.fileAccess) SettingRow(
                         "Allow Orion to manage files", icon = Icons.Folder, detail = "A backup is saved in the Orion folder, which stays when Orion is uninstalled",
                         onClick = { host.requestFileAccess() },
                     ) else SettingRow(
-                        if (working == "backup") "Backing up…" else "Backup", icon = Icons.Save,
-                        detail = "Saves Orion's data folder to the Orion backup folder. Keep Orion open until it finishes." + (size?.let { " Takes about ${Math.ceil(it / 26_214_400.0).toLong().coerceAtLeast(1L)} min." } ?: " Working out the time…"),
+                        if (working == "backup") "Backing up…" else "Back up now", icon = Icons.Save,
+                        detail = "Your library, container settings, Orion's settings and controls",
                         onClick = if (working != null) null else ({
                             working = "backup"
-                            job = scope.launch {
-                                val result = runCatching {
-                                    withContext(Dispatchers.IO) {
-                                        val me = currentCoroutineContext()[Job]
-                                        Backup.backupData(context) {
-                                            if (me?.isActive == false) throw kotlinx.coroutines.CancellationException("Backup cancelled")
-                                        }
-                                    }
-                                }
-                                job = null
+                            scope.launch {
+                                val result = runCatching { withContext(Dispatchers.IO) { Backup.create(context) } }
                                 working = null
                                 revision++
                                 model.message = result.fold({ "Saved ${it.name}" }, { it.message ?: "The backup could not be saved" })
                             }
                         }),
                     )
-                    if (working == "backup") GlassButton("Cancel backup", Modifier.padding(horizontal = 12.dp), tint = Danger) { job?.cancel() }
-                    Text(
-                        size?.let { "Size: ${android.text.format.Formatter.formatShortFileSize(context, it)}" } ?: "Size: working out…",
-                        Modifier.padding(horizontal = 12.dp, vertical = 6.dp), color = InkSoft, style = MaterialTheme.typography.bodyMedium,
-                    )
                 }
             }
             item {
                 SettingsGroup("Backups", wide) {
                     if (found.isEmpty()) Text(
-                        if (model.fileAccess) "No backup yet. Make one now, and Orion lists it from ${Backup.folder(context).path}."
+                        if (model.fileAccess) "No backup yet. Back up now, and Orion keeps the last five in ${Backup.folder(context).path}."
                         else "Orion looks for backups in ${Backup.folder(context).path}.",
                         Modifier.padding(12.dp), color = InkSoft, style = MaterialTheme.typography.bodyMedium,
                     )
@@ -123,7 +103,7 @@ fun BackupScreen(model: LibraryViewModel, host: Host) {
             }
             item {
                 Text(
-                    "A backup is Orion's data folder: settings, cache and downloads, saved as one zip. Restore puts them back where they were.",
+                    "A backup holds no games, Wine or system files, and no sign-in: Steam, GOG and Epic ask for it again, and Steam games left on the phone are found again once you sign in.",
                     wide.padding(horizontal = 8.dp), color = InkFaint, style = MaterialTheme.typography.bodySmall,
                 )
             }

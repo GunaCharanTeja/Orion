@@ -70,8 +70,6 @@ import com.orion.emu.steam.SteamPlay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
-import com.orion.emu.library.Backup
-import com.orion.emu.library.DataArchive
 
 sealed interface Screen {
     data object Home : Screen
@@ -174,21 +172,6 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
                 wineMissing = true
                 install = Install(first = true, running = false, percent = 100)
             }
-        }
-    }
-
-    var restoreError by mutableStateOf<String?>(null)
-
-    fun restoreFrom(file: File) = task("Restoring…") {
-        try {
-            if (file.name.startsWith("Orion-data-")) io { file.inputStream().use { DataArchive.unpack(getApplication(), it) } }
-            else Backup.restore(getApplication(), file, library)
-            closeInstall()
-            message = "Restored ${file.name}. Restart Orion to finish."
-        } catch (e: Exception) {
-            if (e is CancellationException) throw e
-            Log.e(TAG, "Restore failed", e)
-            restoreError = e.message ?: "The restore did not work"
         }
     }
 
